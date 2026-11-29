@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Dijkstra &amp; Shortest Path Graph Visualizer | CP Graph Editor</title>
+    <meta name="description" content="Visualize Dijkstra and Bellman-Ford shortest paths online. Paste weighted directed edge lists, inspect priority queue steps, and detect negative cycles." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/dijkstra-visualizer.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/dijkstra-visualizer.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/dijkstra-visualizer.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/dijkstra-visualizer.html" />
+    <meta property="og:title" content="Dijkstra &amp; Shortest Path Graph Visualizer | CP Graph" />
+    <meta property="og:description" content="Trace Dijkstra priority queue relaxations and Bellman-Ford passes step-by-step on your own Codeforces or CSES weighted edge lists." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Dijkstra & Bellman-Ford Shortest Path Visualizer",
+      "description": "How to visualize weighted directed and undirected shortest path graphs with priority queues and negative-cycle passes.",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "url": "https://graph-editor.github.io/dijkstra-visualizer.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Live Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Dijkstra Visualizer", "item": "https://graph-editor.github.io/dijkstra-visualizer.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I visualize weighted edges in Dijkstra?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enable Weighted (W) mode in the top toolbar and paste u v w triples into the Edges List editor, then open the Algorithms tab, pick Dijkstra Shortest Path, select a start vertex, and press Launch Algorithm Tracer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I switch from Dijkstra to Bellman-Ford?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use Dijkstra for non-negative edge weights in O((V + E) log V). When a graph contains negative edge weights or requires negative-cycle detection, run Bellman-Ford in O(V * E)."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>CP Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./guides.html">All Guides</a>
+          <a href="./bfs-dfs-visualizer.html">BFS &amp; DFS</a>
+          <a href="./tree-dp-lca-visualizer.html">Trees</a>
+          <a class="cta" href="./?demo=dijkstra">Try Dijkstra Live</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Dijkstra &amp; Shortest Paths</span>
+      </nav>
+
+      <main>
+        <span class="tag">Shortest Paths • Dijkstra &amp; Bellman-Ford</span>
+        <h1>Dijkstra &amp; Bellman-Ford Shortest Path Visualizer</h1>
+        <p class="lead">
+          Paste weighted edge lists from Codeforces or CSES, toggle directed/undirected edges with one key (<code>D</code>), and inspect every priority-queue pop, edge relaxation, and distance update step-by-step.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=dijkstra">Load Dijkstra Demo in Editor →</a>
+          <a class="cta-secondary" href="./leetcode-codeforces-input-formats.html">Input Syntax Reference</a>
+        </div>
+
+        <h2>Algorithm Comparison</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Time Complexity</th>
+                <th>Negative Weights</th>
+                <th>Best Contest Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dijkstra (Priority Queue)</td>
+                <td><code>O((V + E) log V)</code></td>
+                <td>No</td>
+                <td>Non-negative weighted directed or undirected graphs (e.g. CSES Shortest Routes I)</td>
+              </tr>
+              <tr>
+                <td>Bellman-Ford</td>
+                <td><code>O(V * E)</code></td>
+                <td>Yes + Cycle Check</td>
+                <td>Graphs with negative edges or cycle detection (e.g. CSES High Score / Cycle Finding)</td>
+              </tr>
+              <tr>
+                <td>BFS (Unweighted)</td>
+                <td><code>O(V + E)</code></td>
+                <td>Uniform weight 1</td>
+                <td>Shortest path by edge count in unweighted graphs (<a href="./bfs-dfs-visualizer.html">BFS Guide</a>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Pasteable Weighted Graph Example</h2>
+        <p>Copy these <code>u v w</code> lines straight into the <strong>Edges List</strong> panel (or click <em>Load Dijkstra Demo</em> above):</p>
+        <pre># Directed weighted graph (u v w)
+1 2 4
+1 3 2
+3 2 1
+2 4 5
+3 4 8
+3 5 10
+4 6 2
+5 6 3</pre>
+
+        <h2>Debugging Checklist for Contests</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Multi-Edges Between Same Vertices</h3>
+            CP Graph Editor automatically curves parallel multi-edges and isolates their weight badges so you never miss a shorter parallel edge overriding an earlier test edge.
+          </div>
+          <div class="card">
+            <h3>1-Indexed vs 0-Indexed Mismatch</h3>
+            Use the header <code>1-based / 0-based</code> switch before running Dijkstra when mixing LeetCode (0-indexed) and Codeforces/CSES (1-indexed) constraints.
+          </div>
+          <div class="card">
+            <h3>Stale Queue Entries in Priority Queue</h3>
+            Watch how Dijkstra skips outdated queue states once a node has already settled with a smaller shortest distance <code>dist[u]</code>.
+          </div>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>How do I visualize weighted edges in Dijkstra?</strong>
+            <p>Enable <strong>Weighted (W)</strong> mode, paste <code>u v w</code> lines into Edges List, open the <strong>Algorithms</strong> tab, choose <strong>Dijkstra Shortest Path</strong>, and click <strong>Launch Algorithm Tracer</strong>.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can edges contain custom labels or negative weights?</strong>
+            <p>Yes. Negative numbers work cleanly with Bellman-Ford negative-cycle tracing, and string labels like <code>"fast"</code> render cleanly beside numeric edges.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>CP Graph Visualizer &amp; Editor</span>
+        <span>
+          <a href="./">Live Editor</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./dag-toposort-tarjan-scc.html">DAG &amp; SCC Guide</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

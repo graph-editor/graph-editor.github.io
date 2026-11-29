@@ -204,11 +204,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs text-neutral-400">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-xs text-neutral-400">
             <a href="#features" className="hover:text-white transition-colors">Features</a>
             <a href="#algorithms" className="hover:text-white transition-colors">Algorithms</a>
             <a href="#formats" className="hover:text-white transition-colors">Formats</a>
             <a href="#comparison" className="hover:text-white transition-colors">Compare</a>
+            <a href="./guides.html" className="hover:text-white transition-colors text-sky-400">Guides</a>
             <a href="#downloads" className="hover:text-white transition-colors">Downloads</a>
             <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
           </nav>
@@ -236,6 +237,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
         </div>
       </header>
 
+      <main id="main-content">
       {/* Hero Section */}
       <section className="relative pt-12 sm:pt-20 pb-14 sm:pb-20 border-b border-neutral-800/80 overflow-hidden">
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] max-w-[92vw] h-[280px] bg-blue-600/15 blur-[130px] rounded-full pointer-events-none" />
@@ -339,13 +341,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                 <div>
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     <div className="p-2 rounded-lg border border-neutral-800 bg-neutral-950">
-                      <div className="text-[9px] text-neutral-500 uppercase">Nodes (N)</div>
+                      <div className="text-[9px] text-neutral-400 uppercase">Nodes (N)</div>
                       <div className="text-sm font-bold text-blue-400">
                         {previewTab === 'weights' ? '5' : previewTab === 'notes' ? '6' : '4'}
                       </div>
                     </div>
                     <div className="p-2 rounded-lg border border-neutral-800 bg-neutral-950">
-                      <div className="text-[9px] text-neutral-500 uppercase">Edges (M)</div>
+                      <div className="text-[9px] text-neutral-400 uppercase">Edges (M)</div>
                       <div className="text-sm font-bold text-emerald-400">
                         {previewTab === 'weights' ? '5' : previewTab === 'notes' ? '6' : '4'}
                       </div>
@@ -359,7 +361,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                         u v [w]
                       </span>
                     </div>
-                    <span className="text-[9.5px] text-neutral-500">Clear</span>
+                    <span className="text-[9.5px] text-neutral-400">Clear</span>
                   </div>
 
                   <div className="rounded-lg border border-neutral-800 bg-neutral-950/90 py-2 text-[11px] leading-relaxed">
@@ -677,7 +679,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
               <div key={fmt.title} className="p-4 rounded-xl bg-black border border-neutral-800 flex flex-col justify-between">
                 <div>
                   <div className="text-white font-bold text-xs mb-1">{fmt.title}</div>
-                  <p className="text-neutral-500 text-[10.5px] mb-3">{fmt.sub}</p>
+                  <p className="text-neutral-400 text-[10.5px] mb-3">{fmt.sub}</p>
                 </div>
                 <pre className="bg-neutral-950 p-3 rounded-lg border border-neutral-800/90 text-sky-300 text-[11px] leading-relaxed overflow-x-auto">
                   {fmt.code}
@@ -724,7 +726,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                       ✓ {ours}
                     </td>
                     <td className="p-4 text-neutral-400">{cs}</td>
-                    <td className="p-4 text-neutral-500">{va}</td>
+                    <td className="p-4 text-neutral-400">{va}</td>
                     <td className="p-4 text-neutral-400">{gv}</td>
                   </tr>
                 ))}
@@ -775,7 +777,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                   <Monitor className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-bold text-white">Windows</h3>
-                <p className="text-xs text-neutral-500 mt-1 mb-4">Windows 10 / 11 (64-bit)</p>
+                <p className="text-xs text-neutral-400 mt-1 mb-4">Windows 10 / 11 (64-bit)</p>
               </div>
               <div className="space-y-2">
                 <a
@@ -801,7 +803,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                   <Apple className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-bold text-white">macOS</h3>
-                <p className="text-xs text-neutral-500 mt-1 mb-4">Apple Silicon &amp; Intel</p>
+                <p className="text-xs text-neutral-400 mt-1 mb-4">Apple Silicon &amp; Intel</p>
               </div>
               <div className="space-y-2">
                 <a
@@ -827,12 +829,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                   <Terminal className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-bold text-white">Linux</h3>
-                <p className="text-xs text-neutral-500 mt-1 mb-4">Ubuntu, Debian, Fedora, Arch</p>
+                <p className="text-xs text-neutral-400 mt-1 mb-4">Ubuntu, Debian, Fedora, Arch</p>
               </div>
               <div className="space-y-2">
                 <a
                   href={LINUX_APPIMAGE_URL}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-semibold text-xs transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Portable AppImage</span>
@@ -890,20 +892,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
           </div>
         </div>
       </section>
+      </main>
 
       {/* Footer */}
-      <footer className="py-10 bg-black text-neutral-500 text-xs safe-bottom">
+      <footer className="py-10 bg-black text-neutral-400 text-xs safe-bottom">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-2">
             <Share2 className="w-4 h-4 text-blue-500" />
             <span className="text-neutral-200 font-semibold">CP Graph Editor</span>
-            <span className="text-neutral-600">•</span>
+            <span className="text-neutral-400">•</span>
             <span>v{VERSION}</span>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <a href="#features" className="hover:text-neutral-200 transition-colors">Features</a>
             <a href="#algorithms" className="hover:text-neutral-200 transition-colors">Algorithms</a>
+            <a href="./guides.html" className="hover:text-neutral-200 transition-colors">Guides</a>
+            <a href="./about.html" className="hover:text-neutral-200 transition-colors">About</a>
             <a href="#downloads" className="hover:text-neutral-200 transition-colors">Downloads</a>
             <a
               href={RELEASES_URL}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, AlgorithmType, LayoutMode, GraphTab, GraphNote } from './types/graph';
 import { parseGraphInput, serializeGraphToCPInput, toggleGraphIndexing, detectNodeType, parseAndMergeTabs } from './utils/parser';
 import {
@@ -26,18 +26,19 @@ import { TopBar } from './components/TopBar';
 import { LeftPanel } from './components/LeftPanel';
 import { Canvas, CanvasHandle } from './components/Canvas';
 import { PropertiesInspector } from './components/PropertiesInspector';
-import { AlgorithmControls } from './components/AlgorithmControls';
 import { BottomStatusBar } from './components/BottomStatusBar';
-import { ExportModal } from './components/ExportModal';
-import { ShortcutsModal } from './components/ShortcutsModal';
-import { LandingPage } from './components/LandingPage';
-import { DownloadModal } from './components/DownloadModal';
-import { ImportModal } from './components/ImportModal';
-import { ShareModal } from './components/ShareModal';
 import { useGraphHistory } from './hooks/useGraphHistory';
 import { parseGraphFromHash } from './utils/share';
 import { loadSavedState, saveStateToStorage, SavedGraphState } from './utils/storage';
 import { Link2 } from 'lucide-react';
+
+const AlgorithmControls = lazy(() => import('./components/AlgorithmControls').then(m => ({ default: m.AlgorithmControls })));
+const ExportModal = lazy(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })));
+const ShortcutsModal = lazy(() => import('./components/ShortcutsModal').then(m => ({ default: m.ShortcutsModal })));
+const LandingPage = lazy(() => import('./components/LandingPage').then(m => ({ default: m.LandingPage })));
+const DownloadModal = lazy(() => import('./components/DownloadModal').then(m => ({ default: m.DownloadModal })));
+const ImportModal = lazy(() => import('./components/ImportModal').then(m => ({ default: m.ImportModal })));
+const ShareModal = lazy(() => import('./components/ShareModal').then(m => ({ default: m.ShareModal })));
 
 // Initial CP Graph (Tree edges without manual N M header)
 const INITIAL_CP_TEXT = `1 2
@@ -46,6 +47,45 @@ const INITIAL_CP_TEXT = `1 2
 2 5
 3 6
 3 7`;
+
+const DEMO_PRESETS: Record<string, { title: string; text: string; settings: Partial<GraphSettings>; layout: LayoutMode }> = {
+  dijkstra: {
+    title: 'Dijkstra Shortest Path Demo',
+    text: `1 2 4\n1 3 2\n3 2 1\n2 4 5\n3 4 8\n3 5 10\n4 6 2\n5 6 3`,
+    settings: { isDirected: true, isWeighted: true, isZeroIndexed: false, layout: 'force' },
+    layout: 'force',
+  },
+  bfs: {
+    title: 'BFS & DFS Traversal Demo',
+    text: `1 2\n1 3\n2 4\n2 5\n3 6\n5 6\n4 7`,
+    settings: { isDirected: false, isWeighted: false, isZeroIndexed: false, layout: 'tree' },
+    layout: 'tree',
+  },
+  tree: {
+    title: 'Tree DP & Binary Lifting LCA Demo',
+    text: `1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n5 8\n5 9`,
+    settings: { isDirected: false, isWeighted: false, isZeroIndexed: false, layout: 'tree' },
+    layout: 'tree',
+  },
+  dag: {
+    title: 'Topological Sort (DAG) & Tarjan SCC Demo',
+    text: `1 2\n2 3\n3 1\n3 4\n4 5\n5 6\n4 6`,
+    settings: { isDirected: true, isWeighted: false, isZeroIndexed: false, layout: 'dag' },
+    layout: 'dag',
+  },
+  leetcode: {
+    title: 'LeetCode Weighted Mixed-Type Graph Demo',
+    text: `0 1 10\n0 2 5\n1 3 "fast"\n2 3 2\n0 [100]`,
+    settings: { isDirected: false, isWeighted: true, isZeroIndexed: true, layout: 'force' },
+    layout: 'force',
+  },
+};
+
+function getRequestedDemoKey(): string | null {
+  if (typeof window === 'undefined') return null;
+  const demo = new URLSearchParams(window.location.search).get('demo')?.toLowerCase() ?? null;
+  return demo && DEMO_PRESETS[demo] ? demo : null;
+}
 
 export function App() {
   const canvasRef = useRef<CanvasHandle>(null);
@@ -72,11 +112,11 @@ export function App() {
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Synchronously restore saved state from localStorage (unless shared URL hash is present)
+  // Synchronously restore saved state from localStorage (unless shared URL hash or demo query param is present)
   const [savedInitial] = useState<SavedGraphState | null>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash;
-      if (hash && (hash.startsWith('#graph=') || hash.startsWith('#data='))) {
+      if ((hash && (hash.startsWith('#graph=') || hash.startsWith('#data='))) || getRequestedDemoKey()) {
         return null;
       }
     }
@@ -349,6 +389,27 @@ export function App() {
           activeTabId: savedInitial.activeTabId,
           notes: savedInitial.notes || [],
         });
+        isInitialLoadDoneRef.current = true;
+        return;
+      }
+
+      // Deep-link demo preset (?demo=dijkstra|bfs|tree|dag|leetcode)
+      const demoKey = getRequestedDemoKey();
+      if (demoKey) {
+        const preset = DEMO_PRESETS[demoKey];
+        const mergedSettings: GraphSettings = { ...settings, ...preset.settings };
+        const parsed = parseGraphInput(preset.text, mergedSettings);
+        const positioned = applyLayout(parsed.data, preset.layout, { width: 900, height: 650 });
+        const initialTabs: GraphTab[] = [{ id: 'g1', name: 'Graph 1', text: preset.text }];
+        setSettings(mergedSettings);
+        setData(positioned);
+        setRawText(preset.text);
+        setTabs(initialTabs);
+        setActiveTabId('g1');
+        initHistory({ data: positioned, settings: mergedSettings, rawText: preset.text, tabs: initialTabs, activeTabId: 'g1', notes: [] });
+        saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: preset.text, data: positioned, settings: mergedSettings, notes: [] });
+        setToastMessage(`Loaded ${preset.title}`);
+        setTimeout(() => setToastMessage(null), 3500);
         isInitialLoadDoneRef.current = true;
         return;
       }
@@ -1469,7 +1530,7 @@ export function App() {
 
   if (currentView === 'landing') {
     return (
-      <>
+      <Suspense fallback={<div className="min-h-dvh w-full bg-black text-neutral-400 flex items-center justify-center font-mono text-xs">Loading CP Graph...</div>}>
         <LandingPage
           onOpenEditor={() => {
             setCurrentView('editor');
@@ -1482,7 +1543,7 @@ export function App() {
           onClose={closeModal}
           theme={theme}
         />
-      </>
+      </Suspense>
     );
   }
 
@@ -1597,7 +1658,7 @@ export function App() {
         />
 
         {/* Center Workspace (Canvas + Bottom Docked Inspector + Floating Algorithm Controls) */}
-        <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
+        <main id="main-content" aria-label="Interactive graph editor workspace" className="flex-1 flex flex-col overflow-hidden relative min-w-0">
           {/* Unobstructed Canvas with Solid Background (Dark Black or Clean White) */}
           <div className={`flex-1 relative overflow-hidden transition-colors ${theme === 'light' ? 'bg-white' : 'bg-black'}`}>
             <Canvas
@@ -1637,13 +1698,15 @@ export function App() {
             {algorithmSteps && (
               <div className="absolute bottom-2.5 sm:bottom-4 lg:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1rem)] sm:w-[92%] max-w-lg sm:max-w-xl 2xl:max-w-2xl z-30 pointer-events-none">
                 <div className="pointer-events-auto">
-                  <AlgorithmControls
-                    steps={algorithmSteps}
-                    currentStepIndex={currentStepIndex}
-                    onSetStepIndex={setCurrentStepIndex}
-                    onClose={() => setAlgorithmSteps(null)}
-                    theme={theme}
-                  />
+                  <Suspense fallback={null}>
+                    <AlgorithmControls
+                      steps={algorithmSteps}
+                      currentStepIndex={currentStepIndex}
+                      onSetStepIndex={setCurrentStepIndex}
+                      onClose={() => setAlgorithmSteps(null)}
+                      theme={theme}
+                    />
+                  </Suspense>
                 </div>
               </div>
             )}
@@ -1680,7 +1743,7 @@ export function App() {
               theme={theme}
             />
           )}
-        </div>
+        </main>
 
         {/* Docked Right Properties Inspector: Slides in beside canvas, zero overlap */}
         {tracerPosition === 'right' && isInspectorOpen && hasSelection && (selectedNode || selectedEdge) && (
@@ -1730,54 +1793,56 @@ export function App() {
         saveStatus={saveStatus}
       />
 
-      {/* Mutually Exclusive Modals (Guaranteed Zero Overlap via document.body Portal) */}
-      {activeModal === 'export' && (
-        <ExportModal
-          data={data}
-          settings={settings}
-          notes={notes}
-          onClose={closeModal}
-          theme={theme}
-        />
-      )}
+      {/* Mutually Exclusive Modals (Lazy loaded + Guaranteed Zero Overlap via document.body Portal) */}
+      <Suspense fallback={null}>
+        {activeModal === 'export' && (
+          <ExportModal
+            data={data}
+            settings={settings}
+            notes={notes}
+            onClose={closeModal}
+            theme={theme}
+          />
+        )}
 
-      {activeModal === 'share' && (
-        <ShareModal
-          data={data}
-          settings={settings}
-          notes={notes}
-          theme={theme}
-          onClose={closeModal}
-        />
-      )}
+        {activeModal === 'share' && (
+          <ShareModal
+            data={data}
+            settings={settings}
+            notes={notes}
+            theme={theme}
+            onClose={closeModal}
+          />
+        )}
 
-      {activeModal === 'shortcuts' && (
-        <ShortcutsModal
-          onClose={closeModal}
-          theme={theme}
-        />
-      )}
+        {activeModal === 'shortcuts' && (
+          <ShortcutsModal
+            onClose={closeModal}
+            theme={theme}
+          />
+        )}
 
-      {activeModal === 'download' && (
-        <DownloadModal
-          isOpen={true}
-          onClose={closeModal}
-          theme={theme}
-        />
-      )}
+        {activeModal === 'download' && (
+          <DownloadModal
+            isOpen={true}
+            onClose={closeModal}
+            theme={theme}
+          />
+        )}
 
-      {activeModal === 'import' && (
-        <ImportModal
-          onClose={closeModal}
-          onImportSingle={text => {
-            handleRawTextChange(text);
-          }}
-          onImportMulti={cases => {
-            handleSplitMultiTestcases(cases);
-          }}
-          theme={theme}
-        />
-      )}
+        {activeModal === 'import' && (
+          <ImportModal
+            onClose={closeModal}
+            onImportSingle={text => {
+              handleRawTextChange(text);
+            }}
+            onImportMulti={cases => {
+              handleSplitMultiTestcases(cases);
+            }}
+            theme={theme}
+          />
+        )}
+      </Suspense>
 
       {/* Floating Toast Notification */}
       {toastMessage && (

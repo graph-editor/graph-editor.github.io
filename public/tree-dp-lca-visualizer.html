@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tree Visualizer, Diameter, LCA &amp; Tree DP | CP Graph</title>
+    <meta name="description" content="Visualize rooted trees, parent arrays, double-BFS diameter, Binary Lifting LCA, subtree DP sizes, maximum independent set, and tree centroids online." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/tree-dp-lca-visualizer.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/tree-dp-lca-visualizer.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/tree-dp-lca-visualizer.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/tree-dp-lca-visualizer.html" />
+    <meta property="og:title" content="Tree Visualizer, Diameter, LCA &amp; Tree DP | CP Graph" />
+    <meta property="og:description" content="Paste AtCoder/Codeforces tree parent arrays or edge pairs and run Diameter, Binary Lifting LCA, Subtree DP, MIS, and Centroid steps live." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Tree Visualizer, Diameter, LCA & Tree DP Debugger",
+      "description": "Hierarchical tree visualization supporting Codeforces/AtCoder parent arrays, tree diameter, Binary Lifting LCA, subtree DP, MIS DP, and centroids.",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "url": "https://graph-editor.github.io/tree-dp-lca-visualizer.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Live Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Tree DP & LCA Visualizer", "item": "https://graph-editor.github.io/tree-dp-lca-visualizer.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I change the root node for Hierarchical Tree layout?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Click any vertex on the canvas to open Node Tracer and click Set Tree Root, or choose a root inside the Algorithms tab when running Subtree DP, MIS DP, or LCA."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the tree visualizer parse parent arrays from Codeforces and AtCoder?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Pasting an N followed by N-1 parent integers (such as 5 on line 1 and 1 1 2 2 on line 2) automatically constructs edges (parent[i], i)."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>CP Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./guides.html">All Guides</a>
+          <a href="./bfs-dfs-visualizer.html">BFS &amp; DFS</a>
+          <a href="./leetcode-codeforces-input-formats.html">Input Formats</a>
+          <a class="cta" href="./?demo=tree">Try Tree Demo Live</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Tree DP &amp; LCA Visualizer</span>
+      </nav>
+
+      <main>
+        <span class="tag">Hierarchical Tree &amp; DP Algorithms</span>
+        <h1>Tree Visualizer: Diameter, Binary Lifting LCA &amp; Tree DP</h1>
+        <p class="lead">
+          Reroot any tree cleanly with a hierarchical layout engine, import AtCoder/Codeforces parent arrays or LeetCode <code>parent = [-1,...]</code> syntax, and inspect post-order DP states step-by-step.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=tree">Load Rooted Tree Demo →</a>
+          <a class="cta-secondary" href="./leetcode-codeforces-input-formats.html">Parent Array Formats</a>
+        </div>
+
+        <h2>Built-In Tree Algorithms</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Tree Diameter &amp; Centers</h3>
+            Double-BFS traversal highlighting endpoints of the longest simple path and central node(s).
+          </div>
+          <div class="card">
+            <h3>Binary Lifting LCA</h3>
+            Visualizes depth equalization and simultaneous <code>2^k</code> ancestor jumps toward the Lowest Common Ancestor.
+          </div>
+          <div class="card">
+            <h3>Subtree Size &amp; Depth DP</h3>
+            Bottom-up postorder trace displaying computed <code>sz[u]</code> and depth per vertex.
+          </div>
+          <div class="card">
+            <h3>Tree Max Independent Set (MIS)</h3>
+            Evaluates <code>dp[u][0]</code> vs <code>dp[u][1]</code> bottom-up and reconstructs the optimal independent vertex set.
+          </div>
+          <div class="card">
+            <h3>Tree Centroid Decomposition</h3>
+            Identifies centroid vertex/vertices splitting the tree into components of size at most <code>N / 2</code>.
+          </div>
+        </div>
+
+        <h2>Pasteable Tree Inputs</h2>
+        <pre># Option 1: Edge pairs
+1 2
+1 3
+2 4
+2 5
+3 6
+3 7
+
+# Option 2: Codeforces / AtCoder parent array (N nodes, p_2..p_N)
+5
+1 1 2 2</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>How do I reroot a tree in Hierarchical Tree layout?</strong>
+            <p>Switch Layout to <strong>Hierarchical Tree</strong>, click any vertex, and click <strong>Set as Tree Root</strong> in the Node Tracer panel.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Does bottom bar show when a graph is a valid Tree?</strong>
+            <p>Yes — as soon as the active graph is connected and acyclic (<code>E = V - 1</code>), a green <strong>Tree</strong> badge appears in the status bar.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>CP Graph Visualizer &amp; Editor</span>
+        <span>
+          <a href="./">Live Editor</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

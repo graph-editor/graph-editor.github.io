@@ -13,6 +13,8 @@
     <meta name="author" content="Mostafa (https://github.com/mostafa-cse)" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://graph-editor.github.io/" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
 
     <!-- Open Graph / Facebook -->
@@ -20,34 +22,36 @@
     <meta property="og:url" content="https://graph-editor.github.io/" />
     <meta property="og:title" content="CP Graph Visualizer &amp; Editor | Online Graph Drawing Tool" />
     <meta property="og:description" content="Draw, edit, and trace graphs with force physics, lasso multi-select, string weights, notes, BFS, DFS, and Dijkstra. Free &amp; Open Source." />
-    <meta property="og:image" content="https://graph-editor.github.io/icon.png" />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="CP Graph Visualizer and Editor interface showing a weighted directed graph and Dijkstra step trace" />
     <meta property="og:site_name" content="CP Graph Editor" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://graph-editor.github.io/" />
     <meta name="twitter:title" content="CP Graph Visualizer &amp; Editor | Online Graph Drawing Tool" />
     <meta name="twitter:description" content="Online graph editor &amp; algorithm visualizer for competitive programmers &amp; CS students. Zero install web app + desktop builds." />
-    <meta name="twitter:image" content="https://graph-editor.github.io/icon.png" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta name="twitter:image:alt" content="CP Graph Visualizer and Editor with Dijkstra shortest path graph" />
 
     <!-- Favicon & PWA -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='18' cy='5' r='3'/><circle cx='6' cy='12' r='3'/><circle cx='18' cy='19' r='3'/><line x1='8.59' y1='13.51' x2='15.42' y2='17.49'/><line x1='15.41' y1='6.51' x2='8.59' y2='10.49'/></svg>" />
     <link rel="apple-touch-icon" href="icon.png" />
     <link rel="manifest" href="manifest.json" />
+    <link rel="ard" href="./.well-known/ard.json" />
     <meta name="theme-color" content="#000000" />
 
-    <!-- Primary Font: JetBrains Mono (local offline TTF bundle + Google Fonts fallback) -->
+    <!-- Primary Font: Preload critical local JetBrains Mono weights (zero external render-blocking roundtrips) -->
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Bold.ttf" crossorigin />
     <style>
-      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
-      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/JetBrainsMono-Medium.ttf') format('truetype'); }
-      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/JetBrainsMono-SemiBold.ttf') format('truetype'); }
-      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('./fonts/JetBrainsMono-Bold.ttf') format('truetype'); }
-      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 800 900; font-display: swap; src: url('./fonts/JetBrainsMono-ExtraBold.ttf') format('truetype'); }
+      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url('./fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
+      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 600 900; font-display: swap; src: url('./fonts/JetBrainsMono-Bold.ttf') format('truetype'); }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
 
     <!-- JSON-LD Structured Data: SoftwareApplication -->
     <script type="application/ld+json">
@@ -75,6 +79,10 @@
         "Offline desktop apps for Windows, macOS, and Linux"
       ],
       "url": "https://graph-editor.github.io/",
+      "screenshot": "https://graph-editor.github.io/og-image.png",
+      "softwareHelp": "https://graph-editor.github.io/guides.html",
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://github.com/graph-editor/graph-editor.github.io/releases",
       "author": {
         "@type": "Person",
@@ -173,6 +181,12 @@
         </ul>
         <p>
           <a href="./about.html" style="color: #60a5fa; margin-right: 1rem;">Features &amp; Documentation</a>
+          <a href="./guides.html" style="color: #60a5fa; margin-right: 1rem;">Algorithm Guides</a>
+          <a href="./dijkstra-visualizer.html" style="color: #60a5fa; margin-right: 1rem;">Dijkstra Visualizer</a>
+          <a href="./bfs-dfs-visualizer.html" style="color: #60a5fa; margin-right: 1rem;">BFS &amp; DFS Tracer</a>
+          <a href="./tree-dp-lca-visualizer.html" style="color: #60a5fa; margin-right: 1rem;">Tree DP &amp; LCA</a>
+          <a href="./dag-toposort-tarjan-scc.html" style="color: #60a5fa; margin-right: 1rem;">DAG &amp; Tarjan SCC</a>
+          <a href="./leetcode-codeforces-input-formats.html" style="color: #60a5fa; margin-right: 1rem;">CP Input Formats</a>
           <a href="https://github.com/graph-editor/graph-editor.github.io/releases" style="color: #60a5fa;">Download Desktop App on GitHub Releases</a>
         </p>
       </main>

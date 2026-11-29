@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:graph-editor.github.io:docs:llms-txt",
+      "displayName": "CP Graph Visualizer & Editor Documentation",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://graph-editor.github.io/llms.txt",
+      "description": "Structured Markdown overview of the free online competitive programming graph editor, interactive ?demo= entry points, and 17+ algorithm visualizer guides.",
+      "representativeQueries": [
+        "Visualize Dijkstra shortest path, BFS, DFS, or Tree DP online",
+        "Convert Codeforces or LeetCode graph edge lists into an interactive graph",
+        "Find competitive programming graph algorithm guides and live demos"
+      ],
+      "tags": [
+        "competitive-programming",
+        "graph-visualizer",
+        "algorithms",
+        "dijkstra",
+        "tree-dp",
+        "tarjan-scc"
+      ],
+      "version": "2.2.0"
+    }
+  ]
+}

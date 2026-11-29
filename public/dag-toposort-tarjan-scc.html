@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Topological Sort (DAG) &amp; Tarjan SCC Visualizer | CP Graph</title>
+    <meta name="description" content="Visualize Kahn's Topological Sort for DAGs, Tarjan's Strongly Connected Components (SCC), and Bridges &amp; Articulation Points step-by-step online." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/dag-toposort-tarjan-scc.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/dag-toposort-tarjan-scc.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/dag-toposort-tarjan-scc.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/dag-toposort-tarjan-scc.html" />
+    <meta property="og:title" content="Topological Sort (DAG) &amp; Tarjan SCC Visualizer | CP Graph" />
+    <meta property="og:description" content="Debug directed dependency graphs, cycles, strongly connected components, and cut bridges interactively." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Topological Sort (Kahn) & Tarjan Strongly Connected Components Visualizer",
+      "description": "Step-by-step visualization guide for DAG topological ordering, directed cycle detection, Tarjan SCC low-link values, and bridges.",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "url": "https://graph-editor.github.io/dag-toposort-tarjan-scc.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Live Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "DAG Topo Sort & Tarjan SCC", "item": "https://graph-editor.github.io/dag-toposort-tarjan-scc.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does Kahn's Topological Sort handle directed cycles?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kahn's algorithm peels zero-in-degree vertices sequentially. If fewer than N vertices are processed when the queue empties, CP Graph Editor immediately flags the remaining directed cycle."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Tarjan's SCC highlight visually?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tarjan's SCC displays discovery/low-link progression on each step and colors every Strongly Connected Component distinctly on completion."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>CP Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./guides.html">All Guides</a>
+          <a href="./dijkstra-visualizer.html">Dijkstra</a>
+          <a href="./bfs-dfs-visualizer.html">BFS &amp; DFS</a>
+          <a class="cta" href="./?demo=dag">Try DAG &amp; SCC Live</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>DAG &amp; Tarjan SCC</span>
+      </nav>
+
+      <main>
+        <span class="tag">Directed Graphs &amp; Connectivity</span>
+        <h1>Topological Sort (DAG), Tarjan SCC &amp; Bridges Visualizer</h1>
+        <p class="lead">
+          Arrange directed graphs into clean left-to-right dependency columns with the <strong>Topological DAG</strong> layout engine, trace Kahn&apos;s in-degree queue, or color Strongly Connected Components using Tarjan&apos;s algorithm.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=dag">Load Directed SCC &amp; DAG Demo →</a>
+          <a class="cta-secondary" href="./guides.html">All 17+ Algorithms</a>
+        </div>
+
+        <h2>Connectivity Algorithms Compared</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Complexity</th>
+                <th>Directed / Undirected</th>
+                <th>What It Detects</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Kahn&apos;s Topological Sort</td>
+                <td><code>O(V + E)</code></td>
+                <td>Directed (DAG)</td>
+                <td>Valid topological dependency order or directed cycle obstruction</td>
+              </tr>
+              <tr>
+                <td>Tarjan&apos;s SCC</td>
+                <td><code>O(V + E)</code></td>
+                <td>Directed</td>
+                <td>Maximal Strongly Connected Components via <code>disc[]</code> &amp; <code>low[]</code></td>
+              </tr>
+              <tr>
+                <td>Bridges &amp; Cut Vertices</td>
+                <td><code>O(V + E)</code></td>
+                <td>Undirected</td>
+                <td>Critical edges &amp; articulation vertices whose removal disconnects components</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Sample Input (SCC 1-2-3 Feeding DAG 3 → 4 → 5 → 6)</h2>
+        <pre># Toggle Directed mode (D)
+1 2
+2 3
+3 1
+3 4
+4 5
+5 6
+4 6</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>Does crowded in-degree / out-degree arrowheads overlap?</strong>
+            <p>No. CP Graph Editor distributes incident directed edges symmetrically around node rims so multi-edge and high-degree arrowheads remain clear and readable.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can I inspect exact in-degree and out-degree for any vertex?</strong>
+            <p>Yes — clicking any node opens the Node Tracer panel showing live total degree, in-degree, out-degree, and clickable neighbor edges.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>CP Graph Visualizer &amp; Editor</span>
+        <span>
+          <a href="./">Live Editor</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

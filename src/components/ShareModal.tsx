@@ -213,7 +213,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 disabled={isGenerating}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-sm transition-all cursor-pointer active:scale-95 ${
                   copiedLink
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'bg-blue-600 hover:bg-blue-500 text-white hover:shadow-blue-500/20'
                 }`}
               >

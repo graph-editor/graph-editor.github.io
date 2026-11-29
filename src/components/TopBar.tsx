@@ -415,7 +415,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 isLight ? 'text-slate-500 border-slate-100' : 'text-neutral-400 border-neutral-800/80'
               }`}>
                 <span>Graph Layouts</span>
-                <span className={`text-[9px] font-normal ${isLight ? 'text-slate-400' : 'text-neutral-500'}`}>Auto-arrange</span>
+                <span className={`text-[9px] font-normal ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>Auto-arrange</span>
               </div>
               {LAYOUT_OPTIONS.map(opt => {
                 const isSelected = settings.layout === opt.id;
@@ -441,7 +441,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                       {opt.icon}
                       <div className="text-left">
                         <div className="leading-tight">{opt.label}</div>
-                        <div className={`text-[9.5px] ${isLight ? 'text-slate-500' : 'text-neutral-500'}`}>{opt.desc}</div>
+                        <div className={`text-[9.5px] ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>{opt.desc}</div>
                       </div>
                     </div>
                     {isSelected && <Check size={13} className="text-blue-500 shrink-0 ml-1" />}
@@ -511,7 +511,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={onClearGraph}
           className={`p-1.5 touch-target-compact flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
             isLight
-              ? 'text-slate-400 hover:text-red-600 hover:bg-red-50'
+              ? 'text-slate-600 hover:text-red-700 hover:bg-red-50'
               : 'text-neutral-400 hover:text-red-400 hover:bg-red-950/30'
           }`}
           title="Clear Graph"
@@ -560,7 +560,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onOpenShortcutsModal}
           className={`p-1.5 touch-target-compact flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-            isLight ? 'text-slate-400 hover:text-slate-800 hover:bg-slate-100' : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
+            isLight ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
           }`}
           title="Keyboard & Mouse Shortcuts"
           aria-label="Keyboard and touch shortcuts"

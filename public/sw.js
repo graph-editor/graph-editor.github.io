@@ -1,5 +1,5 @@
 // CP Graph Visualizer Service Worker for 1-Click PWA Installation & Offline Support
-const CACHE_NAME = 'cp-graph-v2.2.0-pages';
+const CACHE_NAME = 'cp-graph-v2.3.1-seo';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -24,6 +24,17 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never intercept crawler / verification / well-known / sitemap endpoints
+  if (
+    url.pathname.startsWith('/.well-known/') ||
+    url.pathname.endsWith('.xml') ||
+    url.pathname.endsWith('.txt') ||
+    /\/google[a-z0-9]+\.html$/i.test(url.pathname)
+  ) {
+    return;
+  }
 
   // For HTML navigation requests, use Network-First to guarantee latest deployed version
   if (event.request.mode === 'navigate' || event.request.destination === 'document') {

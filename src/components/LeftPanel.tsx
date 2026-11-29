@@ -215,6 +215,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           <ChevronRight size={16} />
         </button>
         <div className={`w-5 h-[1px] ${isLight ? 'bg-slate-200' : 'bg-neutral-800'}`} />
+          {/* Collapsed quick actions */}
         <button
           onClick={() => {
             setActiveTab('editor');
@@ -224,10 +225,11 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             activeTab === 'editor'
               ? 'text-blue-500 bg-blue-500/10'
               : isLight
-              ? 'text-slate-500 hover:text-slate-900'
-              : 'text-neutral-400 hover:text-white'
+              ? 'text-slate-600 hover:text-slate-900'
+              : 'text-neutral-300 hover:text-white'
           }`}
           title="I/O Editor"
+          aria-label="Open I/O Editor"
         >
           <FileCode2 size={18} />
         </button>
@@ -236,14 +238,15 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             setActiveTab('algorithms');
             onToggleCollapse();
           }}
-          className={`p-2 rounded-lg transition-colors cursor-pointer ${
+          className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
             activeTab === 'algorithms'
               ? 'text-blue-500 bg-blue-500/10'
               : isLight
-              ? 'text-slate-500 hover:text-slate-900'
-              : 'text-neutral-400 hover:text-white'
+              ? 'text-slate-600 hover:text-slate-900'
+              : 'text-neutral-300 hover:text-white'
           }`}
           title="CP Algorithms"
+          aria-label="Open CP Algorithms"
         >
           <Cpu size={18} />
         </button>
@@ -252,26 +255,28 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             setActiveTab('presets');
             onToggleCollapse();
           }}
-          className={`p-2 rounded-lg transition-colors cursor-pointer ${
+          className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
             activeTab === 'presets'
               ? 'text-blue-500 bg-blue-500/10'
               : isLight
-              ? 'text-slate-500 hover:text-slate-900'
-              : 'text-neutral-400 hover:text-white'
+              ? 'text-slate-600 hover:text-slate-900'
+              : 'text-neutral-300 hover:text-white'
           }`}
           title="Graph Generators"
+          aria-label="Open Graph Generators"
         >
           <Sparkles size={18} />
         </button>
         <div className={`w-5 h-[1px] ${isLight ? 'bg-slate-200' : 'bg-neutral-800'}`} />
         <button
           onClick={() => onAddNote?.()}
-          className={`p-2 rounded-lg transition-colors cursor-pointer ${
+          className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
             isLight
               ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-              : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+              : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
           }`}
           title="Add Note Textbox on Canvas"
+          aria-label="Add Note Textbox on Canvas"
         >
           <StickyNote size={18} />
         </button>
@@ -408,14 +413,14 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           {/* Quick Format & Action Row */}
           <div className="flex items-center justify-between mb-2">
             <span className={`text-[11px] font-semibold uppercase tracking-wider ${
-              isLight ? 'text-slate-500' : 'text-neutral-400'
+              isLight ? 'text-slate-600' : 'text-neutral-400'
             }`}>
-              Graph Input & Counts
+              Graph Input &amp; Counts
             </span>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={handleCopyInput}
-                className={`flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 text-[11px] min-h-[24px] px-2 py-0.5 rounded border transition-colors cursor-pointer touch-target-compact ${
                   isLight
                     ? 'text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border-slate-200 shadow-2xs'
                     : 'text-neutral-300 hover:text-white bg-neutral-900 hover:bg-neutral-800 border-neutral-800'
@@ -431,22 +436,25 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           {/* Auto-detected Nodes & Edges Text Fields */}
           <div className="grid grid-cols-2 gap-2 mb-2.5">
             {/* Nodes Text Field */}
-            <div className={`border rounded-lg p-2.5 flex flex-col gap-1 ${
+            <div className={`border rounded-lg p-2.5 flex flex-col gap-1.5 ${
               isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-neutral-950 border-neutral-800'
             }`}>
-              <div className="flex items-center justify-between">
-                <label className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
-                  isLight ? 'text-slate-600' : 'text-neutral-300'
-                }`}>
-                  <Hash size={12} className="text-blue-500" />
+              <div className="flex items-center justify-between gap-1">
+                <label
+                  htmlFor="graph-nodes-input"
+                  className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
+                    isLight ? 'text-slate-700' : 'text-neutral-300'
+                  }`}
+                >
+                  <Hash size={12} className="text-blue-500 shrink-0" />
                   <span>Nodes (N)</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => onSetCustomNodeCount?.(null)}
-                  className={`text-[9px] font-mono px-1.5 py-0.2 rounded transition-colors cursor-pointer ${
+                  className={`min-h-[24px] min-w-[28px] inline-flex items-center justify-center text-[10px] font-mono px-1.5 py-0.5 rounded transition-colors cursor-pointer touch-target-compact ${
                     settings.nodeCountPreserved
-                      ? (isLight ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200' : 'bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-900/40')
+                      ? (isLight ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200' : 'bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-900/40')
                       : (isLight ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-blue-950/70 text-blue-300 border border-blue-900/40')
                   }`}
                   title={settings.nodeCountPreserved ? 'Click to reset to Auto' : 'Auto-detected'}
@@ -455,6 +463,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 </button>
               </div>
               <input
+                id="graph-nodes-input"
                 type="number"
                 min="0"
                 value={settings.nodeCountPreserved ?? data.nodes.length}
@@ -469,35 +478,41 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                     }
                   }
                 }}
-                className={`bg-transparent text-sm font-mono font-bold focus:outline-none w-full ${
-                  settings.nodeCountPreserved ? 'text-amber-500' : 'text-blue-500'
-                }`}
+                className={`bg-transparent min-h-[24px] py-0.5 text-sm font-mono font-bold focus:outline-none w-full ${
+                  settings.nodeCountPreserved ? 'text-amber-400' : 'text-blue-400'
+                } ${isLight ? (settings.nodeCountPreserved ? '!text-amber-700' : '!text-blue-700') : ''}`}
                 title="Total nodes (Auto-detected from graph, or type custom N)"
               />
             </div>
 
             {/* Edges Text Field */}
-            <div className={`border rounded-lg p-2.5 flex flex-col gap-1 ${
+            <div className={`border rounded-lg p-2.5 flex flex-col gap-1.5 ${
               isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-neutral-950 border-neutral-800'
             }`}>
-              <div className="flex items-center justify-between">
-                <label className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
-                  isLight ? 'text-slate-600' : 'text-neutral-300'
-                }`}>
-                  <Share2 size={12} className="text-emerald-500" />
+              <div className="flex items-center justify-between gap-1">
+                <label
+                  htmlFor="graph-edges-input"
+                  className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
+                    isLight ? 'text-slate-700' : 'text-neutral-300'
+                  }`}
+                >
+                  <Share2 size={12} className="text-emerald-500 shrink-0" />
                   <span>Edges (M)</span>
                 </label>
-                <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded ${
-                  isLight ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-950/70 text-emerald-300 border border-emerald-900/40'
+                <span className={`min-h-[24px] inline-flex items-center justify-center text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                  isLight ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-emerald-950/70 text-emerald-300 border border-emerald-900/40'
                 }`}>
                   Auto
                 </span>
               </div>
               <input
+                id="graph-edges-input"
                 type="text"
                 readOnly
                 value={data.edges.length}
-                className="bg-transparent text-sm font-mono font-bold text-emerald-500 focus:outline-none w-full cursor-default"
+                className={`bg-transparent min-h-[24px] py-0.5 text-sm font-mono font-bold focus:outline-none w-full cursor-default ${
+                  isLight ? 'text-emerald-700' : 'text-emerald-400'
+                }`}
                 title="Total edges (auto-detected from edge list)"
               />
             </div>
@@ -510,6 +525,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             }`}>
               <input
                 type="text"
+                aria-label="Add single node"
                 value={singleNodeInput}
                 onChange={e => setSingleNodeInput(e.target.value)}
                 onKeyDown={e => {
@@ -520,7 +536,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 }}
                 placeholder="Add node (A, A: 10, 42)"
                 className={`flex-1 bg-transparent text-xs font-mono px-1.5 py-0.5 focus:outline-none min-w-0 ${
-                  isLight ? 'text-slate-900 placeholder:text-slate-400' : 'text-neutral-100 placeholder:text-neutral-600'
+                  isLight ? 'text-slate-900 placeholder:text-slate-500' : 'text-neutral-100 placeholder:text-neutral-400'
                 }`}
               />
               <button
@@ -557,8 +573,8 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               </span>
               <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border whitespace-nowrap ${
                 isLight
-                  ? 'bg-slate-100 border-slate-200 text-slate-500'
-                  : 'bg-neutral-900/90 border-neutral-800 text-neutral-400'
+                  ? 'bg-slate-100 border-slate-200 text-slate-600'
+                  : 'bg-neutral-900/90 border-neutral-800 text-neutral-300'
               }`}>
                 u v [w]
               </span>
@@ -566,10 +582,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             <button
               type="button"
               onClick={() => insertTemplate('clear')}
-              className={`text-[10px] font-medium px-2 py-0.5 rounded border transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
+              className={`min-h-[24px] text-[10px] font-medium px-2 py-0.5 rounded border transition-colors whitespace-nowrap cursor-pointer shrink-0 touch-target-compact ${
                 isLight
-                  ? 'text-slate-600 hover:text-red-600 bg-white hover:bg-red-50 border-slate-200 hover:border-red-200 shadow-2xs'
-                  : 'text-neutral-400 hover:text-red-400 bg-neutral-950 hover:bg-red-950/30 border-neutral-800 hover:border-red-500/30'
+                  ? 'text-slate-700 hover:text-red-700 bg-white hover:bg-red-50 border-slate-200 hover:border-red-200 shadow-2xs'
+                  : 'text-neutral-300 hover:text-red-300 bg-neutral-950 hover:bg-red-950/30 border-neutral-800 hover:border-red-500/30'
               }`}
               title="Clear input"
             >
@@ -636,21 +652,22 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             </div>
             <textarea
               ref={edgeTextareaRef}
+              aria-label="Graph edge list and node weights input"
               value={rawText}
               onChange={e => onRawTextChange(e.target.value)}
               onScroll={syncBackdropScroll}
               placeholder={`# Edges (u v [w]):\n1 2\n2 3 5\n\n# Weighted node:\n1 [10]\n\n# Single node:\nA`}
               spellCheck={false}
               className={`relative z-10 flex-1 w-full p-3 bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed whitespace-pre-wrap break-words ${
-                isLight ? 'text-slate-900 placeholder:text-slate-400' : 'text-neutral-100 placeholder:text-neutral-600'
+                isLight ? 'text-slate-900 placeholder:text-slate-500' : 'text-neutral-100 placeholder:text-neutral-400'
               }`}
             />
           </div>
           <div className={`pt-1.5 px-0.5 flex items-center justify-between gap-2 text-[10px] font-mono ${
-            isLight ? 'text-slate-500' : 'text-neutral-500'
+            isLight ? 'text-slate-600' : 'text-neutral-400'
           }`}>
             {highlightedLineIndices.length > 0 ? (
-              <span className={`truncate font-medium ${isLight ? 'text-blue-600' : 'text-sky-400'}`}>
+              <span className={`truncate font-medium ${isLight ? 'text-blue-700' : 'text-sky-400'}`}>
                 {highlightedLineIndices.length === 1
                   ? `Selected edge: Line ${highlightedLineIndices[0] + 1}`
                   : `Selected ${highlightedLineIndices.length} edges: Lines ${highlightedLineIndices
@@ -661,7 +678,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             ) : (
               <>
                 <span className="truncate">Nodes, strings &amp; weights</span>
-                <span className={`shrink-0 ${isLight ? 'text-slate-400' : 'text-neutral-600'}`}>
+                <span className={`shrink-0 ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>
                   {rawLines.filter(l => l.trim().length > 0).length} ln
                 </span>
               </>

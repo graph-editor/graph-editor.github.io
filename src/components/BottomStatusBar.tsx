@@ -105,7 +105,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
       </div>
 
       {/* Center: Active Tool & Mode Hint */}
-      <div className={`hidden md:flex items-center gap-2 font-sans whitespace-nowrap shrink-0 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+      <div className={`hidden md:flex items-center gap-2 font-sans whitespace-nowrap shrink-0 ${isLight ? 'text-slate-600' : 'text-neutral-300'}`}>
         {activeTool === 'select' && (
           <span className="flex items-center gap-1.5">
             <MousePointer size={12} className="text-blue-500 shrink-0" />
@@ -141,7 +141,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
 
         <span className={`hidden lg:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>|</span>
 
-        {/* About & Authorship */}
+        {/* About, Guides & Authorship */}
         <a
           href="./about.html"
           className={`hidden lg:inline text-[11px] font-medium transition-colors hover:underline ${
@@ -153,6 +153,16 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
         </a>
         <span className={`hidden lg:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
         <a
+          href="./guides.html"
+          className={`hidden lg:inline text-[11px] font-medium transition-colors hover:underline ${
+            isLight ? 'text-slate-600 hover:text-slate-900' : 'text-neutral-300 hover:text-white'
+          }`}
+          title="Graph Algorithm & Input Format Guides"
+        >
+          Guides
+        </a>
+        <span className={`hidden lg:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
+        <a
           href="https://github.com/mostafa-cse"
           target="_blank"
           rel="noreferrer"
@@ -161,7 +171,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           }`}
           title="Author: Mostafa (https://github.com/mostafa-cse)"
         >
-          <span className={isLight ? 'text-slate-400' : 'text-neutral-500'}>by</span>
+          <span className={isLight ? 'text-slate-600' : 'text-neutral-300'}>by</span>
           <span className="font-semibold">@mostafa-cse</span>
         </a>
       </div>
@@ -207,7 +217,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
             onClick={onResetZoom}
             className={`px-1 sm:px-1.5 py-0.5 touch-target-compact flex items-center justify-center text-[10px] font-mono cursor-pointer font-medium ${isLight ? 'text-slate-800 hover:text-slate-950' : 'hover:text-white'}`}
             title="Reset Zoom to 100%"
-            aria-label="Reset zoom to 100%"
+            aria-label={`${Math.round(zoomScale * 100)}% — Reset zoom to 100%`}
           >
             {Math.round(zoomScale * 100)}%
           </button>

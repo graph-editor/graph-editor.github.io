@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BFS &amp; DFS Graph Traversal Visualizer | CP Graph Editor</title>
+    <meta name="description" content="Visualize Breadth-First Search (BFS) and Depth-First Search (DFS) step-by-step online. Track FIFO queues, recursion stacks, discovery times, and cycle edges." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/bfs-dfs-visualizer.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/bfs-dfs-visualizer.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/bfs-dfs-visualizer.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/bfs-dfs-visualizer.html" />
+    <meta property="og:title" content="BFS &amp; DFS Graph Traversal Visualizer | CP Graph" />
+    <meta property="og:description" content="Step forward and backward through BFS queues and DFS tin/tout recursion stacks directly on pasted graphs." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "BFS & DFS Graph Traversal Visualizer Online",
+      "description": "Interactive step-by-step visualization guide for Breadth-First Search (BFS) and Depth-First Search (DFS).",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "url": "https://graph-editor.github.io/bfs-dfs-visualizer.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Live Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "BFS & DFS Visualizer", "item": "https://graph-editor.github.io/bfs-dfs-visualizer.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does BFS show in CP Graph Editor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The BFS tracer displays live FIFO Queue contents, discovered level distances d[v], visited vertices, and traversed tree edges step-by-step."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does DFS highlight entry/exit timestamps and cycles?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The DFS tracer tracks the active recursion stack, discovery time (tin) and exit time (tout), and highlights back edges when cycles occur."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>CP Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./guides.html">All Guides</a>
+          <a href="./dijkstra-visualizer.html">Dijkstra</a>
+          <a href="./tree-dp-lca-visualizer.html">Tree DP &amp; LCA</a>
+          <a class="cta" href="./?demo=bfs">Try BFS / DFS Live</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>BFS &amp; DFS Visualizer</span>
+      </nav>
+
+      <main>
+        <span class="tag">Graph Traversal • O(V + E)</span>
+        <h1>BFS &amp; DFS Graph Traversal Visualizer</h1>
+        <p class="lead">
+          Compare Breadth-First Search (level-order shortest hop count) against Depth-First Search (recursion stacks, Euler <code>tin[]/tout[]</code> timestamps, and back-edge cycle detection) interactively on your own graph.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=bfs">Load BFS/DFS Demo in Editor →</a>
+          <a class="cta-secondary" href="./dijkstra-visualizer.html">Weighted Shortest Paths (Dijkstra)</a>
+        </div>
+
+        <h2>BFS vs DFS at a Glance</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>BFS (Breadth-First Search)</th>
+                <th>DFS (Depth-First Search)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Data Structure</td>
+                <td>FIFO Queue</td>
+                <td>Recursion Call Stack</td>
+              </tr>
+              <tr>
+                <td>Complexity</td>
+                <td><code>O(V + E)</code></td>
+                <td><code>O(V + E)</code></td>
+              </tr>
+              <tr>
+                <td>Visualized State</td>
+                <td>Level distances &amp; Queue snapshot</td>
+                <td>Call stack, <code>tin/tout</code>, Tree vs Back edges</td>
+              </tr>
+              <tr>
+                <td>Common CP Problems</td>
+                <td>Unweighted shortest path, 2-coloring, multi-source grids</td>
+                <td>Connected components, cycle finding, subtree timestamps</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Sample Traversal Input</h2>
+        <pre># Paste into Edges List
+1 2
+1 3
+2 4
+2 5
+3 6
+5 6
+4 7</pre>
+
+        <h2>Related Graph Tools</h2>
+        <div class="grid">
+          <a class="card card-link" href="./dag-toposort-tarjan-scc.html">
+            <h3>Topological Sort &amp; Tarjan SCC</h3>
+            <p>Use DFS low-link and in-degree counts on directed graphs to find cycles and condensation DAGs.</p>
+          </a>
+          <a class="card card-link" href="./tree-dp-lca-visualizer.html">
+            <h3>Tree Diameter &amp; Double-BFS</h3>
+            <p>Find the exact tree longest path and tree center(s) using two consecutive BFS traversals.</p>
+          </a>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>What does BFS show in CP Graph Editor?</strong>
+            <p>Each playback step updates the floating data-structure queue view, highlights the frontier edge being inspected, and pins distance labels beneath visited nodes.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can I run BFS on disconnected multi-component graphs?</strong>
+            <p>Yes. The bottom bar tracks component count in real-time and lets you start from any chosen vertex in the Algorithms panel.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>CP Graph Visualizer &amp; Editor</span>
+        <span>
+          <a href="./">Live Editor</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Codeforces, CSES &amp; LeetCode Graph Input Formats | CP Graph</title>
+    <meta name="description" content="Paste raw Codeforces N/M edge lists, LeetCode 2D arrays, AtCoder tree parent arrays, weighted nodes, primed IDs, and multi-testcases straight into the visualizer." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/leetcode-codeforces-input-formats.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/leetcode-codeforces-input-formats.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/leetcode-codeforces-input-formats.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/leetcode-codeforces-input-formats.html" />
+    <meta property="og:title" content="Codeforces, CSES &amp; LeetCode Graph Input Formats | CP Graph" />
+    <meta property="og:description" content="Reference for edge lists, LeetCode 2D arrays, parent arrays, string node/edge weights, primed IDs (1'), and T multi-testcases." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Supported Competitive Programming Graph Input Formats",
+      "description": "Syntax guide for Edge Lists, LeetCode 2D Arrays, Tree Parent Arrays, Adjacency Matrices, Weighted Nodes, Primed IDs, and Multi-Testcase inputs.",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "url": "https://graph-editor.github.io/leetcode-codeforces-input-formats.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Live Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Input Formats", "item": "https://graph-editor.github.io/leetcode-codeforces-input-formats.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I paste LeetCode 2D arrays like edges = [[0,1],[1,2]] directly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Open the Import modal or paste weighted/unweighted bracketed arrays directly into the parser to auto-convert 0-indexed edges and weights."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the editor preserve isolated vertices when N is larger than the edge list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Pasting standard N M contest headers preserves isolated nodes up to N, and you can toggle or override N manually at any time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are multiple Codeforces testcases (T) handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pasting T followed by multiple N M graphs triggers a 1-click Split into Tabs banner so every testcase opens in its own synchronized tab."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>CP Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./guides.html">All Guides</a>
+          <a href="./dijkstra-visualizer.html">Dijkstra</a>
+          <a href="./tree-dp-lca-visualizer.html">Trees</a>
+          <a class="cta" href="./?demo=leetcode">Try 0-Indexed Demo</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Input Formats</span>
+      </nav>
+
+      <main>
+        <span class="tag">Smart Parser • Zero Formatting Hassle</span>
+        <h1>Codeforces, CSES, AtCoder &amp; LeetCode Graph Input Formats</h1>
+        <p class="lead">
+          Never spend contest minutes rewriting testcases by hand. Paste sample inputs directly into the left <strong>Edges List</strong> editor or the smart <strong>Import</strong> modal — all node counts, isolated vertices, weights, and multi-testcases sync live.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=leetcode">Open 0-Indexed Weighted Demo →</a>
+          <a class="cta-secondary" href="./guides.html">Algorithm Guides</a>
+        </div>
+
+        <h2>1. Headerless &amp; Standard N M Edge Lists</h2>
+        <p>Works for Codeforces, CSES, and USACO inputs — both with or without the leading <code>N M</code> counts line. Isolated nodes declared inside <code>N</code> remain preserved on the canvas.</p>
+        <pre># Standard N M format (preserves isolated vertex 5)
+5 4
+1 2
+2 3 10
+3 4 -5
+1 4</pre>
+
+        <h2>2. String Node IDs, Primed Vertices &amp; String Edge Weights</h2>
+        <p>Supports primes (<code>1'</code>, <code>2'</code> for flow/residual split nodes), named tokens, booleans, and quoted string weights.</p>
+        <pre>SRC 1 0
+1 2' "fast lane"
+2' DEST 6
+1 [10]
+Goal: "end"
+IsolatedNode</pre>
+
+        <h2>3. LeetCode 2D Arrays &amp; Parent Arrays</h2>
+        <p>Click <strong>Import</strong> in the Editor tab to auto-convert LeetCode edge arrays or tree parent lists into synchronized tabs:</p>
+        <pre># LeetCode 2D unweighted / weighted array
+edges = [[0,1],[1,2],[2,0],[1,3]]
+[[0,1,10],[1,2,5],[2,0,8]]
+
+# LeetCode Tree Parent Array
+parent = [-1, 0, 0, 1, 1, 2]</pre>
+
+        <h2>4. Multi-Testcase Contests (T Testcases)</h2>
+        <p>Paste <code>T</code> followed by <code>T</code> graphs — CP Graph detects multiple testcases and offers a 1-click <strong>Split into Tabs</strong> action so every testcase draws cleanly in its own tab.</p>
+        <pre>2
+3 2
+1 2
+2 3
+4 3
+1 2
+2 3
+3 4</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>Can I paste LeetCode 2D arrays like edges = [[0,1],[1,2]] directly?</strong>
+            <p>Yes. Open the <strong>Import</strong> modal or convert bracketed JSON/Python arrays directly; toggling <code>0-based</code> matches LeetCode indexing cleanly.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Does the editor preserve isolated vertices when N exceeds edges?</strong>
+            <p>Yes. Standard <code>N M</code> contest headers create all vertices from <code>1..N</code> (or <code>0..N-1</code>), keeping disconnected components intact.</p>
+          </div>
+          <div class="faq-item">
+            <strong>How are multi-testcase (T) contest inputs handled?</strong>
+            <p>The parser detects multiple testcases and surfaces a 1-click <strong>Split into Tabs</strong> action to inspect each testcase side-by-side.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>CP Graph Visualizer &amp; Editor</span>
+        <span>
+          <a href="./">Live Editor</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

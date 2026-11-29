@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Graph Algorithm &amp; Input Format Guides | CP Graph Visualizer</title>
+    <meta name="description" content="Interactive competitive programming graph guides: Dijkstra, BFS, DFS, Tree DP, Binary Lifting LCA, Topological Sort, Tarjan SCC, and LeetCode/Codeforces input formats." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/guides.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/guides.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/guides.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <link rel="preload" as="font" type="font/ttf" href="./fonts/JetBrainsMono-Regular.ttf" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://graph-editor.github.io/guides.html" />
+    <meta property="og:title" content="Graph Algorithm &amp; Competitive Programming Guides | CP Graph" />
+    <meta property="og:description" content="Learn and launch live step-by-step visualizations for Dijkstra, BFS, DFS, Trees, DAGs, SCCs, and Codeforces/LeetCode graph formats." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Graph Algorithm & Competitive Programming Guides",
+      "url": "https://graph-editor.github.io/guides.html",
+      "description": "Curated algorithm guides and pasteable graph templates for Codeforces, CSES, AtCoder, and LeetCode."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Live Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>CP Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./about.html">About</a>
+          <a href="./leetcode-codeforces-input-formats.html">Input Formats</a>
+          <a class="cta" href="./">Open Live Editor</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Editor</a> <span>/</span> <span>Guides</span>
+      </nav>
+
+      <main>
+        <h1>Graph Algorithm &amp; Input Guides for Competitive Programming</h1>
+        <p class="lead">
+          Every guide includes time/space complexity references, common debugging mistakes in contests, copy-ready testcases, and 1-click links to load the exact graph into the live canvas.
+        </p>
+
+        <h2>Algorithm &amp; Topic Guides</h2>
+        <div class="grid">
+          <a class="card card-link" href="./dijkstra-visualizer.html">
+            <span class="tag">Shortest Path</span>
+            <h3>Dijkstra &amp; Bellman-Ford Visualizer</h3>
+            <p>Trace weighted relaxations, priority queues, shortest-path trees, and negative-weight cycle detection.</p>
+          </a>
+          <a class="card card-link" href="./bfs-dfs-visualizer.html">
+            <span class="tag">Graph Traversal</span>
+            <h3>BFS &amp; DFS Visualizer Online</h3>
+            <p>Inspect queue vs recursion stack order, tin/tout entry-exit timestamps, and level distances.</p>
+          </a>
+          <a class="card card-link" href="./tree-dp-lca-visualizer.html">
+            <span class="tag">Trees &amp; Tree DP</span>
+            <h3>Tree Visualizer, Diameter, LCA &amp; DP</h3>
+            <p>Visualize Codeforces/AtCoder parent arrays, double-BFS diameter, Binary Lifting LCA, Subtree DP, and Centroids.</p>
+          </a>
+          <a class="card card-link" href="./dag-toposort-tarjan-scc.html">
+            <span class="tag">Directed Graphs &amp; Cuts</span>
+            <h3>Topological Sort (DAG) &amp; Tarjan SCC</h3>
+            <p>Debug Kahn&apos;s in-degree topological ordering, Strongly Connected Components, and bridge/cut vertices.</p>
+          </a>
+          <a class="card card-link" href="./leetcode-codeforces-input-formats.html">
+            <span class="tag">Input Formats</span>
+            <h3>LeetCode, CSES &amp; Codeforces Input Guide</h3>
+            <p>Format edge lists, 2D arrays, weighted nodes, primed IDs (1&apos;), adjacency matrices, and multi-testcases.</p>
+          </a>
+        </div>
+
+        <h2>Quick-Launch Presets in Editor</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Supported Algorithms</th>
+                <th>Launch Live</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Weighted Directed Graphs</td>
+                <td>Dijkstra, Bellman-Ford, Prim MST</td>
+                <td><a href="./?demo=dijkstra">Open Dijkstra Demo →</a></td>
+              </tr>
+              <tr>
+                <td>Graph Traversals</td>
+                <td>BFS, DFS, Bipartite Check</td>
+                <td><a href="./?demo=bfs">Open BFS/DFS Demo →</a></td>
+              </tr>
+              <tr>
+                <td>Trees &amp; Hierarchies</td>
+                <td>Diameter, LCA, Subtree DP, MIS DP, Centroid</td>
+                <td><a href="./?demo=tree">Open Tree Demo →</a></td>
+              </tr>
+              <tr>
+                <td>DAGs &amp; Cycles</td>
+                <td>Kahn&apos;s Topological Sort, Tarjan SCC, Bridges</td>
+                <td><a href="./?demo=dag">Open DAG/SCC Demo →</a></td>
+              </tr>
+              <tr>
+                <td>LeetCode / Zero-Indexed</td>
+                <td>0-based Edge Lists, String Weights, Node Weights</td>
+                <td><a href="./?demo=leetcode">Open LeetCode Demo →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <footer>
+        <span>CP Graph Visualizer &amp; Editor</span>
+        <span>
+          <a href="./">Live Editor</a> ·
+          <a href="./about.html">About</a> ·
+          <a href="https://github.com/graph-editor/graph-editor.github.io" rel="noreferrer">GitHub</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
