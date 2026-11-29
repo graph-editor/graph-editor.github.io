@@ -211,7 +211,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <PanelLeft size={16} />
           </button>
         )}
-        <h1 className="sr-only">CP Graph Visualizer &amp; Editor — Online Graph Drawing Tool</h1>
+        <h1 className="sr-only">Graph Editor — Online Node &amp; Edge Graph Visualizer</h1>
         {/* Brand (real semantic anchor for mobile & desktop crawlers + SPA handler) */}
         <a
           href="./about.html"

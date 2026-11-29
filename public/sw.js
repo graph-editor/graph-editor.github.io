@@ -1,5 +1,5 @@
 // CP Graph Visualizer Service Worker for 1-Click PWA Installation & Offline Support
-const CACHE_NAME = 'cp-graph-v2.3.1-seo';
+const CACHE_NAME = 'cp-graph-v2.3.2-perf';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

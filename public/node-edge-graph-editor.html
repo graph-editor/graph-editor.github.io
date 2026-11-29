@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Graph Editor — Nodes &amp; Edges Graph Visualizer Online</title>
+    <meta name="description" content="Free online Graph Editor (GraphEditor) for drawing nodes and edges. Build directed, undirected, and weighted node &amp; edge graphs, parse edge lists, and trace algorithms." />
+    <meta name="keywords" content="Graph Editor, graph editor, grapheditor, graph editor - nodes &amp; edges, node &amp; edge graph, online graph maker, graph drawing tool, network graph generator, directed graph creator, weighted graph editor, vertex and edge graph" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/node-edge-graph-editor.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/node-edge-graph-editor.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/node-edge-graph-editor.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/node-edge-graph-editor.html" />
+    <meta property="og:title" content="Graph Editor — Nodes &amp; Edges Visualizer Online (GraphEditor)" />
+    <meta property="og:description" content="Create interactive node &amp; edge graphs online with freehand lasso selection, collision-free weight badges, directed/undirected toggles, and 17+ live algorithms." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/JetBrainsMono-Regular.woff2" crossorigin />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Graph Editor — Interactive Nodes & Edges Graph Drawing & Visualizer",
+      "description": "Complete guide to using CP Graph Editor (GraphEditor) to draw directed, undirected, and weighted node & edge graphs online.",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "url": "https://graph-editor.github.io/node-edge-graph-editor.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Graph Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Nodes & Edges Graph Editor", "item": "https://graph-editor.github.io/node-edge-graph-editor.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I draw a node and edge graph online?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Graph Editor, either type edge pairs (like 1 2 or A B 5) in the left panel or click the canvas to drop vertices and drag edges between nodes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does GraphEditor support both directed and undirected edges?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Switch between directed arrows and undirected edges in one click (or keyboard shortcut D) while preserving positions and weights."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I label nodes with text, primed IDs, or weights?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Both vertices and edges accept integers, floats, negative values, primed IDs like 1' and 2', characters, booleans, and custom string labels."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I export my node and edge diagram?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click Export to download high-resolution 2x PNG images, clean SVG vectors with embedded JetBrains Mono fonts, compressed share URLs, or ready-to-compile C++ and Python adjacency lists."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="./guides.html">All Guides</a>
+          <a href="./about.html">About</a>
+          <a href="./leetcode-codeforces-input-formats.html">Input Formats</a>
+          <a class="cta" href="./">Open Graph Editor</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Graph Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Nodes &amp; Edges Editor</span>
+      </nav>
+
+      <main id="main-content">
+        <span class="tag">Graph Editor • Nodes &amp; Edges Workspace</span>
+        <h1>Graph Editor — Interactive Node &amp; Edge Graph Maker Online</h1>
+        <p class="lead">
+          Build, inspect, and animate any <strong>node and edge graph</strong> directly in your browser. Whether you search for a fast <strong>Graph Editor</strong>, an offline-capable <strong>GraphEditor</strong> for contests, or a clean <strong>nodes &amp; edges visualizer</strong> for computer science coursework, every vertex, arrow, weight badge, and canvas note stays sharp without manual formatting.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./">Launch Live Graph Editor →</a>
+          <a class="cta-secondary" href="./?demo=dijkstra">Try Weighted Nodes &amp; Edges Demo</a>
+        </div>
+
+        <h2>Create Any Node &amp; Edge Graph in Seconds</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Visual Canvas + Instant Edge-List Sync</h3>
+            Type vertex pairs in the left editor or drag nodes interactively on the canvas. Both views stay synchronized in real time — ideal for debugging algorithmic inputs.
+          </div>
+          <div class="card">
+            <h3>Directed, Undirected &amp; Mixed Weights</h3>
+            Toggle arrows and numeric/string edge weights anytime. Attach node values (like DP states, capacities, or labels) in brackets <code>1 [10]</code> or key syntax <code>SRC: 0</code>.
+          </div>
+          <div class="card">
+            <h3>Lasso Selection &amp; Clean Export</h3>
+            Select subgraphs with freehand Lasso or Ctrl-click to color vertices, bulk-edit weights, or export 2x PNG/SVG diagrams and C++/Python adjacency templates.
+          </div>
+        </div>
+
+        <h2>Graph Types Supported Out of the Box</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Graph Structure</th>
+                <th>How to Build It</th>
+                <th>Live Demo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Weighted Directed Network</td>
+                <td>Paste <code>u v w</code> triples with <code>Directed</code> &amp; <code>Weighted</code> active</td>
+                <td><a href="./?demo=dijkstra">Dijkstra Shortest Path →</a></td>
+              </tr>
+              <tr>
+                <td>Undirected Traversal Graph</td>
+                <td>Paste edge pairs with 1-based or 0-based vertex IDs</td>
+                <td><a href="./?demo=bfs">BFS &amp; DFS Graph →</a></td>
+              </tr>
+              <tr>
+                <td>Rooted Tree &amp; Hierarchy</td>
+                <td>Switch layout to <code>Tree</code> or import parent arrays</td>
+                <td><a href="./?demo=tree">Tree &amp; LCA Visualizer →</a></td>
+              </tr>
+              <tr>
+                <td>DAG &amp; Cyclic Components</td>
+                <td>Run Kahn&apos;s Topological Sort or Tarjan SCC highlight</td>
+                <td><a href="./?demo=dag">DAG &amp; Tarjan SCC →</a></td>
+              </tr>
+              <tr>
+                <td>0-Indexed LeetCode Graph</td>
+                <td>Paste 2D arrays <code>[[0,1,10],...]</code> or string weights</td>
+                <td><a href="./?demo=leetcode">0-Indexed Graph →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Example: Drawing a Node &amp; Edge Graph with Text</h2>
+        <pre># Directed node &amp; edge graph with numeric and string weights
+SRC 1 4
+SRC 2 2
+2 1 1
+1 3' "flow"
+2 3' 8
+3' DEST 3
+SRC [100]
+DEST [0]</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>How do I draw a node and edge graph online?</strong>
+            <p>Type edges like <code>1 2</code> or <code>A B 5</code> into the left input box or use canvas tools to place nodes and connect directed or undirected edges visually.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Does GraphEditor work offline without an account?</strong>
+            <p>Yes. There is zero sign-up, your graphs auto-save locally in your browser, and bundled JetBrains Mono typography works offline via PWA or native desktop installers.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can I customize colors, node labels, and edge curvature?</strong>
+            <p>Yes. Click or Lasso-select any nodes or edges to open the Inspector and change fills, dashed/solid strokes, weights, or re-index between 0-based and 1-based.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Which algorithms can run on my nodes &amp; edges?</strong>
+            <p>Run 17+ interactive tracers including <a href="./dijkstra-visualizer.html">Dijkstra &amp; Bellman-Ford</a>, <a href="./bfs-dfs-visualizer.html">BFS &amp; DFS</a>, <a href="./tree-dp-lca-visualizer.html">Tree DP &amp; LCA</a>, and <a href="./dag-toposort-tarjan-scc.html">Topological Sort &amp; Tarjan SCC</a>.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>Graph Editor — CP Graph Visualizer</span>
+        <span>
+          <a href="./">Live Graph Editor</a> ·
+          <a href="./guides.html">Algorithm Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

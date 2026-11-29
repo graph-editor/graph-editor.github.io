@@ -1,11 +1,12 @@
-# CP Graph Visualizer & Editor
+# Graph Editor — Nodes & Edges Visualizer Online (GraphEditor)
 
-> Free, open-source online graph visualizer and editor for competitive programming (Codeforces, CSES, AtCoder, LeetCode, USACO) and computer science students. Runs 17+ interactive graph and Tree DP algorithms in the browser, works offline via PWA, and ships desktop builds for Windows, macOS, and Linux.
+> Free, open-source online Graph Editor (CP Graph Visualizer) for drawing directed and undirected node & edge graphs, parsing competitive programming edge lists (Codeforces, CSES, AtCoder, LeetCode, USACO), and stepping through 17+ graph and Tree DP algorithms. Works offline via PWA and Windows, macOS, and Linux desktop apps.
 
 ## Primary Application & Documentation
 
-- [CP Graph Visualizer & Editor (Live App)](https://graph-editor.github.io/): Interactive canvas with instant edge-list parsing, weighted nodes/edges, primed IDs, and 17+ step-by-step algorithm tracers.
-- [About CP Graph Editor](https://graph-editor.github.io/about.html): Architecture, keyboard shortcuts, input syntax overview, and cross-platform desktop download links.
+- [Graph Editor (Live App)](https://graph-editor.github.io/): Interactive node and edge canvas with instant edge-list parsing, weighted nodes/edges, primed IDs, and 17+ step-by-step algorithm tracers.
+- [Nodes & Edges Graph Editor Guide](https://graph-editor.github.io/node-edge-graph-editor.html): Complete overview of building directed, undirected, weighted, and custom node-and-edge graphs visually or from text.
+- [About Graph Editor](https://graph-editor.github.io/about.html): Architecture, keyboard shortcuts, input syntax overview, and cross-platform desktop download links.
 - [Algorithm & Input Guides Hub](https://graph-editor.github.io/guides.html): Curated topic index covering shortest paths, graph traversals, Tree DP/LCA, DAG/Tarjan SCC, and contest input formats.
 
 ## Algorithm Guides & Interactive Demos

@@ -255,14 +255,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
           </a>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.12] max-w-4xl mx-auto">
-            Precision Graph Editor for{' '}
+            Graph Editor —{' '}
             <span className="bg-gradient-to-r from-sky-400 via-blue-400 to-emerald-400 bg-clip-text text-transparent">
-              Competitive Programming
+              Nodes &amp; Edges Visualizer
             </span>
           </h1>
 
           <p className="mt-5 text-sm sm:text-base text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            Paste edge lists with integers, primed IDs (<code className="text-sky-300">1&apos;</code>), or string weights. Draw notes on the canvas, batch-edit with Lasso/Ctrl, and trace 17+ graph &amp; Tree DP algorithms in crisp offline JetBrains Mono.
+            Build any directed, undirected, or weighted node &amp; edge graph in seconds. Paste Codeforces/LeetCode edge lists, primed IDs (<code className="text-sky-300">1&apos;</code>), or string weights, sketch canvas notes, lasso-edit subgraphs, and trace 17+ algorithms live.
           </p>
 
           <div className="mt-8 flex flex-col xs:flex-row flex-wrap items-center justify-center gap-3">
@@ -907,6 +907,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
           <div className="flex flex-wrap items-center justify-center gap-5">
             <a href="#features" className="hover:text-neutral-200 transition-colors">Features</a>
             <a href="#algorithms" className="hover:text-neutral-200 transition-colors">Algorithms</a>
+            <a href="./node-edge-graph-editor.html" className="hover:text-neutral-200 transition-colors">Nodes &amp; Edges</a>
             <a href="./guides.html" className="hover:text-neutral-200 transition-colors">Guides</a>
             <a href="./about.html" className="hover:text-neutral-200 transition-colors">About</a>
             <a href="#downloads" className="hover:text-neutral-200 transition-colors">Downloads</a>

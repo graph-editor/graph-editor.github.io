@@ -1,8 +1,9 @@
-import React, { useRef, useState, useEffect, useMemo, useCallback, useImperativeHandle, forwardRef } from 'react';
+import React, { useRef, useState, useEffect, useMemo, useCallback, useImperativeHandle, forwardRef, lazy, Suspense } from 'react';
 import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, GraphNote } from '../types/graph';
 import { applyForceLayoutStep } from '../utils/layout';
 import { CP_PALETTE } from '../utils/parser';
-import { CanvasNoteCard } from './CanvasNoteCard';
+
+const CanvasNoteCard = lazy(() => import('./CanvasNoteCard').then(m => ({ default: m.CanvasNoteCard })));
 
 // ---------------------------------------------------------------------
 // Geometry helpers for Lasso polygon testing & edge intersection
@@ -2562,19 +2563,21 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
             transform: `translate(${viewTransform.x}px, ${viewTransform.y}px) scale(${viewTransform.scale})`,
           }}
         >
-          {notes.map(note => (
-            <CanvasNoteCard
-              key={note.id}
-              note={note}
-              viewScale={viewTransform.scale}
-              theme={theme}
-              autoFocus={note.id === newlyAddedNoteId}
-              onUpdateNote={(id, updates) => onUpdateNote?.(id, updates)}
-              onCommitHistory={onCommitNoteHistory}
-              onDeleteNote={id => onDeleteNote?.(id)}
-              onBringToFront={onBringNoteToFront}
-            />
-          ))}
+          <Suspense fallback={null}>
+            {notes.map(note => (
+              <CanvasNoteCard
+                key={note.id}
+                note={note}
+                viewScale={viewTransform.scale}
+                theme={theme}
+                autoFocus={note.id === newlyAddedNoteId}
+                onUpdateNote={(id, updates) => onUpdateNote?.(id, updates)}
+                onCommitHistory={onCommitNoteHistory}
+                onDeleteNote={id => onDeleteNote?.(id)}
+                onBringToFront={onBringNoteToFront}
+              />
+            ))}
+          </Suspense>
         </div>
       )}
 

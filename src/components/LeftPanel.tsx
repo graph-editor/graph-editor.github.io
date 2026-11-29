@@ -21,15 +21,7 @@ import {
 import { GraphData, GraphSettings, AlgorithmType, GraphTab } from '../types/graph';
 import { detectMultiTestcases } from '../utils/contestParser';
 import { findEdgeLineIndicesInInput } from '../utils/parser';
-import {
-  generateBamboo,
-  generateStar,
-  generateComplete,
-  generateRandomTree,
-  generateRandomDAG,
-  generateGrid,
-  generateCycle,
-} from '../utils/generators';
+import type { GeneratorOptions } from '../utils/generators';
 
 interface LeftPanelProps {
   rawText: string;
@@ -913,47 +905,48 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
           {/* Preset Buttons Grid */}
           <div className="space-y-2">
-            {[
+            {([
               {
                 title: 'Bamboo / Line Graph',
                 desc: 'Tests linear chains & recursion limit',
-                action: () => generateBamboo({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateBamboo({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
               },
               {
                 title: 'Star Graph',
                 desc: 'Central hub connected to all leaves',
-                action: () => generateStar({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateStar({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
               },
               {
                 title: 'Random Tree',
                 desc: 'Connected acyclic graph',
-                action: () => generateRandomTree({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateRandomTree({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
               },
               {
                 title: 'Random DAG',
                 desc: 'Directed Acyclic Graph for topological sorting',
-                action: () => generateRandomDAG({ n: presetN, m: presetM, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateRandomDAG({ n: presetN, m: presetM, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
               },
               {
                 title: 'Complete Clique (K_n)',
                 desc: 'Every vertex connected to every other vertex',
-                action: () => generateComplete({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateComplete({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
               },
               {
                 title: 'Grid Lattice',
                 desc: '2D matrix / coordinate grid graph',
-                action: () => generateGrid({ r: 3, c: 4, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateGrid({ r: 3, c: 4, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed } as GeneratorOptions & { r: number; c: number }),
               },
               {
                 title: 'Cycle Graph (C_n)',
                 desc: 'Single closed cycle / ring',
-                action: () => generateCycle({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
+                action: (g: typeof import('../utils/generators')) => g.generateCycle({ n: presetN, weighted: presetWeighted, isZeroIndexed: settings.isZeroIndexed }),
               },
-            ].map(preset => (
+            ]).map(preset => (
               <button
                 key={preset.title}
-                onClick={() => {
-                  const res = preset.action();
+                onClick={async () => {
+                  const gens = await import('../utils/generators');
+                  const res = preset.action(gens);
                   onLoadPreset(res.data, res.settings);
                 }}
                 className={`w-full text-left p-2.5 border rounded-lg transition-colors group cursor-pointer ${

@@ -1,36 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, AlgorithmType, LayoutMode, GraphTab, GraphNote } from './types/graph';
 import { parseGraphInput, serializeGraphToCPInput, toggleGraphIndexing, detectNodeType, parseAndMergeTabs } from './utils/parser';
-import {
-  computeGraphStats,
-  runBFS,
-  runDFS,
-  runDijkstra,
-  runTopologicalSort,
-  runTarjanSCC,
-  runBridgesAndCutVertices,
-  runKruskalMST,
-  runBipartiteCheck,
-  runBellmanFord,
-  runPrimMST,
-  runEulerianPath,
-  runMaxBipartiteMatching,
-  runTreeDiameter,
-  runTreeLCA,
-  runTreeSubtreeDP,
-  runTreeMISDP,
-  runTreeCentroid,
-} from './utils/algorithms';
+import { computeGraphStats } from './utils/graphStats';
 import { applyLayout, positionNewNodesPreservingExisting, resolveNodeOverlaps, findClearNodePosition } from './utils/layout';
 import { TopBar } from './components/TopBar';
 import { LeftPanel } from './components/LeftPanel';
 import { Canvas, CanvasHandle } from './components/Canvas';
-import { PropertiesInspector } from './components/PropertiesInspector';
 import { BottomStatusBar } from './components/BottomStatusBar';
 import { useGraphHistory } from './hooks/useGraphHistory';
 import { parseGraphFromHash } from './utils/share';
 import { loadSavedState, saveStateToStorage, SavedGraphState } from './utils/storage';
 import { Link2 } from 'lucide-react';
+
+const PropertiesInspector = lazy(() => import('./components/PropertiesInspector').then(m => ({ default: m.PropertiesInspector })));
 
 const AlgorithmControls = lazy(() => import('./components/AlgorithmControls').then(m => ({ default: m.AlgorithmControls })));
 const ExportModal = lazy(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })));
@@ -1319,60 +1301,61 @@ export function App() {
     });
   }, []);
 
-  // Run CP Algorithm
-  const handleRunAlgorithm = (algo: AlgorithmType, startNodeId: string) => {
+  // Run CP Algorithm (lazy-loads algorithm bundle on first execution)
+  const handleRunAlgorithm = async (algo: AlgorithmType, startNodeId: string) => {
+    const algos = await import('./utils/algorithms');
     let steps: AlgorithmStep[] = [];
     switch (algo) {
       case 'bfs':
-        steps = runBFS(data, startNodeId, settings.isDirected);
+        steps = algos.runBFS(data, startNodeId, settings.isDirected);
         break;
       case 'dfs':
-        steps = runDFS(data, startNodeId, settings.isDirected);
+        steps = algos.runDFS(data, startNodeId, settings.isDirected);
         break;
       case 'dijkstra':
-        steps = runDijkstra(data, startNodeId, settings.isDirected);
+        steps = algos.runDijkstra(data, startNodeId, settings.isDirected);
         break;
       case 'toposort':
-        steps = runTopologicalSort(data);
+        steps = algos.runTopologicalSort(data);
         break;
       case 'tarjan_scc':
-        steps = runTarjanSCC(data);
+        steps = algos.runTarjanSCC(data);
         break;
       case 'bridges_articulations':
-        steps = runBridgesAndCutVertices(data);
+        steps = algos.runBridgesAndCutVertices(data);
         break;
       case 'kruskal_mst':
-        steps = runKruskalMST(data);
+        steps = algos.runKruskalMST(data);
         break;
       case 'prim_mst':
-        steps = runPrimMST(data, startNodeId, settings.isDirected);
+        steps = algos.runPrimMST(data, startNodeId, settings.isDirected);
         break;
       case 'bipartite_check':
-        steps = runBipartiteCheck(data);
+        steps = algos.runBipartiteCheck(data);
         break;
       case 'bellman_ford':
-        steps = runBellmanFord(data, startNodeId, settings.isDirected);
+        steps = algos.runBellmanFord(data, startNodeId, settings.isDirected);
         break;
       case 'eulerian_path':
-        steps = runEulerianPath(data, settings.isDirected);
+        steps = algos.runEulerianPath(data, settings.isDirected);
         break;
       case 'max_bipartite_matching':
-        steps = runMaxBipartiteMatching(data);
+        steps = algos.runMaxBipartiteMatching(data);
         break;
       case 'tree_diameter':
-        steps = runTreeDiameter(data);
+        steps = algos.runTreeDiameter(data);
         break;
       case 'tree_lca':
-        steps = runTreeLCA(data, startNodeId);
+        steps = algos.runTreeLCA(data, startNodeId);
         break;
       case 'tree_subtree_dp':
-        steps = runTreeSubtreeDP(data, startNodeId);
+        steps = algos.runTreeSubtreeDP(data, startNodeId);
         break;
       case 'tree_mis_dp':
-        steps = runTreeMISDP(data, startNodeId);
+        steps = algos.runTreeMISDP(data, startNodeId);
         break;
       case 'tree_centroid':
-        steps = runTreeCentroid(data);
+        steps = algos.runTreeCentroid(data);
         break;
     }
 
@@ -1714,8 +1697,44 @@ export function App() {
 
           {/* Bottom Docked Node Tracer / Properties Inspector */}
           {tracerPosition === 'bottom' && isInspectorOpen && hasSelection && (selectedNode || selectedEdge) && (
+            <Suspense fallback={null}>
+              <PropertiesInspector
+                position="bottom"
+                onPositionChange={handleSetTracerPosition}
+                data={data}
+                selectedNode={selectedNode}
+                selectedEdge={selectedEdge}
+                selectedNodeIds={selectedNodeIds}
+                selectedEdgeIds={selectedEdgeIds}
+                settings={settings}
+                onUpdateNode={handleUpdateNode}
+                onDeleteNode={handleDeleteNode}
+                onUpdateEdge={handleUpdateEdge}
+                onDeleteEdge={handleDeleteEdge}
+                onBatchUpdateNodes={handleBatchUpdateNodes}
+                onBatchUpdateEdges={handleBatchUpdateEdges}
+                onBatchDelete={handleBatchDelete}
+                onSetTreeRoot={id => setSettings(s => ({ ...s, treeRootId: id }))}
+                onRunAlgorithm={handleRunAlgorithm}
+                onSelectNode={handleSelectNode}
+                onClose={() => {
+                  setSelectedNodeId(null);
+                  setSelectedEdgeId(null);
+                  setSelectedNodeIds([]);
+                  setSelectedEdgeIds([]);
+                  setIsInspectorOpen(false);
+                }}
+                theme={theme}
+              />
+            </Suspense>
+          )}
+        </main>
+
+        {/* Docked Right Properties Inspector: Slides in beside canvas, zero overlap */}
+        {tracerPosition === 'right' && isInspectorOpen && hasSelection && (selectedNode || selectedEdge) && (
+          <Suspense fallback={null}>
             <PropertiesInspector
-              position="bottom"
+              position="right"
               onPositionChange={handleSetTracerPosition}
               data={data}
               selectedNode={selectedNode}
@@ -1742,39 +1761,7 @@ export function App() {
               }}
               theme={theme}
             />
-          )}
-        </main>
-
-        {/* Docked Right Properties Inspector: Slides in beside canvas, zero overlap */}
-        {tracerPosition === 'right' && isInspectorOpen && hasSelection && (selectedNode || selectedEdge) && (
-          <PropertiesInspector
-            position="right"
-            onPositionChange={handleSetTracerPosition}
-            data={data}
-            selectedNode={selectedNode}
-            selectedEdge={selectedEdge}
-            selectedNodeIds={selectedNodeIds}
-            selectedEdgeIds={selectedEdgeIds}
-            settings={settings}
-            onUpdateNode={handleUpdateNode}
-            onDeleteNode={handleDeleteNode}
-            onUpdateEdge={handleUpdateEdge}
-            onDeleteEdge={handleDeleteEdge}
-            onBatchUpdateNodes={handleBatchUpdateNodes}
-            onBatchUpdateEdges={handleBatchUpdateEdges}
-            onBatchDelete={handleBatchDelete}
-            onSetTreeRoot={id => setSettings(s => ({ ...s, treeRootId: id }))}
-            onRunAlgorithm={handleRunAlgorithm}
-            onSelectNode={handleSelectNode}
-            onClose={() => {
-              setSelectedNodeId(null);
-              setSelectedEdgeId(null);
-              setSelectedNodeIds([]);
-              setSelectedEdgeIds([]);
-              setIsInspectorOpen(false);
-            }}
-            theme={theme}
-          />
+          </Suspense>
         )}
       </div>
 

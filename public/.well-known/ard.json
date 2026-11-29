@@ -2,22 +2,22 @@
   "entries": [
     {
       "identifier": "urn:air:graph-editor.github.io:docs:llms-txt",
-      "displayName": "CP Graph Visualizer & Editor Documentation",
+      "displayName": "Graph Editor — Nodes & Edges Visualizer Documentation",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://graph-editor.github.io/llms.txt",
-      "description": "Structured Markdown overview of the free online competitive programming graph editor, interactive ?demo= entry points, and 17+ algorithm visualizer guides.",
+      "description": "Free online Graph Editor (GraphEditor) for drawing node and edge graphs, converting competitive programming edge lists, and visualizing 17+ algorithms.",
       "representativeQueries": [
-        "Visualize Dijkstra shortest path, BFS, DFS, or Tree DP online",
-        "Convert Codeforces or LeetCode graph edge lists into an interactive graph",
-        "Find competitive programming graph algorithm guides and live demos"
+        "Draw a directed or undirected node and edge graph online",
+        "Free online Graph Editor for Dijkstra, BFS, DFS, and Tree DP",
+        "Convert Codeforces or LeetCode edge lists into an interactive graph"
       ],
       "tags": [
+        "graph-editor",
+        "grapheditor",
+        "nodes-and-edges",
+        "node-edge-graph",
         "competitive-programming",
-        "graph-visualizer",
-        "algorithms",
-        "dijkstra",
-        "tree-dp",
-        "tarjan-scc"
+        "algorithms"
       ],
       "version": "2.2.0"
     }
