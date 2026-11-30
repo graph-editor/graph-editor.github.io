@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Share2,
   Play,
   Download,
   ArrowRight,
@@ -25,6 +24,7 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { BrandMark } from './BrandLogo';
 
 const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -195,9 +195,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
       <header className="sticky top-0 z-40 w-full border-b border-neutral-800/80 bg-black/80 backdrop-blur-xl safe-top">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white">
-              <Share2 className="w-4 h-4" />
-            </div>
+            <BrandMark size={32} className="rounded-lg shadow-lg shadow-blue-500/20" />
             <span className="font-bold text-sm sm:text-base text-white tracking-tight">CP Graph</span>
             <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-500/10 text-sky-400 border border-blue-500/30 font-semibold">
               v{VERSION}
@@ -898,7 +896,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
       <footer className="py-10 bg-black text-neutral-400 text-xs safe-bottom">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <Share2 className="w-4 h-4 text-blue-500" />
+            <BrandMark size={20} className="rounded" />
             <span className="text-neutral-200 font-semibold">CP Graph Editor</span>
             <span className="text-neutral-400">•</span>
             <span>v{VERSION}</span>

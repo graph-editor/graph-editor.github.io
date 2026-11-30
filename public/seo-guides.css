@@ -102,14 +102,10 @@ footer a {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
+  display: block;
   flex-shrink: 0;
 }
 

@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Minus,
   Hash,
-  Share2,
   Trash2,
   HelpCircle,
   LayoutGrid,
@@ -29,6 +28,7 @@ import {
   PanelLeft,
 } from 'lucide-react';
 import { GraphSettings, LayoutMode } from '../types/graph';
+import { BrandMark } from './BrandLogo';
 
 const LAYOUT_OPTIONS: { id: LayoutMode; label: string; icon: React.ReactNode; desc: string }[] = [
   { id: 'force', label: 'Organic Force', icon: <Sparkles size={13} className="text-blue-400 shrink-0" />, desc: 'Physics simulation' },
@@ -288,9 +288,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={onGoHome ? 'About CP Graph & Desktop Downloads' : 'CP Graph Editor'}
         >
           <span className="sr-only">About CP Graph Visualizer &amp; Editor</span>
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
-            <Share2 size={15} aria-hidden="true" />
-          </div>
+          <BrandMark size={32} className="shadow-md shadow-blue-500/20 rounded-lg" />
           <div className="flex items-center gap-1.5">
             <span className={`font-bold text-sm tracking-tight font-sans hidden sm:inline leading-none ${isLight ? 'text-slate-900' : 'text-white'}`}>CP Graph</span>
             <span className="text-[9.5px] leading-none bg-blue-500/10 text-blue-500 border border-blue-500/20 font-mono font-medium px-1.5 py-1 rounded hidden xs:inline">

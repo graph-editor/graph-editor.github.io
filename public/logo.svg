@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="ge-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="55%" stop-color="#070c16" />
+      <stop offset="100%" stop-color="#02050c" />
+    </linearGradient>
+    <radialGradient id="ge-glow" cx="0.62" cy="0.35" r="0.68">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+      <stop offset="55%" stop-color="#2563eb" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ge-border" x1="3" y1="3" x2="61" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.72" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.62" />
+    </linearGradient>
+    <linearGradient id="ge-path-main" x1="17" y1="45" x2="47" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="52%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="ge-path-bar" x1="32" y1="33" x2="47" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+  </defs>
+
+  <!-- OLED obsidian squircle base -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ge-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ge-glow)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" stroke="url(#ge-border)" stroke-width="1.6" />
+
+  <!-- Subtle canvas dot-grid motif -->
+  <g fill="#64748b" opacity="0.32">
+    <circle cx="15" cy="14" r="0.85" />
+    <circle cx="32" cy="14" r="0.85" />
+    <circle cx="49" cy="14" r="0.85" />
+    <circle cx="15" cy="32" r="0.85" />
+    <circle cx="49" cy="32" r="0.85" />
+    <circle cx="15" cy="50" r="0.85" />
+    <circle cx="32" cy="50" r="0.85" />
+    <circle cx="49" cy="50" r="0.85" />
+  </g>
+
+  <!-- Subtle secondary graph edges connecting center pivot -->
+  <path d="M 20 19 L 33 33 M 20 45 L 33 33" stroke="#475569" stroke-width="2.3" stroke-linecap="round" opacity="0.72" />
+
+  <!-- Primary geometric G shortest-path trajectory centered precisely through node hubs -->
+  <path
+    d="M 45 19 L 20 19 L 18 32 L 20 45 L 41 45 Q 46 45 46 40 L 46 33 L 33 33"
+    stroke="url(#ge-path-main)"
+    stroke-width="4.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Highlighted G horizontal gateway edge -->
+  <line x1="33" y1="33" x2="46" y2="33" stroke="url(#ge-path-bar)" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Precision jewel-ringed vertices (16px to 512px legible) -->
+  <!-- Top-Right Target Vertex (Emerald) -->
+  <circle cx="45" cy="19" r="5.3" fill="#051612" stroke="#34d399" stroke-width="2.6" />
+  <circle cx="45" cy="19" r="2.1" fill="#ecfdf5" />
+
+  <!-- Top-Left Vertex (Sky Cyan) -->
+  <circle cx="20" cy="19" r="4.9" fill="#071426" stroke="#38bdf8" stroke-width="2.5" />
+  <circle cx="20" cy="19" r="1.9" fill="#e0f2fe" />
+
+  <!-- Bottom-Left Source Vertex (Electric Cobalt) -->
+  <circle cx="20" cy="45" r="4.9" fill="#09132b" stroke="#3b82f6" stroke-width="2.5" />
+  <circle cx="20" cy="45" r="1.9" fill="#eff6ff" />
+
+  <!-- Center Crossbar Focus Vertex -->
+  <circle cx="33" cy="33" r="4.6" fill="#061726" stroke="#38bdf8" stroke-width="2.5" />
+  <circle cx="33" cy="33" r="1.8" fill="#ffffff" />
+
+  <!-- Right-Mid Corner Vertex -->
+  <circle cx="46" cy="33" r="3.9" fill="#06181a" stroke="#10b981" stroke-width="2.3" />
+  <circle cx="46" cy="33" r="1.4" fill="#d1fae5" />
+</svg>
