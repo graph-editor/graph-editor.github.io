@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Copy, Check, ExternalLink, Link2, FileCode, ShieldCheck, Share2 } from 'lucide-react';
-import { GraphData, GraphSettings, GraphNote, GraphTextItem } from '../types/graph';
+import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke } from '../types/graph';
 import { buildShareUrl } from '../utils/share';
 import { copyTextToClipboard } from '../utils/clipboard';
 
@@ -35,6 +35,7 @@ interface ShareModalProps {
   settings: GraphSettings;
   notes?: GraphNote[];
   texts?: GraphTextItem[];
+  strokes?: GraphStroke[];
   theme?: 'dark' | 'light';
   onClose: () => void;
 }
@@ -44,6 +45,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   settings,
   notes,
   texts,
+  strokes,
   theme = 'dark',
   onClose,
 }) => {
@@ -75,7 +77,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-    buildShareUrl(data, settings, theme, notes, texts).then(url => {
+    buildShareUrl(data, settings, theme, notes, texts, strokes).then(url => {
       if (isMounted) {
         setShareUrl(url);
         setIsGenerating(false);
@@ -84,7 +86,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [data, settings, theme, notes, texts]);
+  }, [data, settings, theme, notes, texts, strokes]);
 
   const handleCopyLink = () => {
     if (!shareUrl) return;

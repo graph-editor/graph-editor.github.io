@@ -1,5 +1,5 @@
 import React from 'react';
-import { GraphStats } from '../types/graph';
+import { CanvasTool, GraphStats } from '../types/graph';
 import {
   ZoomIn,
   ZoomOut,
@@ -12,11 +12,14 @@ import {
   MousePointer,
   CircleDot,
   Share2,
+  Pencil,
+  Eraser,
+  Sparkles,
 } from 'lucide-react';
 
 interface BottomStatusBarProps {
   stats: GraphStats;
-  activeTool: 'select' | 'lasso' | 'node' | 'edge';
+  activeTool: CanvasTool;
   zoomScale: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -146,6 +149,30 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
             <span>Connect Mode</span>
             <span className={`hidden xl:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
             <span className="hidden xl:inline text-[10.5px]">Click source, then target • Esc to cancel</span>
+          </span>
+        )}
+        {activeTool === 'pen' && (
+          <span className="flex items-center gap-1.5">
+            <Pencil size={12} className="text-blue-500 shrink-0" />
+            <span>Pen Mode</span>
+            <span className={`hidden xl:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
+            <span className="hidden xl:inline text-[10.5px]">Draw freehand ink • X for Eraser · Esc to exit</span>
+          </span>
+        )}
+        {activeTool === 'eraser' && (
+          <span className="flex items-center gap-1.5">
+            <Eraser size={12} className="text-rose-500 shrink-0" />
+            <span>Eraser Mode</span>
+            <span className={`hidden xl:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
+            <span className="hidden xl:inline text-[10.5px]">Drag across ink strokes to erase • Esc to exit</span>
+          </span>
+        )}
+        {activeTool === 'laser' && (
+          <span className="flex items-center gap-1.5">
+            <Sparkles size={12} className="text-rose-500 shrink-0" />
+            <span>Laser Pointer</span>
+            <span className={`hidden xl:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
+            <span className="hidden xl:inline text-[10.5px]">Hold &amp; point temporarily • Esc to exit</span>
           </span>
         )}
 

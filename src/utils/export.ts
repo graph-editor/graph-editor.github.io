@@ -372,6 +372,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
 
 async function serializeSvgWithFonts(svgElement: SVGSVGElement, options?: ExportDiagramOptions): Promise<string> {
   const clone = svgElement.cloneNode(true) as SVGSVGElement;
+  clone.querySelectorAll('[data-transient="true"]').forEach(el => el.remove());
   if (!clone.getAttribute('xmlns')) {
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   }

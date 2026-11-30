@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Copy, Check, Download, FileCode2, Image as ImageIcon, Terminal, Link2, ExternalLink } from 'lucide-react';
-import { GraphData, GraphSettings, GraphNote, GraphTextItem } from '../types/graph';
+import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke } from '../types/graph';
 import {
   generateCppAdjacencyList,
   generatePythonAdjacencyList,
@@ -18,12 +18,13 @@ interface ExportModalProps {
   settings: GraphSettings;
   notes?: GraphNote[];
   texts?: GraphTextItem[];
+  strokes?: GraphStroke[];
   onClose: () => void;
   theme?: 'dark' | 'light';
   initialTab?: 'cpp' | 'python' | 'text' | 'leetcode' | 'image' | 'share';
 }
 
-export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes, texts, onClose, theme = 'dark', initialTab = 'cpp' }) => {
+export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes, texts, strokes, onClose, theme = 'dark', initialTab = 'cpp' }) => {
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'cpp' | 'python' | 'text' | 'leetcode' | 'image' | 'share'>(initialTab);
   const [includeHeader, setIncludeHeader] = useState(true);
@@ -53,8 +54,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
   }, [onClose]);
 
   useEffect(() => {
-    buildShareUrl(data, settings, theme, notes, texts).then(setShareUrl);
-  }, [data, settings, theme, notes, texts]);
+    buildShareUrl(data, settings, theme, notes, texts, strokes).then(setShareUrl);
+  }, [data, settings, theme, notes, texts, strokes]);
 
   const cppCode = generateCppAdjacencyList(data, settings);
   const pythonCode = generatePythonAdjacencyList(data, settings);

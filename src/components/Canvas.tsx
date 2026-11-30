@@ -1,7 +1,30 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback, useImperativeHandle, forwardRef, lazy, Suspense } from 'react';
-import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, GraphNote, GraphTextItem } from '../types/graph';
+import {
+  GraphData,
+  GraphNode,
+  GraphEdge,
+  GraphSettings,
+  AlgorithmStep,
+  GraphNote,
+  GraphTextItem,
+  CanvasTool,
+  GraphStroke,
+  InkColor,
+  InkMode,
+  InkPoint,
+  InkSizePreset,
+  LaserColor,
+} from '../types/graph';
 import { applyForceLayoutStep } from '../utils/layout';
 import { CP_PALETTE } from '../utils/parser';
+import {
+  doesCircleIntersectStroke,
+  pointsToSmoothInkPath,
+  resolveInkStrokeColor,
+  resolveInkStrokeWidth,
+  resolveLaserPalette,
+  simplifyInkPoints,
+} from '../utils/ink';
 
 const CanvasNoteCard = lazy(() => import('./CanvasNoteCard').then(m => ({ default: m.CanvasNoteCard })));
 const CanvasTextItem = lazy(() => import('./CanvasTextItem').then(m => ({ default: m.CanvasTextItem })));
@@ -315,7 +338,7 @@ export interface CanvasHandle {
 interface CanvasProps {
   data: GraphData;
   settings: GraphSettings;
-  activeTool: 'select' | 'lasso' | 'node' | 'edge';
+  activeTool: CanvasTool;
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
   selectedNodeIds?: string[];
@@ -352,6 +375,13 @@ interface CanvasProps {
   onDeleteText?: (id: string) => void;
   onDuplicateText?: (id: string) => void;
   onBringTextToFront?: (id: string) => void;
+  strokes?: GraphStroke[];
+  penMode?: InkMode;
+  penColor?: InkColor;
+  penSize?: InkSizePreset;
+  laserColor?: LaserColor;
+  onAddStroke?: (stroke: GraphStroke) => void;
+  onDeleteStrokes?: (ids: string[]) => void;
 }
 
 const CANVAS_MONO_FONT = "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace";
@@ -396,10 +426,21 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   onDeleteText,
   onDuplicateText,
   onBringTextToFront,
+  strokes = [],
+  penMode = 'pen',
+  penColor = 'ink',
+  penSize = 'md',
+  laserColor = 'rose',
+  onAddStroke,
+  onDeleteStrokes,
 }, ref) => {
   const isLight = theme === 'light';
+  const isWhiteboardTool = activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'laser';
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const laserCanvasRef = useRef<HTMLCanvasElement>(null);
+  const liveInkPathRef = useRef<SVGPathElement>(null);
+  const eraserCursorRef = useRef<SVGCircleElement>(null);
   const [a11yStatusMessage, setA11yStatusMessage] = useState('');
   const a11yStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -409,7 +450,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     a11yStatusTimerRef.current = setTimeout(() => setA11yStatusMessage(''), 1200);
   }, []);
 
-  // Option 3 rule: scope notes and canvas text per active test-case tab when multiple tabs exist
+  // Option 3 rule: scope notes, canvas text, and ink strokes per active tab when multiple tabs exist
   const visibleNotes = useMemo(
     () => (tabsCount > 1 ? notes.filter(n => (n.graphIndex ?? 0) === activeGraphIndex) : notes),
     [notes, tabsCount, activeGraphIndex]
@@ -420,8 +461,55 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     [texts, tabsCount, activeGraphIndex]
   );
 
+  const visibleStrokes = useMemo(
+    () => (tabsCount > 1 ? strokes.filter(s => (s.graphIndex ?? 0) === activeGraphIndex) : strokes),
+    [strokes, tabsCount, activeGraphIndex]
+  );
+
+  const activePenWidth = resolveInkStrokeWidth(penMode, penSize);
+  const activePenHex = resolveInkStrokeColor(penColor, theme);
+
+  // Whiteboard Pen, Eraser & Ephemeral Laser Engine Refs
+  const isDrawingInkRef = useRef(false);
+  const activeInkPointsRef = useRef<InkPoint[]>([]);
+  const isErasingRef = useRef(false);
+  const pendingErasedIdsRef = useRef<Set<string>>(new Set());
+  const [pendingErasedIds, setPendingErasedIds] = useState<Set<string>>(() => new Set());
+
+  const isLaseringRef = useRef(false);
+  const laserStrokeIdRef = useRef(0);
+  const laserTrailRef = useRef<{ x: number; y: number; t: number; strokeId: number }[]>([]);
+  const laserClickPulseRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const laserHoverPosRef = useRef<{ x: number; y: number } | null>(null);
+  const laserRafRef = useRef<number | null>(null);
+  const lastEraserSweepRef = useRef<{ x: number; y: number } | null>(null);
+
+  const viewTransformRef = useRef({ x: 0, y: 0, scale: 1 });
+  const laserColorRef = useRef(laserColor);
+  const activeToolRef = useRef(activeTool);
+  const visibleStrokesRef = useRef(visibleStrokes);
+  const penModeRef = useRef(penMode);
+  const penColorRef = useRef(penColor);
+  const activePenWidthRef = useRef(activePenWidth);
+  const tabsCountRef = useRef(tabsCount);
+  const activeGraphIndexRef = useRef(activeGraphIndex);
+  const onAddStrokeRef = useRef(onAddStroke);
+  const onDeleteStrokesRef = useRef(onDeleteStrokes);
+
+  laserColorRef.current = laserColor;
+  activeToolRef.current = activeTool;
+  visibleStrokesRef.current = visibleStrokes;
+  penModeRef.current = penMode;
+  penColorRef.current = penColor;
+  activePenWidthRef.current = activePenWidth;
+  tabsCountRef.current = tabsCount;
+  activeGraphIndexRef.current = activeGraphIndex;
+  onAddStrokeRef.current = onAddStroke;
+  onDeleteStrokesRef.current = onDeleteStrokes;
+
   // Pan and Zoom
   const [viewTransform, setViewTransform] = useState({ x: 0, y: 0, scale: 1 });
+  viewTransformRef.current = viewTransform;
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef({ x: 0, y: 0 });
   const lastPinchDistRef = useRef<number | null>(null);
@@ -450,14 +538,338 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const activeLassoPointsRef = useRef<{ x: number; y: number }[]>([]);
   const [isLassoSelected, setIsLassoSelected] = useState(false);
 
-  // Reset lasso selection view whenever user is not actively using the Lasso tool
+  // Reset lasso & transient whiteboard tool states cleanly on tool change
   useEffect(() => {
     if (activeTool !== 'lasso') {
       setIsLassoSelected(false);
       setActiveLassoPoints([]);
       isLassoingRef.current = false;
+      activeLassoPointsRef.current = [];
+    }
+    isDrawingInkRef.current = false;
+    activeInkPointsRef.current = [];
+    if (liveInkPathRef.current) {
+      liveInkPathRef.current.setAttribute('d', '');
+    }
+    isErasingRef.current = false;
+    lastEraserSweepRef.current = null;
+    if (pendingErasedIdsRef.current.size > 0) {
+      pendingErasedIdsRef.current.clear();
+      setPendingErasedIds(new Set());
+    }
+    if (activeTool !== 'eraser' && eraserCursorRef.current) {
+      eraserCursorRef.current.setAttribute('opacity', '0');
+    }
+    isLaseringRef.current = false;
+    if (activeTool !== 'laser') {
+      laserHoverPosRef.current = null;
     }
   }, [activeTool]);
+
+  const scheduleLaserRender = useCallback(() => {
+    if (laserRafRef.current !== null) return;
+
+    const renderFrame = () => {
+      const canvas = laserCanvasRef.current;
+      if (!canvas) {
+        laserRafRef.current = null;
+        return;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        laserRafRef.current = null;
+        return;
+      }
+
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const cssW = canvas.width / dpr;
+      const cssH = canvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const now = performance.now();
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const lifetime = reducedMotion ? 520 : 750;
+      const pulseLife = 460;
+
+      const alive = laserTrailRef.current.filter(p => now - p.t < lifetime);
+      laserTrailRef.current = alive;
+      if (laserClickPulseRef.current && now - laserClickPulseRef.current.t >= pulseLife) {
+        laserClickPulseRef.current = null;
+      }
+
+      const vt = viewTransformRef.current;
+      const pal = resolveLaserPalette(laserColorRef.current);
+
+      // Draw tapered glowing laser beam segments
+      if (alive.length >= 2) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < alive.length; i++) {
+          const p0 = alive[i - 1];
+          const p1 = alive[i];
+          if (p0.strokeId !== p1.strokeId) continue;
+          const age = now - p1.t;
+          const life = Math.max(0, 1 - age / lifetime);
+          const x0 = p0.x * vt.scale + vt.x;
+          const y0 = p0.y * vt.scale + vt.y;
+          const x1 = p1.x * vt.scale + vt.x;
+          const y1 = p1.y * vt.scale + vt.y;
+
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.strokeStyle = `rgba(${pal.rgb}, ${(life * 0.42).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.5, life * 11);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.strokeStyle = pal.core;
+          ctx.globalAlpha = Math.min(1, life * 0.95);
+          ctx.lineWidth = Math.max(0.75, life * 4);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      // Expanding pulse ring on tap/click (disabled under reduced motion)
+      if (!reducedMotion && laserClickPulseRef.current) {
+        const pulse = laserClickPulseRef.current;
+        const progress = Math.min(1, (now - pulse.t) / pulseLife);
+        const sx = pulse.x * vt.scale + vt.x;
+        const sy = pulse.y * vt.scale + vt.y;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6 + progress * 24, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.halo;
+        ctx.globalAlpha = (1 - progress) * 0.72;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw crisp glowing pointer dot when actively beaming or hovering in Laser tool
+      const lastTrail = alive.length > 0 && now - alive[alive.length - 1].t < 120 ? alive[alive.length - 1] : null;
+      const head = lastTrail || (activeToolRef.current === 'laser' ? laserHoverPosRef.current : null);
+      if (head) {
+        const hx = head.x * vt.scale + vt.x;
+        const hy = head.y * vt.scale + vt.y;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hx, hy, isLaseringRef.current || lastTrail ? 10 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${pal.rgb}, ${isLaseringRef.current || lastTrail ? 0.35 : 0.22})`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, isLaseringRef.current || lastTrail ? 4 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = pal.swatch;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (alive.length > 0 || laserClickPulseRef.current !== null || (activeToolRef.current === 'laser' && laserHoverPosRef.current !== null)) {
+        laserRafRef.current = requestAnimationFrame(renderFrame);
+      } else {
+        laserRafRef.current = null;
+      }
+    };
+
+    laserRafRef.current = requestAnimationFrame(renderFrame);
+  }, []);
+
+  // Size DPR-aware Laser HUD canvas and trigger redraws when viewTransform shifts
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = laserCanvasRef.current;
+    if (!container || !canvas) return;
+
+    const syncCanvasSize = () => {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(container.clientWidth));
+      const h = Math.max(1, Math.round(container.clientHeight));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        scheduleLaserRender();
+      }
+    };
+
+    syncCanvasSize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncCanvasSize) : null;
+    ro?.observe(container);
+    return () => {
+      ro?.disconnect();
+    };
+  }, [scheduleLaserRender]);
+
+  useEffect(() => {
+    if (laserTrailRef.current.length > 0 || laserClickPulseRef.current || (activeTool === 'laser' && laserHoverPosRef.current)) {
+      scheduleLaserRender();
+    }
+  }, [viewTransform, laserColor, activeTool, scheduleLaserRender]);
+
+  useEffect(() => {
+    return () => {
+      if (laserRafRef.current !== null) {
+        cancelAnimationFrame(laserRafRef.current);
+        laserRafRef.current = null;
+      }
+    };
+  }, []);
+
+  const resetWhiteboardInteractions = useCallback(() => {
+    isDrawingInkRef.current = false;
+    activeInkPointsRef.current = [];
+    if (liveInkPathRef.current) {
+      liveInkPathRef.current.setAttribute('d', '');
+    }
+    isErasingRef.current = false;
+    lastEraserSweepRef.current = null;
+    if (pendingErasedIdsRef.current.size > 0) {
+      pendingErasedIdsRef.current.clear();
+      setPendingErasedIds(new Set());
+    }
+    if (eraserCursorRef.current) {
+      eraserCursorRef.current.setAttribute('opacity', '0');
+    }
+    isLaseringRef.current = false;
+  }, []);
+
+  const startInkStroke = useCallback((world: InkPoint) => {
+    isDrawingInkRef.current = true;
+    activeInkPointsRef.current = [world];
+    if (liveInkPathRef.current) {
+      liveInkPathRef.current.setAttribute('d', pointsToSmoothInkPath([world]));
+    }
+  }, []);
+
+  const appendInkPoint = useCallback((world: InkPoint) => {
+    const pts = activeInkPointsRef.current;
+    if (pts.length === 0) {
+      activeInkPointsRef.current = [world];
+    } else {
+      const last = pts[pts.length - 1];
+      const minStep = Math.max(1.2, 2.2 / viewTransformRef.current.scale);
+      if (Math.hypot(world.x - last.x, world.y - last.y) < minStep) return;
+      pts.push(world);
+    }
+    if (liveInkPathRef.current) {
+      liveInkPathRef.current.setAttribute('d', pointsToSmoothInkPath(pts));
+    }
+  }, []);
+
+  const finalizeInkStroke = useCallback(() => {
+    if (!isDrawingInkRef.current) return;
+    isDrawingInkRef.current = false;
+    const rawPts = activeInkPointsRef.current;
+    activeInkPointsRef.current = [];
+    if (liveInkPathRef.current) {
+      liveInkPathRef.current.setAttribute('d', '');
+    }
+    if (rawPts.length === 0) return;
+
+    const epsilon = Math.max(0.45, 0.8 / viewTransformRef.current.scale);
+    const simplified = simplifyInkPoints(rawPts, epsilon);
+    if (simplified.length === 0) return;
+
+    onAddStrokeRef.current?.({
+      id: `ink-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      points: simplified,
+      mode: penModeRef.current,
+      color: penColorRef.current,
+      width: activePenWidthRef.current,
+      graphIndex: tabsCountRef.current > 1 ? activeGraphIndexRef.current : 0,
+    });
+  }, []);
+
+  const updateEraserIndicator = useCallback((world: InkPoint | null) => {
+    const el = eraserCursorRef.current;
+    if (!el) return;
+    if (!world || activeToolRef.current !== 'eraser') {
+      el.setAttribute('opacity', '0');
+      return;
+    }
+    const r = Math.max(6, 14 / viewTransformRef.current.scale);
+    el.setAttribute('cx', world.x.toFixed(1));
+    el.setAttribute('cy', world.y.toFixed(1));
+    el.setAttribute('r', r.toFixed(1));
+    el.setAttribute('opacity', isErasingRef.current ? '0.95' : '0.6');
+  }, []);
+
+  const sweepEraserAt = useCallback((world: InkPoint) => {
+    updateEraserIndicator(world);
+    const radius = Math.max(6, 14 / viewTransformRef.current.scale);
+    const prev = lastEraserSweepRef.current || world;
+    const dist = Math.hypot(world.x - prev.x, world.y - prev.y);
+    const steps = Math.max(1, Math.ceil(dist / Math.max(3, radius * 0.6)));
+    lastEraserSweepRef.current = world;
+
+    let added = false;
+    for (let s = 0; s <= steps; s++) {
+      const t = steps === 0 ? 1 : s / steps;
+      const sx = prev.x + (world.x - prev.x) * t;
+      const sy = prev.y + (world.y - prev.y) * t;
+      for (const stroke of visibleStrokesRef.current) {
+        if (pendingErasedIdsRef.current.has(stroke.id)) continue;
+        if (doesCircleIntersectStroke(sx, sy, radius, stroke)) {
+          pendingErasedIdsRef.current.add(stroke.id);
+          added = true;
+        }
+      }
+    }
+    if (added) {
+      setPendingErasedIds(new Set(pendingErasedIdsRef.current));
+    }
+  }, [updateEraserIndicator]);
+
+  const finalizeEraser = useCallback(() => {
+    if (!isErasingRef.current) return;
+    isErasingRef.current = false;
+    lastEraserSweepRef.current = null;
+    const ids = Array.from(pendingErasedIdsRef.current);
+    pendingErasedIdsRef.current.clear();
+    if (ids.length > 0) {
+      setPendingErasedIds(new Set());
+      onDeleteStrokesRef.current?.(ids);
+    }
+  }, []);
+
+  const startLaserPoint = useCallback((world: InkPoint) => {
+    isLaseringRef.current = true;
+    const strokeId = ++laserStrokeIdRef.current;
+    const now = performance.now();
+    laserTrailRef.current.push({ x: world.x, y: world.y, t: now, strokeId });
+    laserClickPulseRef.current = { x: world.x, y: world.y, t: now };
+    laserHoverPosRef.current = world;
+    scheduleLaserRender();
+  }, [scheduleLaserRender]);
+
+  const appendLaserPoint = useCallback((world: InkPoint) => {
+    laserHoverPosRef.current = world;
+    if (isLaseringRef.current) {
+      const pts = laserTrailRef.current;
+      const last = pts.length > 0 ? pts[pts.length - 1] : null;
+      const minStep = Math.max(1, 1.5 / viewTransformRef.current.scale);
+      if (!last || last.strokeId !== laserStrokeIdRef.current || Math.hypot(world.x - last.x, world.y - last.y) >= minStep) {
+        pts.push({ x: world.x, y: world.y, t: performance.now(), strokeId: laserStrokeIdRef.current });
+      }
+    }
+    scheduleLaserRender();
+  }, [scheduleLaserRender]);
+
+  const finalizeLaserStroke = useCallback(() => {
+    isLaseringRef.current = false;
+  }, []);
 
   // Persistent reference to latest selectedNodeIds to avoid stale closures
   const selectedNodeIdsRef = useRef(selectedNodeIds);
@@ -609,11 +1021,12 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     activeLassoPointsRef.current = [];
     setActiveLassoPoints([]);
     setIsLassoSelected(false);
+    resetWhiteboardInteractions();
     onBatchSelect?.([], []);
     setHoveredNodeId(null);
     setHoveredEdgeId(null);
     setToastMessage(null);
-  }, [draggingNodeId, onFinishDragNode, onFinishDragNodes, onBatchSelect]);
+  }, [draggingNodeId, onFinishDragNode, onFinishDragNodes, onBatchSelect, resetWhiteboardInteractions]);
 
   // Get current world coordinates of visible viewport bounds and center
   const getVisibleBounds = useCallback(() => {
@@ -747,7 +1160,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     setViewTransform({ x: newX, y: newY, scale: newScale });
   };
 
-  // Canvas Mouse Down: Starts Lasso selection, Panning, or Node Creation
+  // Canvas Mouse Down: Starts Pen, Eraser, Laser, Lasso selection, Panning, or Node Creation
   const handleCanvasMouseDown = (e: React.MouseEvent) => {
     if (performance.now() - lastTouchTimeRef.current < 500) return;
     // If we were in connect mode, clear on canvas click
@@ -755,8 +1168,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       setConnectSourceId(null);
     }
 
-    // Rapid double click on empty canvas detection
-    if (e.button === 0 && !e.shiftKey && activeTool !== 'lasso') {
+    // Rapid double click on empty canvas detection (disabled in lasso and whiteboard tools)
+    if (e.button === 0 && !e.shiftKey && activeTool !== 'lasso' && !isWhiteboardTool) {
       const now = performance.now();
       const last = lastCanvasClickRef.current;
       if (last && now - last.time < 350 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 20) {
@@ -770,8 +1183,25 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       lastCanvasClickRef.current = { time: now, x: e.clientX, y: e.clientY };
     }
 
-    // 1. Lasso Tool or Shift + Left-click: starts drawing Lasso loop
-    if (e.button === 0 && (activeTool === 'lasso' || e.shiftKey)) {
+    // 1. Whiteboard Pen / Eraser / Laser on left button (keep Alt/Middle/Right free for panning)
+    if (e.button === 0 && !e.altKey) {
+      if (activeTool === 'pen') {
+        startInkStroke(screenToWorld(e.clientX, e.clientY));
+        return;
+      }
+      if (activeTool === 'eraser') {
+        isErasingRef.current = true;
+        sweepEraserAt(screenToWorld(e.clientX, e.clientY));
+        return;
+      }
+      if (activeTool === 'laser') {
+        startLaserPoint(screenToWorld(e.clientX, e.clientY));
+        return;
+      }
+    }
+
+    // 2. Lasso Tool or Shift + Left-click: starts drawing Lasso loop
+    if (e.button === 0 && (activeTool === 'lasso' || (e.shiftKey && !isWhiteboardTool))) {
       isLassoingRef.current = true;
       const world = screenToWorld(e.clientX, e.clientY);
       activeLassoPointsRef.current = [world];
@@ -779,7 +1209,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       return;
     }
 
-    // 2. Middle click (1), Right click (2), Alt key, or Left click (0) in select mode -> Pan canvas
+    // 3. Middle click (1), Right click (2), Alt key, or Left click (0) in select mode -> Pan canvas
     if (e.button === 1 || e.button === 2 || e.altKey || (e.button === 0 && activeTool === 'select')) {
       setIsPanning(true);
       panStartRef.current = { x: e.clientX - viewTransform.x, y: e.clientY - viewTransform.y };
@@ -1026,6 +1456,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
   // Canvas Double Click: Add new node
   const handleCanvasDoubleClick = (e: React.MouseEvent) => {
+    if (isWhiteboardTool || activeTool === 'lasso') return;
     const now = performance.now();
     if (now - lastTouchTimeRef.current < 500 || now - lastAddedNodeTimeRef.current < 450) {
       return;
@@ -1101,6 +1532,38 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
     const handleGlobalMouseMove = (e: MouseEvent) => {
       const world = screenToWorld(e.clientX, e.clientY);
+
+      if (isDrawingInkRef.current) {
+        appendInkPoint(world);
+        return;
+      }
+
+      if (isErasingRef.current) {
+        sweepEraserAt(world);
+        return;
+      }
+
+      if (isLaseringRef.current) {
+        appendLaserPoint(world);
+        return;
+      }
+
+      if (activeToolRef.current === 'eraser') {
+        const cr = containerRef.current?.getBoundingClientRect();
+        const targetInCanvas = e.target instanceof Node && !!containerRef.current?.contains(e.target);
+        const inside = targetInCanvas && !!cr && e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom;
+        updateEraserIndicator(inside ? world : null);
+      } else if (activeToolRef.current === 'laser') {
+        const cr = containerRef.current?.getBoundingClientRect();
+        const targetInCanvas = e.target instanceof Node && !!containerRef.current?.contains(e.target);
+        const inside = targetInCanvas && !!cr && e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom;
+        if (inside) {
+          appendLaserPoint(world);
+        } else {
+          laserHoverPosRef.current = null;
+        }
+      }
+
       setMousePos(world);
 
       // Handle active Lasso path tracing
@@ -1143,6 +1606,16 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     };
 
     const handleGlobalMouseUp = (e: MouseEvent) => {
+      if (isDrawingInkRef.current) {
+        finalizeInkStroke();
+      }
+      if (isErasingRef.current) {
+        finalizeEraser();
+      }
+      if (isLaseringRef.current) {
+        finalizeLaserStroke();
+      }
+
       // Finalize Lasso selection
       if (isLassoingRef.current) {
         finalizeLassoSelection();
@@ -1211,6 +1684,23 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       if (e.touches.length === 1) {
         const touch = e.touches[0];
         const world = screenToWorld(touch.clientX, touch.clientY);
+
+        if (isDrawingInkRef.current) {
+          e.preventDefault();
+          appendInkPoint(world);
+          return;
+        }
+        if (isErasingRef.current) {
+          e.preventDefault();
+          sweepEraserAt(world);
+          return;
+        }
+        if (isLaseringRef.current) {
+          e.preventDefault();
+          appendLaserPoint(world);
+          return;
+        }
+
         setMousePos(world);
 
         if (isLassoingRef.current) {
@@ -1269,6 +1759,16 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       lastPinchDistRef.current = null;
       twoFingerPanMidRef.current = null;
 
+      if (isDrawingInkRef.current) {
+        finalizeInkStroke();
+      }
+      if (isErasingRef.current) {
+        finalizeEraser();
+      }
+      if (isLaseringRef.current) {
+        finalizeLaserStroke();
+      }
+
       if (isLassoingRef.current) {
         finalizeLassoSelection();
       }
@@ -1313,7 +1813,25 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       window.removeEventListener('touchend', handleGlobalTouchEnd);
       window.removeEventListener('touchcancel', handleGlobalTouchEnd);
     };
-  }, [isPanning, draggingNodeId, screenToWorld, finalizeLassoSelection, onUpdateNodePosition, onUpdateNodePositions, onFinishDragNode, onFinishDragNodes, onSelectNode, onBatchSelect]);
+  }, [
+    isPanning,
+    draggingNodeId,
+    screenToWorld,
+    finalizeLassoSelection,
+    appendInkPoint,
+    finalizeInkStroke,
+    sweepEraserAt,
+    finalizeEraser,
+    updateEraserIndicator,
+    appendLaserPoint,
+    finalizeLaserStroke,
+    onUpdateNodePosition,
+    onUpdateNodePositions,
+    onFinishDragNode,
+    onFinishDragNodes,
+    onSelectNode,
+    onBatchSelect,
+  ]);
 
   // Fast node lookup
   const nodeMap = useMemo(() => {
@@ -2309,13 +2827,19 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       className={`relative w-full h-full overflow-hidden select-none flex-1 touch-none transition-colors ${
         isLight ? 'bg-white' : 'bg-black'
       } ${
-        isPanning ? 'cursor-grabbing' : 'cursor-default'
+        isPanning ? 'cursor-grabbing' : isWhiteboardTool ? 'cursor-crosshair' : 'cursor-default'
       }`}
       style={{ backgroundColor: isLight ? '#ffffff' : '#000000', isolation: 'isolate' }}
       onContextMenu={e => e.preventDefault()}
       onWheel={handleWheel}
       onMouseDown={handleCanvasMouseDown}
       onDoubleClick={handleCanvasDoubleClick}
+      onMouseLeave={() => {
+        laserHoverPosRef.current = null;
+        if (eraserCursorRef.current) {
+          eraserCursorRef.current.setAttribute('opacity', '0');
+        }
+      }}
       onTouchStart={e => {
         lastTouchTimeRef.current = performance.now();
         if (e.touches.length === 2) {
@@ -2331,12 +2855,26 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           isLassoingRef.current = false;
           activeLassoPointsRef.current = [];
           setActiveLassoPoints([]);
+          resetWhiteboardInteractions();
           return;
         }
         if (e.touches.length === 1) {
           const touch = e.touches[0];
           if (connectSourceId) {
             setConnectSourceId(null);
+          }
+          if (activeTool === 'pen') {
+            startInkStroke(screenToWorld(touch.clientX, touch.clientY));
+            return;
+          }
+          if (activeTool === 'eraser') {
+            isErasingRef.current = true;
+            sweepEraserAt(screenToWorld(touch.clientX, touch.clientY));
+            return;
+          }
+          if (activeTool === 'laser') {
+            startLaserPoint(screenToWorld(touch.clientX, touch.clientY));
+            return;
           }
           if (activeTool === 'lasso') {
             isLassoingRef.current = true;
@@ -2457,10 +2995,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           <rect x="-100000" y="-100000" width="200000" height="200000" fill="url(#canvas-grid-dots)" pointerEvents="none" />
 
           {/* Edges Layer */}
-          <g className="edges-layer">{renderedEdges.map(renderEdgePath)}</g>
+          <g className={`edges-layer ${isWhiteboardTool ? 'pointer-events-none' : ''}`}>{renderedEdges.map(renderEdgePath)}</g>
 
           {/* Edge Weight Badges Layer (rendered above all edge lines for unobstructed readability) */}
-          <g className="edge-badges-layer">{renderedEdges.map(renderEdgeBadge)}</g>
+          <g className={`edge-badges-layer ${isWhiteboardTool ? 'pointer-events-none' : ''}`}>{renderedEdges.map(renderEdgeBadge)}</g>
 
           {/* Selection Lasso Enclosure (Appears ONLY when actively using the Lasso tool and a lasso selection was made) */}
           {activeTool === 'lasso' && isLassoSelected && activeLassoPoints.length < 2 && displayLassoPoints.length >= 3 && (
@@ -2555,7 +3093,62 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           })()}
 
           {/* Nodes Layer */}
-          <g className="nodes-layer">{data.nodes.map(renderNode)}</g>
+          <g className={`nodes-layer ${isWhiteboardTool ? 'pointer-events-none' : ''}`}>{data.nodes.map(renderNode)}</g>
+
+          {/* Whiteboard Freehand Ink & Highlighter Layer (Exports cleanly to SVG & PNG) */}
+          <g className="ink-layer pointer-events-none">
+            {visibleStrokes
+              .filter(s => s.mode === 'highlighter')
+              .map(stroke => (
+                <path
+                  key={stroke.id}
+                  d={pointsToSmoothInkPath(stroke.points)}
+                  fill="none"
+                  stroke={resolveInkStrokeColor(stroke.color, theme)}
+                  strokeWidth={stroke.width}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity={pendingErasedIds.has(stroke.id) ? 0.1 : 0.34}
+                />
+              ))}
+            {visibleStrokes
+              .filter(s => s.mode !== 'highlighter')
+              .map(stroke => (
+                <path
+                  key={stroke.id}
+                  d={pointsToSmoothInkPath(stroke.points)}
+                  fill="none"
+                  stroke={resolveInkStrokeColor(stroke.color, theme)}
+                  strokeWidth={stroke.width}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity={pendingErasedIds.has(stroke.id) ? 0.14 : 1}
+                />
+              ))}
+            <path
+              ref={liveInkPathRef}
+              data-transient="true"
+              d=""
+              fill="none"
+              stroke={activePenHex}
+              strokeWidth={activePenWidth}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity={penMode === 'highlighter' ? 0.34 : 1}
+            />
+            <circle
+              ref={eraserCursorRef}
+              data-transient="true"
+              cx={0}
+              cy={0}
+              r={14}
+              fill="rgba(244, 63, 94, 0.1)"
+              stroke={isLight ? '#e11d48' : '#fb7185'}
+              strokeWidth={Math.max(1, 1.5 / viewTransform.scale)}
+              strokeDasharray="3,2"
+              opacity={0}
+            />
+          </g>
 
           {/* Active Real-Time Lasso Path (Rendered on top of everything while tracking) */}
           {activeLassoPoints.length > 1 && (
@@ -2604,7 +3197,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       {/* World-Space Canvas Notes & Borderless Floating Texts Overlay (Zooms & Pans smoothly with the SVG canvas) */}
       {(visibleNotes.length > 0 || visibleTexts.length > 0) && (
         <div
-          className="absolute top-0 left-0 origin-top-left pointer-events-none z-20"
+          className={`absolute top-0 left-0 origin-top-left pointer-events-none z-20 ${
+            isWhiteboardTool ? '[&_*]:!pointer-events-none' : ''
+          }`}
           style={{
             transform: `translate(${viewTransform.x}px, ${viewTransform.y}px) scale(${viewTransform.scale})`,
           }}
@@ -2644,6 +3239,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         </div>
       )}
 
+      {/* Ephemeral 60-120fps Whiteboard Laser Pointer Canvas Overlay */}
+      <canvas
+        ref={laserCanvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none z-30"
+        aria-hidden="true"
+      />
+
       {/* Polite screen reader announcements for keyboard text movements */}
       <div className="sr-only" aria-live="polite">
         {a11yStatusMessage}
@@ -2651,7 +3253,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
       {/* Interactive Toast Notification (cleanly centered top banner that fades) */}
       {toastMessage && (
-        <div className={`absolute top-4 left-1/2 -translate-x-1/2 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-medium shadow-2xl border pointer-events-none animate-slide-up flex items-center gap-2 z-30 ${
+        <div className={`absolute ${isWhiteboardTool ? 'top-16' : 'top-4'} left-1/2 -translate-x-1/2 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-medium shadow-2xl border pointer-events-none animate-slide-up flex items-center gap-2 z-30 ${
           isLight ? 'bg-white/95 text-slate-800 border-slate-200 shadow-xl' : 'bg-neutral-900/95 text-neutral-200 border-neutral-700 shadow-2xl'
         }`}>
           <span>{toastMessage}</span>

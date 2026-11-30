@@ -37,6 +37,27 @@ export interface GraphEdge {
 
 export type NoteColor = 'amber' | 'blue' | 'emerald' | 'purple' | 'rose' | 'neutral';
 
+export type CanvasTool = 'select' | 'lasso' | 'pen' | 'eraser' | 'laser' | 'node' | 'edge';
+
+export type InkColor = 'ink' | NoteColor;
+export type InkMode = 'pen' | 'highlighter';
+export type InkSizePreset = 'sm' | 'md' | 'lg';
+export type LaserColor = 'rose' | 'cyan' | 'amber';
+
+export interface InkPoint {
+  x: number;
+  y: number;
+}
+
+export interface GraphStroke {
+  id: string;
+  points: InkPoint[];
+  mode: InkMode;
+  color: InkColor;
+  width: number;
+  graphIndex?: number;
+}
+
 export interface GraphNote {
   id: string;
   x: number;

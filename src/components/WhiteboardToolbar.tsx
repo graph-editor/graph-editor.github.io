@@ -1,0 +1,305 @@
+import React, { useEffect, useRef } from 'react';
+import { Pencil, Highlighter, Eraser, Trash2, Check } from 'lucide-react';
+import { CanvasTool, InkColor, InkMode, InkSizePreset, LaserColor } from '../types/graph';
+import {
+  INK_COLOR_ORDER,
+  LASER_COLOR_ORDER,
+  getInkColorLabel,
+  resolveInkStrokeColor,
+  resolveLaserPalette,
+} from '../utils/ink';
+import { attachToolbarRovingFocusFallback } from '../utils/toolbarRovingFocus';
+
+interface WhiteboardToolbarProps {
+  activeTool: CanvasTool;
+  penMode: InkMode;
+  penColor: InkColor;
+  penSize: InkSizePreset;
+  laserColor: LaserColor;
+  strokeCount: number;
+  theme?: 'dark' | 'light';
+  onSelectPenMode: (mode: InkMode) => void;
+  onSelectEraser: () => void;
+  onSelectPenColor: (color: InkColor) => void;
+  onSelectPenSize: (size: InkSizePreset) => void;
+  onSelectLaserColor: (color: LaserColor) => void;
+  onClearInk: () => void;
+  onExitTool: () => void;
+}
+
+const SIZE_LABELS: { id: InkSizePreset; label: string; dotPx: number }[] = [
+  { id: 'sm', label: 'Thin', dotPx: 4 },
+  { id: 'md', label: 'Medium', dotPx: 7 },
+  { id: 'lg', label: 'Thick', dotPx: 11 },
+];
+
+export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
+  activeTool,
+  penMode,
+  penColor,
+  penSize,
+  laserColor,
+  strokeCount,
+  theme = 'dark',
+  onSelectPenMode,
+  onSelectEraser,
+  onSelectPenColor,
+  onSelectPenSize,
+  onSelectLaserColor,
+  onClearInk,
+  onExitTool,
+}) => {
+  const barRef = useRef<HTMLDivElement>(null);
+  const isLight = theme === 'light';
+  const isInkContext = activeTool === 'pen' || activeTool === 'eraser';
+  const isLaserContext = activeTool === 'laser';
+
+  useEffect(() => {
+    if (!isInkContext && !isLaserContext) return;
+    return attachToolbarRovingFocusFallback(barRef.current);
+  }, [isInkContext, isLaserContext]);
+
+  if (!isInkContext && !isLaserContext) return null;
+
+  const surfaceCls = isLight
+    ? 'bg-white/95 border-slate-300 text-slate-800 shadow-lg'
+    : 'bg-neutral-950/92 border-neutral-700/80 text-neutral-100 shadow-2xl';
+  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`;
+  const btnBaseCls =
+    'min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer toolbar-focus';
+
+  return (
+    <div
+      ref={barRef}
+      role="toolbar"
+      aria-label={isLaserContext ? 'Laser pointer options' : 'Whiteboard pen and eraser options'}
+      {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
+      className={`absolute top-2.5 inset-x-0 mx-auto w-fit z-30 max-w-[calc(100%-1rem)] backdrop-blur-xl border rounded-xl px-2 py-1.5 flex flex-wrap items-center justify-center gap-1.5 select-none ${surfaceCls}`}
+      onPointerDown={e => e.stopPropagation()}
+      onMouseDown={e => e.stopPropagation()}
+      onTouchStart={e => e.stopPropagation()}
+    >
+      {isInkContext ? (
+        <>
+          {/* Pen / Highlighter / Eraser Mode Selector */}
+          <div role="group" aria-label="Drawing instrument" className="flex items-center gap-0.5">
+            <button
+              type="button"
+              aria-pressed={activeTool === 'pen' && penMode === 'pen'}
+              aria-label="Pen ink"
+              title="Pen (P)"
+              onClick={() => onSelectPenMode('pen')}
+              className={`${btnBaseCls} ${
+                activeTool === 'pen' && penMode === 'pen'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : isLight
+                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+              }`}
+            >
+              <Pencil size={13} aria-hidden="true" />
+              <span className="hidden sm:inline">Pen</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={activeTool === 'pen' && penMode === 'highlighter'}
+              aria-label="Highlighter marker"
+              title="Translucent Highlighter"
+              onClick={() => onSelectPenMode('highlighter')}
+              className={`${btnBaseCls} ${
+                activeTool === 'pen' && penMode === 'highlighter'
+                  ? 'bg-amber-500 text-slate-950 font-semibold shadow-xs'
+                  : isLight
+                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+              }`}
+            >
+              <Highlighter size={13} aria-hidden="true" />
+              <span className="hidden sm:inline">Highlight</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={activeTool === 'eraser'}
+              aria-label="Stroke eraser"
+              title="Eraser — drag over strokes to erase (X)"
+              onClick={onSelectEraser}
+              className={`${btnBaseCls} ${
+                activeTool === 'eraser'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : isLight
+                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+              }`}
+            >
+              <Eraser size={13} aria-hidden="true" />
+              <span className="hidden sm:inline">Eraser</span>
+            </button>
+          </div>
+
+          <span role="separator" aria-orientation="vertical" className={sepCls} />
+
+          {/* Ink Color Swatches */}
+          <div role="group" aria-label="Ink color" className="flex items-center gap-1 px-0.5">
+            {INK_COLOR_ORDER.map(color => {
+              const hex = resolveInkStrokeColor(color, theme);
+              const selected = activeTool === 'pen' && penColor === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  aria-label={getInkColorLabel(color)}
+                  aria-pressed={selected}
+                  title={getInkColorLabel(color)}
+                  onClick={() => onSelectPenColor(color)}
+                  className={`min-h-[24px] min-w-[24px] rounded-full flex items-center justify-center transition-transform cursor-pointer toolbar-focus ${
+                    selected
+                      ? isLight
+                        ? 'ring-2 ring-blue-600 ring-offset-2 ring-offset-white scale-105'
+                        : 'ring-2 ring-white ring-offset-2 ring-offset-neutral-950 scale-105'
+                      : 'hover:scale-110 opacity-85 hover:opacity-100'
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full border ${
+                      isLight ? 'border-slate-400/60' : 'border-white/25'
+                    }`}
+                    style={{ backgroundColor: hex }}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <span role="separator" aria-orientation="vertical" className={sepCls} />
+
+          {/* Stroke Width Presets */}
+          <div role="group" aria-label="Stroke size" className="flex items-center gap-0.5">
+            {SIZE_LABELS.map(sz => {
+              const active = activeTool === 'pen' && penSize === sz.id;
+              return (
+                <button
+                  key={sz.id}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`${sz.label} stroke`}
+                  title={`${sz.label} stroke`}
+                  onClick={() => onSelectPenSize(sz.id)}
+                  className={`min-h-[26px] min-w-[26px] px-1.5 rounded-md flex items-center justify-center transition-colors cursor-pointer toolbar-focus ${
+                    active
+                      ? isLight
+                        ? 'bg-slate-200 text-slate-950 ring-1 ring-slate-400'
+                        : 'bg-neutral-800 text-white ring-1 ring-neutral-500'
+                      : isLight
+                      ? 'text-slate-600 hover:bg-slate-100'
+                      : 'text-neutral-400 hover:bg-neutral-800/80'
+                  }`}
+                >
+                  <span
+                    className="rounded-full bg-current"
+                    style={{ width: `${sz.dotPx}px`, height: `${sz.dotPx}px` }}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <span role="separator" aria-orientation="vertical" className={sepCls} />
+
+          {/* Clear Tab Ink & Done */}
+          <button
+            type="button"
+            aria-label="Clear all pen strokes on current graph"
+            aria-disabled={strokeCount === 0}
+            title={strokeCount > 0 ? `Clear ${strokeCount} stroke(s) on current graph` : 'No ink strokes to clear'}
+            onClick={() => {
+              if (strokeCount > 0) onClearInk();
+            }}
+            className={`${btnBaseCls} ${
+              strokeCount === 0
+                ? 'opacity-40 cursor-not-allowed'
+                : isLight
+                ? 'text-rose-600 hover:bg-rose-50'
+                : 'text-rose-400 hover:bg-rose-950/50'
+            }`}
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            <span className="hidden md:inline">Clear Ink</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Done drawing"
+            title="Exit drawing mode (Esc)"
+            onClick={onExitTool}
+            className={`${btnBaseCls} ${
+              isLight
+                ? 'bg-slate-900 text-white hover:bg-slate-800'
+                : 'bg-neutral-100 text-neutral-950 hover:bg-white'
+            }`}
+          >
+            <Check size={13} aria-hidden="true" />
+            <span>Done</span>
+          </button>
+        </>
+      ) : (
+        <>
+          {/* Laser Pointer Beam Colors */}
+          <div role="group" aria-label="Laser color" className="flex items-center gap-1.5 px-1">
+            {LASER_COLOR_ORDER.map(lc => {
+              const pal = resolveLaserPalette(lc);
+              const selected = laserColor === lc;
+              return (
+                <button
+                  key={lc}
+                  type="button"
+                  aria-label={pal.label}
+                  aria-pressed={selected}
+                  title={pal.label}
+                  onClick={() => onSelectLaserColor(lc)}
+                  className={`min-h-[24px] min-w-[24px] rounded-full flex items-center justify-center cursor-pointer toolbar-focus transition-transform ${
+                    selected
+                      ? isLight
+                        ? 'ring-2 ring-blue-600 ring-offset-2 ring-offset-white scale-105'
+                        : 'ring-2 ring-white ring-offset-2 ring-offset-neutral-950 scale-105'
+                      : 'opacity-80 hover:opacity-100 hover:scale-110'
+                  }`}
+                >
+                  <span
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: pal.swatch, boxShadow: `0 0 8px ${pal.halo}` }}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <span role="separator" aria-orientation="vertical" className={sepCls} />
+
+          <span className={`hidden sm:inline text-[11px] font-medium px-1 ${isLight ? 'text-slate-600' : 'text-neutral-300'}`}>
+            Hold &amp; move to point · fades automatically
+          </span>
+
+          <button
+            type="button"
+            aria-label="Exit laser pointer"
+            title="Exit laser mode (Esc)"
+            onClick={onExitTool}
+            className={`${btnBaseCls} ${
+              isLight
+                ? 'bg-slate-900 text-white hover:bg-slate-800'
+                : 'bg-neutral-100 text-neutral-950 hover:bg-white'
+            }`}
+          >
+            <Check size={13} aria-hidden="true" />
+            <span>Done</span>
+          </button>
+        </>
+      )}
+    </div>
+  );
+};

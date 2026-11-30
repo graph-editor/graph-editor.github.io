@@ -1,5 +1,6 @@
-import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, GraphTextItem, NoteColor, CanvasTextAlign } from '../types/graph';
+import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, GraphTextItem, GraphStroke, InkColor, InkMode, NoteColor, CanvasTextAlign } from '../types/graph';
 import { serializeGraphToCPInput, detectNodeType } from './parser';
+import { sanitizeInkColor } from './ink';
 
 export interface SerializedGraphPayload {
   v: number;
@@ -48,6 +49,14 @@ export interface SerializedGraphPayload {
     color?: NoteColor;
     backdrop?: 'none' | 'soft';
     text: string;
+    graphIndex?: number;
+  }[];
+  strokes?: {
+    id: string;
+    pts: number[];
+    mode?: InkMode;
+    color?: InkColor;
+    width?: number;
     graphIndex?: number;
   }[];
   settings: {
@@ -219,7 +228,8 @@ export async function buildShareUrl(
   settings: GraphSettings,
   theme?: 'dark' | 'light',
   notes?: GraphNote[],
-  texts?: GraphTextItem[]
+  texts?: GraphTextItem[],
+  strokes?: GraphStroke[]
 ): Promise<string> {
   const payload: SerializedGraphPayload = {
     v: 1,
@@ -274,6 +284,16 @@ export async function buildShareUrl(
           graphIndex: tx.graphIndex ? tx.graphIndex : undefined,
         }))
       : undefined,
+    strokes: strokes && strokes.length > 0
+      ? strokes.map(st => ({
+          id: st.id,
+          pts: st.points.flatMap(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]),
+          mode: st.mode !== 'pen' ? st.mode : undefined,
+          color: st.color !== 'ink' ? st.color : undefined,
+          width: st.width !== 4.5 ? st.width : undefined,
+          graphIndex: st.graphIndex ? st.graphIndex : undefined,
+        }))
+      : undefined,
     settings: {
       isDirected: settings.isDirected,
       isWeighted: settings.isWeighted,
@@ -303,6 +323,7 @@ export async function parseGraphFromHash(hash: string): Promise<{
   theme?: 'dark' | 'light';
   notes?: GraphNote[];
   texts?: GraphTextItem[];
+  strokes?: GraphStroke[];
 } | null> {
   const payload = await decodeGraphPayload(hash);
   if (!payload || !payload.nodes) return null;
@@ -378,6 +399,30 @@ export async function parseGraphFromHash(hash: string): Promise<{
       }))
     : [];
 
+  const strokes: GraphStroke[] = Array.isArray(payload.strokes)
+    ? payload.strokes
+        .filter(st => st && typeof st.id === 'string' && Array.isArray(st.pts))
+        .map(st => {
+          const points: { x: number; y: number }[] = [];
+          for (let i = 0; i + 1 < st.pts.length; i += 2) {
+            const x = Number(st.pts[i]);
+            const y = Number(st.pts[i + 1]);
+            if (Number.isFinite(x) && Number.isFinite(y)) {
+              points.push({ x, y });
+            }
+          }
+          return {
+            id: st.id,
+            points,
+            mode: (st.mode === 'highlighter' ? 'highlighter' : 'pen') as InkMode,
+            color: sanitizeInkColor(st.color, 'ink'),
+            width: typeof st.width === 'number' && Number.isFinite(st.width) ? Math.min(48, Math.max(1, st.width)) : 4.5,
+            graphIndex: typeof st.graphIndex === 'number' ? st.graphIndex : undefined,
+          };
+        })
+        .filter(st => st.points.length > 0)
+    : [];
+
   return {
     data,
     settings,
@@ -385,5 +430,6 @@ export async function parseGraphFromHash(hash: string): Promise<{
     theme: payload.theme,
     notes,
     texts,
+    strokes,
   };
 }

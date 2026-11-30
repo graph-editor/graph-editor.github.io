@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback } from 'react';
-import { GraphData, GraphSettings, GraphTab, GraphNote, GraphTextItem } from '../types/graph';
+import { GraphData, GraphSettings, GraphTab, GraphNote, GraphTextItem, GraphStroke } from '../types/graph';
 
 export interface HistoryState {
   data: GraphData;
@@ -9,10 +9,33 @@ export interface HistoryState {
   activeTabId?: string;
   notes?: GraphNote[];
   texts?: GraphTextItem[];
+  strokes?: GraphStroke[];
 }
 
 function cloneShallowList<T>(items?: T[]): T[] | undefined {
   return items ? items.map(item => ({ ...item })) : undefined;
+}
+
+function cloneStrokes(strokes?: GraphStroke[]): GraphStroke[] | undefined {
+  return strokes
+    ? strokes.map(s => ({
+        ...s,
+        points: s.points.map(p => ({ ...p })),
+      }))
+    : undefined;
+}
+
+function cloneHistoryEntry(entry: HistoryState): HistoryState {
+  return {
+    data: cloneData(entry.data),
+    settings: { ...entry.settings },
+    rawText: entry.rawText,
+    tabs: entry.tabs ? entry.tabs.map(t => ({ ...t })) : undefined,
+    activeTabId: entry.activeTabId,
+    notes: cloneShallowList(entry.notes),
+    texts: cloneShallowList(entry.texts),
+    strokes: cloneStrokes(entry.strokes),
+  };
 }
 
 function cloneData(data: GraphData): GraphData {
@@ -122,24 +145,37 @@ function isStateEqual(a: HistoryState, b: HistoryState): boolean {
       return false;
     }
   }
+  const saList = a.strokes || [];
+  const sbList = b.strokes || [];
+  if (saList.length !== sbList.length) return false;
+  for (let i = 0; i < saList.length; i++) {
+    const sa = saList[i];
+    const sb = sbList[i];
+    if (
+      sa.id !== sb.id ||
+      sa.mode !== sb.mode ||
+      sa.color !== sb.color ||
+      sa.width !== sb.width ||
+      sa.graphIndex !== sb.graphIndex ||
+      sa.points.length !== sb.points.length
+    ) {
+      return false;
+    }
+    for (let j = 0; j < sa.points.length; j++) {
+      if (
+        Math.abs(sa.points[j].x - sb.points[j].x) > 0.2 ||
+        Math.abs(sa.points[j].y - sb.points[j].y) > 0.2
+      ) {
+        return false;
+      }
+    }
+  }
   return true;
 }
 
 export function useGraphHistory(initialState?: HistoryState) {
   const historyRef = useRef<HistoryState[]>(
-    initialState
-      ? [
-          {
-            data: cloneData(initialState.data),
-            settings: { ...initialState.settings },
-            rawText: initialState.rawText,
-            tabs: initialState.tabs ? initialState.tabs.map(t => ({ ...t })) : undefined,
-            activeTabId: initialState.activeTabId,
-            notes: cloneShallowList(initialState.notes),
-            texts: cloneShallowList(initialState.texts),
-          },
-        ]
-      : []
+    initialState ? [cloneHistoryEntry(initialState)] : []
   );
   const indexRef = useRef<number>(initialState ? 0 : -1);
   const [canUndo, setCanUndo] = useState<boolean>(false);
@@ -152,16 +188,7 @@ export function useGraphHistory(initialState?: HistoryState) {
 
   const initHistory = useCallback(
     (state: HistoryState) => {
-      const cloned: HistoryState = {
-        data: cloneData(state.data),
-        settings: { ...state.settings },
-        rawText: state.rawText,
-        tabs: state.tabs ? state.tabs.map(t => ({ ...t })) : undefined,
-        activeTabId: state.activeTabId,
-        notes: cloneShallowList(state.notes),
-        texts: cloneShallowList(state.texts),
-      };
-      historyRef.current = [cloned];
+      historyRef.current = [cloneHistoryEntry(state)];
       indexRef.current = 0;
       updateFlags();
     },
@@ -175,6 +202,7 @@ export function useGraphHistory(initialState?: HistoryState) {
         ...state,
         notes: state.notes !== undefined ? state.notes : current?.notes,
         texts: state.texts !== undefined ? state.texts : current?.texts,
+        strokes: state.strokes !== undefined ? state.strokes : current?.strokes,
         tabs: state.tabs !== undefined ? state.tabs : current?.tabs,
         activeTabId: state.activeTabId !== undefined ? state.activeTabId : current?.activeTabId,
       };
@@ -182,15 +210,7 @@ export function useGraphHistory(initialState?: HistoryState) {
         return;
       }
 
-      const nextEntry: HistoryState = {
-        data: cloneData(resolvedState.data),
-        settings: { ...resolvedState.settings },
-        rawText: resolvedState.rawText,
-        tabs: resolvedState.tabs ? resolvedState.tabs.map(t => ({ ...t })) : undefined,
-        activeTabId: resolvedState.activeTabId,
-        notes: cloneShallowList(resolvedState.notes),
-        texts: cloneShallowList(resolvedState.texts),
-      };
+      const nextEntry = cloneHistoryEntry(resolvedState);
 
       // Discard any redo states ahead of the current pointer
       const nextHistory = historyRef.current.slice(0, indexRef.current + 1);
@@ -212,16 +232,7 @@ export function useGraphHistory(initialState?: HistoryState) {
     if (indexRef.current > 0) {
       indexRef.current -= 1;
       updateFlags();
-      const target = historyRef.current[indexRef.current];
-      return {
-        data: cloneData(target.data),
-        settings: { ...target.settings },
-        rawText: target.rawText,
-        tabs: target.tabs ? target.tabs.map(t => ({ ...t })) : undefined,
-        activeTabId: target.activeTabId,
-        notes: cloneShallowList(target.notes),
-        texts: cloneShallowList(target.texts),
-      };
+      return cloneHistoryEntry(historyRef.current[indexRef.current]);
     }
     return null;
   }, [updateFlags]);
@@ -230,16 +241,7 @@ export function useGraphHistory(initialState?: HistoryState) {
     if (indexRef.current >= 0 && indexRef.current < historyRef.current.length - 1) {
       indexRef.current += 1;
       updateFlags();
-      const target = historyRef.current[indexRef.current];
-      return {
-        data: cloneData(target.data),
-        settings: { ...target.settings },
-        rawText: target.rawText,
-        tabs: target.tabs ? target.tabs.map(t => ({ ...t })) : undefined,
-        activeTabId: target.activeTabId,
-        notes: cloneShallowList(target.notes),
-        texts: cloneShallowList(target.texts),
-      };
+      return cloneHistoryEntry(historyRef.current[indexRef.current]);
     }
     return null;
   }, [updateFlags]);

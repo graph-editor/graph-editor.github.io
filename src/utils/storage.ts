@@ -1,4 +1,5 @@
-import { GraphData, GraphSettings, GraphTab, GraphNote, GraphTextItem, NoteColor } from '../types/graph';
+import { GraphData, GraphSettings, GraphTab, GraphNote, GraphTextItem, GraphStroke, InkMode, NoteColor } from '../types/graph';
+import { sanitizeInkColor } from './ink';
 
 export const STORAGE_KEY = 'cp_graph_saved_state_v1';
 
@@ -16,6 +17,7 @@ export interface SavedGraphState {
   settings: GraphSettings;
   notes?: GraphNote[];
   texts?: GraphTextItem[];
+  strokes?: GraphStroke[];
   timestamp: number;
 }
 
@@ -119,6 +121,27 @@ export function loadSavedState(): SavedGraphState | null {
           }))
       : [];
 
+    // Validate persisted whiteboard pen/highlighter strokes
+    const strokes: GraphStroke[] = Array.isArray(parsed.strokes)
+      ? parsed.strokes
+          .filter((st: any) => st && typeof st === 'object' && typeof st.id === 'string' && Array.isArray(st.points))
+          .map((st: any) => {
+            const pts = st.points
+              .filter((p: any) => p && typeof p.x === 'number' && Number.isFinite(p.x) && typeof p.y === 'number' && Number.isFinite(p.y))
+              .map((p: any) => ({ x: p.x, y: p.y }));
+            const mode: InkMode = st.mode === 'highlighter' ? 'highlighter' : 'pen';
+            return {
+              id: st.id,
+              points: pts,
+              mode,
+              color: sanitizeInkColor(st.color, 'ink'),
+              width: typeof st.width === 'number' && Number.isFinite(st.width) ? Math.min(48, Math.max(1, st.width)) : 4.5,
+              graphIndex: typeof st.graphIndex === 'number' ? st.graphIndex : undefined,
+            };
+          })
+          .filter((st: GraphStroke) => st.points.length > 0)
+      : [];
+
     return {
       tabs,
       activeTabId,
@@ -127,6 +150,7 @@ export function loadSavedState(): SavedGraphState | null {
       settings,
       notes,
       texts,
+      strokes,
       timestamp: typeof parsed.timestamp === 'number' ? parsed.timestamp : Date.now(),
     };
   } catch (err) {
@@ -146,6 +170,7 @@ export function saveStateToStorage(state: {
   settings: GraphSettings;
   notes?: GraphNote[];
   texts?: GraphTextItem[];
+  strokes?: GraphStroke[];
 }): void {
   if (typeof window === 'undefined') return;
   try {

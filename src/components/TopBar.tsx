@@ -26,9 +26,19 @@ import {
   Redo2,
   Link2,
   PanelLeft,
+  Pencil,
 } from 'lucide-react';
-import { GraphSettings, LayoutMode } from '../types/graph';
+import { CanvasTool, GraphSettings, LayoutMode } from '../types/graph';
 import { BrandMark } from './BrandLogo';
+import { attachToolbarRovingFocusFallback } from '../utils/toolbarRovingFocus';
+
+const LaserPointerIcon: React.FC<{ size?: number }> = ({ size = 13 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 19 14.5 9.5" />
+    <circle cx="17.5" cy="6.5" r="2.2" fill="currentColor" />
+    <path d="M17.5 1.5v1.6M22.5 6.5h-1.6M21 3l-1.1 1.1M14 3l1.1 1.1M21 10l-1.1-1.1" />
+  </svg>
+);
 
 const LAYOUT_OPTIONS: { id: LayoutMode; label: string; icon: React.ReactNode; desc: string }[] = [
   { id: 'force', label: 'Organic Force', icon: <Sparkles size={13} className="text-blue-400 shrink-0" />, desc: 'Physics simulation' },
@@ -40,8 +50,8 @@ const LAYOUT_OPTIONS: { id: LayoutMode; label: string; icon: React.ReactNode; de
 ];
 
 interface TopBarProps {
-  activeTool: 'select' | 'lasso' | 'node' | 'edge';
-  onSelectTool: (tool: 'select' | 'lasso' | 'node' | 'edge') => void;
+  activeTool: CanvasTool;
+  onSelectTool: (tool: CanvasTool) => void;
   settings: GraphSettings;
   onUpdateSettings: (newSettings: Partial<GraphSettings>) => void;
   onApplyLayout: (layout: LayoutMode) => void;
@@ -250,62 +260,8 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   // Fallback roving tabindex + ArrowLeft/ArrowRight navigation when native focusgroup is unsupported
   useEffect(() => {
-    const bar = toolbarRef.current;
-    if (!bar) return;
-    if (typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype) return;
-
-    const getVisibleControls = () =>
-      Array.from(bar.querySelectorAll<HTMLButtonElement>('button')).filter(
-        el => el.offsetParent !== null && !el.disabled
-      );
-
-    const syncInitialTabStops = () => {
-      const items = getVisibleControls();
-      const hasZero = items.some(el => el.tabIndex === 0 && items.indexOf(el) > 0);
-      if (!hasZero && items.length > 0) {
-        items.forEach((b, i) => {
-          b.tabIndex = i === 0 ? 0 : -1;
-        });
-      }
-    };
-    syncInitialTabStops();
-
-    const handleFocusIn = (e: FocusEvent) => {
-      const target = e.target as HTMLElement;
-      const items = getVisibleControls();
-      if (target instanceof HTMLButtonElement && items.includes(target)) {
-        items.forEach(b => {
-          b.tabIndex = b === target ? 0 : -1;
-        });
-      }
-    };
-
-    const handleToolbarKeyDown = (e: KeyboardEvent) => {
-      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
-      const items = getVisibleControls();
-      if (items.length === 0) return;
-      const currentIdx = items.indexOf(document.activeElement as HTMLButtonElement);
-      if (currentIdx === -1) return;
-
-      const rtl = getComputedStyle(bar).direction === 'rtl';
-      const step = rtl ? -1 : 1;
-      let nextIdx = currentIdx;
-      if (e.key === 'Home') nextIdx = 0;
-      else if (e.key === 'End') nextIdx = items.length - 1;
-      else if (e.key === 'ArrowRight') nextIdx = (currentIdx + step + items.length) % items.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - step + items.length) % items.length;
-
-      e.preventDefault();
-      items[nextIdx].focus();
-    };
-
-    bar.addEventListener('focusin', handleFocusIn);
-    bar.addEventListener('keydown', handleToolbarKeyDown);
-    return () => {
-      bar.removeEventListener('focusin', handleFocusIn);
-      bar.removeEventListener('keydown', handleToolbarKeyDown);
-    };
-  }, [isLeftPanelCollapsed, isInspectorOpen, onToggleLeftPanel, onToggleTracerPosition, onOpenShareModal, onToggleTheme]);
+    return attachToolbarRovingFocusFallback(toolbarRef.current);
+  }, [isLeftPanelCollapsed, isInspectorOpen, activeTool, onToggleLeftPanel, onToggleTracerPosition, onOpenShareModal, onToggleTheme]);
 
   const activeLayout = LAYOUT_OPTIONS.find(l => l.id === settings.layout) || LAYOUT_OPTIONS[0];
   return (
@@ -401,7 +357,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               title="Move & Drag Nodes (V)"
             >
               <MousePointer size={13} aria-hidden="true" />
-              <span className="hidden md:inline">Move</span>
+              <span className="hidden lg:inline">Move</span>
             </button>
 
             <button
@@ -419,7 +375,43 @@ export const TopBar: React.FC<TopBarProps> = ({
               title="Lasso Select Nodes & Edges (L or Shift+Drag)"
             >
               <LassoSelect size={13} aria-hidden="true" />
-              <span className="hidden md:inline">Lasso</span>
+              <span className="hidden lg:inline">Lasso</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={activeTool === 'pen' || activeTool === 'eraser'}
+              aria-label="Pen drawing tool"
+              onClick={() => onSelectTool(activeTool === 'pen' || activeTool === 'eraser' ? 'select' : 'pen')}
+              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium transition-all cursor-pointer toolbar-focus ${
+                activeTool === 'pen' || activeTool === 'eraser'
+                  ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                  : isLight
+                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+              }`}
+              title="Whiteboard Pen, Highlighter & Eraser (P)"
+            >
+              <Pencil size={13} aria-hidden="true" />
+              <span className="hidden min-[1400px]:inline">Pen</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={activeTool === 'laser'}
+              aria-label="Laser pointer tool"
+              onClick={() => onSelectTool(activeTool === 'laser' ? 'select' : 'laser')}
+              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium transition-all cursor-pointer toolbar-focus ${
+                activeTool === 'laser'
+                  ? 'bg-rose-600 text-white shadow-sm font-semibold'
+                  : isLight
+                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+              }`}
+              title="Fading Whiteboard Laser Pointer (K)"
+            >
+              <LaserPointerIcon size={13} />
+              <span className="hidden min-[1400px]:inline">Laser</span>
             </button>
           </div>
 
