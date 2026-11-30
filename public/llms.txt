@@ -4,7 +4,8 @@
 
 ## Primary Application & Documentation
 
-- [Graph Editor (Live App)](https://graph-editor.github.io/): Interactive node and edge canvas with instant edge-list parsing, adjacency matrix detection, weighted nodes/edges, primed IDs, and 17+ step-by-step algorithm tracers.
+- [Graph Editor (Live App)](https://graph-editor.github.io/): Interactive node and edge canvas with instant edge-list parsing, adjacency matrix detection, weighted nodes/edges, primed IDs, Whiteboard Pen/Highlighter/Eraser, Fading Laser Pointer, borderless Floating Canvas Text, Canvas Notes, and 17+ step-by-step algorithm tracers.
+- [Whiteboard Pen, Laser Pointer & Floating Text Guide](https://graph-editor.github.io/graph-whiteboard-drawing-laser.html): Draw freehand vector ink (`P`), shade subtrees with the semi-transparent Highlighter, sweep-erase (`X`), point with the auto-fading Laser (`K`), add borderless teaching text (`T`), and export diagrams cleanly.
 - [Nodes & Edges Graph Editor Guide](https://graph-editor.github.io/node-edge-graph-editor.html): Complete overview of building directed, undirected, weighted, and custom node-and-edge graphs visually or from text.
 - [Directed Graph & Digraph Editor Guide](https://graph-editor.github.io/directed-graph-editor.html): Drawing directed and undirected graphs with arrowheads, parallel multi-edges, self-loops, and cycle checks ([Open Directed Demo](https://graph-editor.github.io/?demo=directed)).
 - [Adjacency Matrix to Graph Visualizer](https://graph-editor.github.io/adjacency-matrix-to-graph.html): Converting binary 0/1 or weighted N x N adjacency matrices into interactive graphs automatically ([Open Matrix Demo](https://graph-editor.github.io/?demo=matrix)).
@@ -22,6 +23,6 @@
 
 ## Machine-Readable Discovery & Source
 
-- [Sitemap](https://graph-editor.github.io/sitemap.xml): Canonical index of all 12 public web pages.
+- [Sitemap](https://graph-editor.github.io/sitemap.xml): Canonical index of all 13 public web pages.
 - [Agentic Resource Discovery (ARD) Manifest](https://graph-editor.github.io/.well-known/ard.json): JSON catalog of agent-discoverable documentation endpoints.
 - [GitHub Repository](https://github.com/graph-editor/graph-editor.github.io): Source code, issue tracker, and [Desktop Releases](https://github.com/graph-editor/graph-editor.github.io/releases) by [Mostafa](https://github.com/mostafa-cse).

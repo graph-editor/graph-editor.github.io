@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Graph Whiteboard Online — Pen, Laser Pointer &amp; Floating Text | Graph Editor</title>
+    <meta name="description" content="Draw freehand on graphs online like a whiteboard. Use the vector Pen (P), translucent Highlighter, Stroke Eraser (X), fading Laser Pointer (K), and borderless Canvas Text (T) on top of nodes &amp; edges." />
+    <meta name="keywords" content="graph whiteboard online, draw on graph canvas, whiteboard pen graph editor, laser pointer graph visualizer, annotate tree dp diagram, floating text canvas graph, export inked graph png svg" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/graph-whiteboard-drawing-laser.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/graph-whiteboard-drawing-laser.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/graph-whiteboard-drawing-laser.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/graph-whiteboard-drawing-laser.html" />
+    <meta property="og:title" content="Graph Whiteboard Online — Pen, Highlighter, Laser Pointer &amp; Floating Text" />
+    <meta property="og:description" content="Turn your interactive node &amp; edge graph into a smooth teaching whiteboard with freehand vector Pen ink, fading Laser Pointer beams, and borderless Canvas Text." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="alternate icon" href="./icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/JetBrainsMono-Regular.woff2" crossorigin />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Graph Whiteboard Tools: Freehand Pen, Highlighter, Fading Laser Pointer & Canvas Text",
+      "description": "Guide to annotating interactive graphs, trees, and DAGs with vector freehand Pen strokes, translucent Highlighters, sweep Erasers, fading Presenter Laser trails, and borderless Floating Canvas Text.",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "url": "https://graph-editor.github.io/graph-whiteboard-drawing-laser.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "CP Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Graph Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Whiteboard Pen, Laser & Canvas Text", "item": "https://graph-editor.github.io/graph-whiteboard-drawing-laser.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I draw freehand ink or highlight a subtree on my graph?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click the Pen button beside Lasso in the top bar (or press P). Choose Pen or semi-transparent Highlight, select your color and thickness, and draw directly across nodes, edges, and empty canvas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Laser Pointer leave permanent marks or appear in PNG/SVG exports?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Pressing K or clicking the Laser button lets you point and trace across nodes with a glowing tapered trail that fades out automatically in ~750ms without modifying Undo history, local storage, share URLs, or PNG/SVG exports."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do whiteboard ink strokes and floating text persist across graphs and exports?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Both vector ink strokes and borderless Floating Canvas Text are scoped per graph tab, support Ctrl+Z Undo and Ctrl+Y Redo, save to browser localStorage, compress into Share links, and render crisply in 2x PNG and SVG downloads."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between Canvas Note cards and Floating Canvas Text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Canvas Notes are bordered collapsible scratchpads for longer testcase observations, whereas Floating Canvas Text (T) creates borderless presentation labels with custom S/M/L/XL sizes, bold/monospace toggles, text alignment, and adaptive colors for teaching equations or time complexity right beside nodes."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <img class="brand-mark" src="./logo.svg" alt="" width="32" height="32" />
+          <span>Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a>
+          <a href="./guides.html">All Guides</a>
+          <a href="./about.html">About</a>
+          <a class="cta" href="./">Open Graph Whiteboard</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Graph Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Whiteboard Pen, Laser &amp; Text</span>
+      </nav>
+
+      <main id="main-content">
+        <span class="tag">Interactive Whiteboard • Teaching &amp; Contest Notes</span>
+        <h1>Graph Whiteboard Online — Pen, Highlighter, Laser Pointer &amp; Floating Text</h1>
+        <p class="lead">
+          Turn any interactive node &amp; edge diagram into an engineering whiteboard. Sketch freehand proofs with vector <strong>Pen ink</strong>, shade recursive subtrees with the translucent <strong>Highlighter</strong>, wave a glowing auto-fading <strong>Laser Pointer</strong> during lectures, and pin <strong>borderless Canvas Text</strong> beside vertices without blocking graph traversal playback.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./">Try Pen &amp; Laser Live →</a>
+          <a class="cta-secondary" href="./?demo=tree">Annotate a Tree DP Example</a>
+        </div>
+
+        <h2>Built-In Whiteboard Tools on Top of Your Graph</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Vector Pen &amp; Highlighter (<code>P</code>)</h3>
+            Smooth quadratic vector curves draw right across nodes, edges, and canvas notes without triggering accidental drags. Choose adaptive Black/White ink or accent swatches with S/M/L stroke thickness, and export sharp curves directly into 2x PNG and SVG files.
+          </div>
+          <div class="card">
+            <h3>Fading Presenter Laser (<code>K</code>)</h3>
+            Circle vertices, trace cut edges, or spotlight cycles with a glowing Rose, Cyan, or Amber laser beam. The trail fades out automatically in under a second so live walkthroughs stay spotless and never pollute Undo history or exports.
+          </div>
+          <div class="card">
+            <h3>Sweep Eraser &amp; Clear Ink (<code>X</code>)</h3>
+            Drag the stroke eraser cursor across any ink or highlighter stroke to remove whole curves in one sweep, or wipe the active tab&apos;s ink layer in one click with full <code>Ctrl+Z</code> / <code>Ctrl+Y</code> undo-redo support.
+          </div>
+          <div class="card">
+            <h3>Borderless Floating Text (<code>T</code>)</h3>
+            Drop clean, borderless teaching labels (e.g., <code>dp[u] += dp[v]</code> or <code>O(V + E)</code>) next to any node. Customize font size, bold, monospace math styling, left/center/right alignment, and Dark/Light ink contrast.
+          </div>
+        </div>
+
+        <h2>Whiteboard Controls &amp; Shortcuts</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tool / Action</th>
+                <th>Shortcut</th>
+                <th>Behavior &amp; Persistence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Whiteboard Pen &amp; Highlighter</td>
+                <td><code>P</code></td>
+                <td>Persistent per tab, Undo/Redo, compressed in Share links, exported to PNG &amp; SVG</td>
+              </tr>
+              <tr>
+                <td>Stroke Sweep Eraser</td>
+                <td><code>X</code></td>
+                <td>Erases intersected vector ink strokes as a single Undoable action</td>
+              </tr>
+              <tr>
+                <td>Fading Laser Pointer</td>
+                <td><code>K</code></td>
+                <td>Temporary glowing beam &amp; click halo (~750ms decay), never saved or exported</td>
+              </tr>
+              <tr>
+                <td>Borderless Floating Text</td>
+                <td><code>T</code></td>
+                <td>Rich typography label scoped per tab; exports as crisp vector SVG text</td>
+              </tr>
+              <tr>
+                <td>Pan &amp; Pinch-Zoom While Drawing</td>
+                <td>Right-drag / Alt-drag / 2-finger pinch</td>
+                <td>Navigate large graphs smoothly without leaving Pen, Eraser, or Laser mode</td>
+              </tr>
+              <tr>
+                <td>Exit Active Whiteboard Tool</td>
+                <td><code>Esc</code></td>
+                <td>Returns cleanly to standard Move cursor mode</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>How do I draw freehand ink or highlight a subtree on my graph?</strong>
+            <p>Click the Pen icon beside Lasso in the top bar (or press <code>P</code>). Toggle between Pen and translucent Highlight in the floating bar, pick a color and width, and draw anywhere over the canvas.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Does the Laser Pointer leave permanent marks or appear in PNG/SVG exports?</strong>
+            <p>No. The Laser Pointer (<code>K</code>) renders on an ephemeral canvas overlay whose trail fades away in ~750ms and is never added to Undo history, storage, share links, or downloads.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Do whiteboard ink strokes and floating text persist across graphs and exports?</strong>
+            <p>Yes. Each test-case tab (<code>Graph 1</code>, <code>Graph 2</code>, ...) isolates its own ink strokes, Floating Text, and Note cards automatically, while 2x PNG and SVG downloads export crisp vectors for the active graph.</p>
+          </div>
+          <div class="faq-item">
+            <strong>What is the difference between Canvas Note cards and Floating Canvas Text?</strong>
+            <p>Canvas Notes give you a collapsible, resizable dark/light card for testcase observations, while Floating Text (<code>T</code>) creates clean borderless headings, recurrences, and inline labels directly on the canvas.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>Graph Editor — Whiteboard &amp; Graph Visualizer</span>
+        <span>
+          <a href="./">Live Whiteboard Editor</a> ·
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a> ·
+          <a href="./tree-dp-lca-visualizer.html">Tree DP &amp; LCA</a> ·
+          <a href="./guides.html">Algorithm Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

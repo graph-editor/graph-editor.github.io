@@ -23,6 +23,9 @@ import {
   Minus,
   Plus,
   X,
+  Pencil,
+  Type,
+  Wand2,
 } from 'lucide-react';
 import { BrandMark } from './BrandLogo';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -96,6 +99,27 @@ const FEATURES = [
     title: 'Bundled JetBrains Mono & 2x Export',
     desc: '100% offline JetBrains Mono font bundle baked into the UI and embedded directly into high-res PNG, SVG, C++, and Python exports.',
   },
+  {
+    icon: Pencil,
+    accent: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+    badge: 'Whiteboard',
+    title: 'Freehand Pen, Highlighter & Eraser',
+    desc: 'Sketch smooth quadratic vector curves (P), shade subgraphs with translucent Highlighter ink, or sweep-erase strokes (X) with full Ctrl+Z undo and 2x PNG/SVG export.',
+  },
+  {
+    icon: Wand2,
+    accent: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+    badge: 'Presenter',
+    title: 'Fading Laser Pointer Beam',
+    desc: 'Highlight recursion calls or critical bridges live using an auto-fading neon Laser Pointer (K) in Rose, Cyan, or Amber that never clutters saved or exported diagrams.',
+  },
+  {
+    icon: Type,
+    accent: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
+    badge: 'Teaching UI',
+    title: 'Borderless Floating Canvas Text',
+    desc: 'Place crisp borderless formulas and teaching annotations (T) anywhere on the canvas with S/M/L/XL sizing, bold/monospace toggles, and per-tab isolation.',
+  },
 ];
 
 const ALGORITHMS = [
@@ -147,13 +171,23 @@ const COMPARISON_ROWS = [
   ['Overlap-Free Badges & Node Spacing', 'Dynamic solver + Notes', 'Midpoint collisions', 'Fixed circles', 'Static'],
   ['Floating Canvas Notes (Minimize & Resize)', 'Built-in Dark Black Notes', 'No', 'No', 'No'],
   ['Lasso Multi-Select & Edge-to-Line Sync', 'Auto Inspector + scroll', 'No', 'No', 'No'],
+  ['Whiteboard Pen, Highlighter & Stroke Eraser', 'Smooth vector ink + 2x export', 'No', 'No', 'No'],
+  ['Fading Laser Pointer & Floating Text', 'Neon beam + borderless Text', 'No', 'No', 'No'],
   ['Offline Desktop Apps & Embedded Exports', 'Win / Mac / Linux + PNG', 'Web only', 'Web only', 'CLI'],
 ];
 
 const FAQS = [
   {
+    q: 'What whiteboard tools are built into CP Graph Editor?',
+    a: 'Click Pen (P) or Laser (K) right beside Lasso in the top bar. Pen mode includes freehand vector ink, translucent Highlighter markers, and a sweep Stroke Eraser (X) with full Ctrl+Z undo, share-link compression, and PNG/SVG export. Laser mode renders a fading glowing beam (~750ms) ideal for lectures without polluting exports.',
+  },
+  {
+    q: 'How do Floating Canvas Text and Canvas Notes work for teaching?',
+    a: 'Use Text (T) to drop clean, borderless explanations (with S/M/L/XL sizing, Bold/Mono styling, alignment, and Dark/Light color adaptation) or Note for bordered, collapsible scratchpads. Every note, text block, and ink stroke is scoped automatically to its active Graph tab.',
+  },
+  {
     q: 'What is new in CP Graph Editor v2.2?',
-    a: 'v2.2 brings Dark Black transparent Canvas Notes (with resize, font +/- sizing, and minimize), collision-free edge/node weight placement, non-overlapping spacing across all 6 layouts, string edge weights, primed node IDs (like 1\' and 2\'), automatic Edge List line highlighting on canvas selection, Lasso/Ctrl batch weight editing, and offline bundled JetBrains Mono fonts.',
+    a: 'v2.2 brings Whiteboard Pen/Highlighter/Eraser drawing, a fading Presenter Laser Pointer, borderless Floating Canvas Text, collapsible Canvas Notes, collision-free edge/node weight placement, non-overlapping spacing across all 6 layouts, string edge weights, primed node IDs (like 1\' and 2\'), automatic Edge List line highlighting on canvas selection, and offline bundled JetBrains Mono fonts.',
   },
   {
     q: 'Can edges and nodes hold text/string weights as well as numbers?',
@@ -174,8 +208,7 @@ const FAQS = [
 ];
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDownloadModal }) => {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [previewTab, setPreviewTab] = useState<'weights' | 'notes' | 'algo'>('weights');
+  const [previewTab, setPreviewTab] = useState<'weights' | 'notes' | 'whiteboard' | 'algo'>('weights');
   const [copiedCmd, setCopiedCmd] = useState(false);
 
   const handleCopyInstall = () => {
@@ -264,7 +297,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
           </h1>
 
           <p className="mt-5 text-sm sm:text-base text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            Build any directed, undirected, or weighted node &amp; edge graph in seconds. Paste Codeforces/LeetCode edge lists, primed IDs (<code className="text-sky-300">1&apos;</code>), or string weights, sketch canvas notes, lasso-edit subgraphs, and trace 17+ algorithms live.
+            Build any directed, undirected, or weighted node &amp; edge graph in seconds. Paste Codeforces/LeetCode edge lists, primed IDs (<code className="text-sky-300">1&apos;</code>), or string weights, draw with the <strong className="text-neutral-200 font-semibold">Whiteboard Pen &amp; Laser Pointer</strong>, add borderless <strong className="text-neutral-200 font-semibold">Floating Text &amp; Notes</strong>, and trace 17+ algorithms live.
           </p>
 
           <div className="mt-8 flex flex-col xs:flex-row flex-wrap items-center justify-center gap-3">
@@ -288,10 +321,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-neutral-400">
             <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Zero-Overlap Layouts
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Whiteboard Pen, Highlighter &amp; Laser
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> String &amp; Numeric Weights
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Floating Canvas Text &amp; Notes
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Zero-Overlap Layouts &amp; String Weights
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Dark Black &amp; Clean White Themes
@@ -317,6 +353,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                   [
                     ['weights', 'Strings & Sync'],
                     ['notes', 'Notes & Batch'],
+                    ['whiteboard', 'Pen, Text & Laser'],
                     ['algo', 'Dijkstra Trace'],
                   ] as const
                 ).map(([key, label]) => (
@@ -391,6 +428,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                         <div className="px-3 text-neutral-300">C F 5</div>
                       </>
                     )}
+                    {previewTab === 'whiteboard' && (
+                      <>
+                        <div className="px-3 text-sky-300"># Tree DP Whiteboard</div>
+                        <div className="px-3 text-neutral-300">1 2</div>
+                        <div className="px-3 text-neutral-300">1 3</div>
+                        <div className="px-3 text-neutral-300">2 4</div>
+                        <div className="px-3 text-neutral-300">2 5</div>
+                      </>
+                    )}
                     {previewTab === 'algo' && (
                       <>
                         <div className="px-3 text-neutral-300">1 2 4</div>
@@ -412,6 +458,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                       ? 'Selected edge: Line 2'
                       : previewTab === 'notes'
                       ? 'Selected 2 edges: Lines 3, 4'
+                      : previewTab === 'whiteboard'
+                      ? 'Pen (P) · Laser (K) · Text (T) active'
                       : 'Dijkstra step 4/8 • dist[4] = 6'}
                   </span>
                   <button onClick={onOpenEditor} className="text-neutral-300 hover:text-white underline cursor-pointer">
@@ -518,6 +566,74 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
                           )}
                         </g>
                       ))}
+                    </>
+                  )}
+
+                  {previewTab === 'whiteboard' && (
+                    <>
+                      {/* Highlighter band under subtree */}
+                      <path
+                        d="M 110 155 Q 195 110 275 190"
+                        fill="none"
+                        stroke="#fbbf24"
+                        strokeWidth="22"
+                        strokeLinecap="round"
+                        strokeOpacity="0.28"
+                      />
+                      {/* Tree edges */}
+                      <line x1="260" y1="55" x2="170" y2="128" stroke="#94a3b8" strokeWidth="2.8" />
+                      <line x1="260" y1="55" x2="355" y2="128" stroke="#94a3b8" strokeWidth="2.8" />
+                      <line x1="170" y1="128" x2="115" y2="205" stroke="#94a3b8" strokeWidth="2.8" />
+                      <line x1="170" y1="128" x2="225" y2="205" stroke="#94a3b8" strokeWidth="2.8" />
+
+                      {/* Freehand vector Pen enclosure */}
+                      <path
+                        d="M 168 92 C 95 96, 72 228, 175 234 C 265 238, 260 112, 168 92"
+                        fill="none"
+                        stroke="#38bdf8"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Fading Presenter Laser trail + glowing dot */}
+                      <path
+                        d="M 355 128 Q 332 76 284 62"
+                        fill="none"
+                        stroke="#fb7185"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        strokeOpacity="0.45"
+                      />
+                      <path
+                        d="M 355 128 Q 332 76 284 62"
+                        fill="none"
+                        stroke="#fff1f2"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="284" cy="62" r="5" fill="#f43f5e" opacity="0.5" />
+                      <circle cx="284" cy="62" r="2.6" fill="#ffffff" />
+
+                      {[
+                        { x: 260, y: 55, l: '1', c: '#3b82f6' },
+                        { x: 170, y: 128, l: '2', c: '#3b82f6' },
+                        { x: 355, y: 128, l: '3', c: '#10b981' },
+                        { x: 115, y: 205, l: '4', c: '#3b82f6' },
+                        { x: 225, y: 205, l: '5', c: '#3b82f6' },
+                      ].map(n => (
+                        <g key={n.l} transform={`translate(${n.x}, ${n.y})`}>
+                          <circle r="18" fill={n.c} stroke="#000000" strokeWidth="2.5" />
+                          <text textAnchor="middle" dy="4.5" fill="#ffffff" fontSize="12" fontWeight="900">{n.l}</text>
+                        </g>
+                      ))}
+
+                      {/* Borderless Floating Canvas Text annotation */}
+                      <text x="392" y="72" fill="#f8fafc" fontSize="13" fontWeight="700">
+                        dp[u] += dp[v]
+                      </text>
+                      <text x="392" y="92" fill="#38bdf8" fontSize="11">
+                        O(V + E) subtree pass
+                      </text>
                     </>
                   )}
 
@@ -864,33 +980,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
           </div>
 
           <div className="space-y-3">
-            {FAQS.map((faq, index) => {
-              const isOpen = openFaqIndex === index;
-              return (
-                <div
-                  key={faq.q}
-                  className="rounded-xl border border-neutral-800 bg-neutral-950/90 overflow-hidden"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-semibold text-white text-xs sm:text-sm hover:bg-neutral-900/60 transition-colors cursor-pointer"
-                  >
-                    <span>{faq.q}</span>
-                    {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-sky-400 shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-neutral-500 shrink-0" />
-                    )}
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-neutral-400 text-xs leading-relaxed border-t border-neutral-800/70 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
+            {FAQS.map((faq, index) => (
+              <details
+                key={faq.q}
+                name="cp-faq"
+                open={index === 0}
+                className="group rounded-xl border border-neutral-800 bg-neutral-950/90 overflow-hidden"
+              >
+                <summary className="list-none [&::-webkit-details-marker]:hidden w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-semibold text-white text-xs sm:text-sm hover:bg-neutral-900/60 transition-colors cursor-pointer">
+                  <span>{faq.q}</span>
+                  <ChevronDown className="w-4 h-4 text-sky-400 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-neutral-400 text-xs leading-relaxed border-t border-neutral-800/70 pt-3">
+                  {faq.a}
                 </div>
-              );
-            })}
+              </details>
+            ))}
           </div>
         </div>
       </section>
@@ -910,6 +1015,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
             <a href="#features" className="hover:text-neutral-200 transition-colors">Features</a>
             <a href="#algorithms" className="hover:text-neutral-200 transition-colors">Algorithms</a>
             <a href="./node-edge-graph-editor.html" className="hover:text-neutral-200 transition-colors">Nodes &amp; Edges</a>
+            <a href="./graph-whiteboard-drawing-laser.html" className="hover:text-neutral-200 transition-colors">Whiteboard &amp; Laser</a>
             <a href="./directed-graph-editor.html" className="hover:text-neutral-200 transition-colors">Directed Graph</a>
             <a href="./adjacency-matrix-to-graph.html" className="hover:text-neutral-200 transition-colors">Adjacency Matrix</a>
             <a href="./mst-bipartite-eulerian-visualizer.html" className="hover:text-neutral-200 transition-colors">MST &amp; Bipartite</a>

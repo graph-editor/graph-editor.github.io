@@ -5,9 +5,11 @@
       "displayName": "Graph Editor — Nodes & Edges Visualizer Documentation",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://graph-editor.github.io/llms.txt",
-      "description": "Free online Graph Editor (GraphEditor) for drawing node and edge graphs, converting adjacency matrices and competitive programming edge lists, and visualizing 17+ algorithms.",
+      "description": "Free online Graph Editor (GraphEditor) & whiteboard for drawing node and edge graphs, sketching with Pen/Highlighter/Eraser, teaching with a fading Laser Pointer and floating Canvas Text, converting adjacency matrices and CP edge lists, and visualizing 17+ algorithms.",
       "representativeQueries": [
         "Draw a directed or undirected node and edge graph online",
+        "Use a graph editor whiteboard with freehand pen and laser pointer online",
+        "Annotate a binary tree or graph diagram with floating text labels and export PNG SVG",
         "Convert an adjacency matrix to an interactive graph online",
         "Free online Graph Editor for Dijkstra, BFS, DFS, MST, and Tree DP",
         "Convert Codeforces or LeetCode edge lists into an interactive graph"
@@ -15,6 +17,10 @@
       "tags": [
         "graph-editor",
         "grapheditor",
+        "graph-whiteboard",
+        "whiteboard-pen",
+        "laser-pointer",
+        "canvas-text-annotations",
         "nodes-and-edges",
         "node-edge-graph",
         "directed-graph",
