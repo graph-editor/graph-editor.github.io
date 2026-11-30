@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Download, Monitor, Apple, Terminal, Globe, ExternalLink, CheckCircle } from 'lucide-react';
+import { ThemeMode } from '../types/graph';
 
 interface DownloadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
 }
 
 const RELEASES_URL = 'https://github.com/graph-editor/graph-editor.github.io/releases';
@@ -51,25 +52,25 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
     >
       <div 
         className={`relative w-full max-w-2xl max-h-modal-viewport flex flex-col rounded-2xl shadow-2xl overflow-hidden transition-colors border ${
-          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`flex items-center justify-between p-4 sm:p-5 border-b shrink-0 ${
-          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
+          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
         }`}>
           <div className="flex items-center gap-3">
             <div className={`p-2 rounded-xl border ${
-              isLight ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' : 'bg-[#3c3022] text-[#c79d63] border-[#c79d63]/35'
+              isLight ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' : 'bg-[var(--accent-soft-bg)] text-[var(--color-accent)] border-[var(--color-accent)]/35'
             }`}>
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="download-modal-title" className={`text-base sm:text-lg font-bold tracking-wide ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
+              <h2 id="download-modal-title" className={`text-base sm:text-lg font-bold tracking-wide ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>
                 Download CP Graph Editor
               </h2>
-              <p className={`text-xs ${isLight ? 'text-[#5b6470]' : 'text-[#9f9888]'}`}>
+              <p className={`text-xs ${isLight ? 'text-[#5b6470]' : 'text-[var(--text-muted)]'}`}>
                 Available as native desktop apps for Windows, macOS, and Linux
               </p>
             </div>
@@ -79,7 +80,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
             onClick={onClose}
             aria-label="Close download modal"
             className={`p-2 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
+              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
             title="Close modal"
           >

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Copy, Check, Download, FileCode2, Image as ImageIcon, Terminal, Link2, ExternalLink, Grid3X3 } from 'lucide-react';
-import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke } from '../types/graph';
+import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke, ThemeMode } from '../types/graph';
 import {
   generateCppAdjacencyList,
   generatePythonAdjacencyList,
@@ -22,7 +22,7 @@ interface ExportModalProps {
   texts?: GraphTextItem[];
   strokes?: GraphStroke[];
   onClose: () => void;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
   initialTab?: ExportTabId;
 }
 
@@ -126,17 +126,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
     >
       <div
         className={`border rounded-2xl w-full max-w-2xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
-          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b shrink-0 ${
-          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
+          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
         }`}>
           <div className="flex items-center gap-2 min-w-0">
-            <Download size={18} className={`${isLight ? 'text-blue-600' : 'text-[#c79d63]'} shrink-0`} />
-            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>Export Graph &amp; Code</h3>
+            <Download size={18} className={`${isLight ? 'text-blue-600' : 'text-[var(--color-accent)]'} shrink-0`} />
+            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>Export Graph &amp; Code</h3>
           </div>
           <button
             type="button"
@@ -144,7 +144,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             aria-label="Close export modal"
             title="Close modal (Esc)"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
+              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
             <X size={16} />
@@ -153,7 +153,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
 
         {/* Tab Selector */}
         <div className={`flex items-center gap-0.5 sm:gap-2 px-2 sm:px-5 pt-2 sm:pt-3 border-b overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 ${
-          isLight ? 'border-[#cdd5df] bg-[#f4f5f7]' : 'border-[#3f3f39] bg-[#1e1e1d]/70'
+          isLight ? 'border-[#cdd5df] bg-[#f4f5f7]' : 'border-[var(--border-color)] bg-[var(--bg-main)]/70'
         }`}>
           <button
             onClick={() => setActiveTab('cpp')}
@@ -328,7 +328,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           {activeTab === 'matrix' && (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className={`text-[11px] font-mono ${isLight ? 'text-[#5b6470]' : 'text-[#a39b8b]'}`}>
+                <span className={`text-[11px] font-mono ${isLight ? 'text-[#5b6470]' : 'text-[var(--text-muted)]'}`}>
                   Adjacency Matrix ({data.nodes.length} &times; {data.nodes.length})
                   {data.nodes.length > 0 && ` · Order: [${data.nodes.slice(0, 6).map(n => n.label).join(', ')}${data.nodes.length > 6 ? ', …' : ''}]`}
                 </span>
@@ -338,7 +338,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
                     isLight
                       ? 'bg-[#ffffff] hover:bg-[#eaedf1] text-[#1f2328] border-[#cdd5df] shadow-2xs'
-                      : 'bg-[#1b1b1a] hover:bg-[#2d2d29] text-[#f0eee9] border-[#3f3f39]'
+                      : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border-[var(--border-color)]'
                   }`}
                 >
                   {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
@@ -346,7 +346,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                 </button>
               </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
-                isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328]' : 'bg-[#1b1b1a] border-[#3f3f39] text-[#e6c491]'
+                isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--accent-soft-text)]'
               }`}>
                 {matrixText}
               </pre>

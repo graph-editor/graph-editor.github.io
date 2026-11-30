@@ -68,8 +68,8 @@ const FEATURES = [
     icon: StickyNote,
     accent: 'text-neutral-200 bg-neutral-800/70 border-neutral-700/80',
     badge: 'v2.2 New',
-    title: 'Charcoal Studio Canvas Notes',
-    desc: 'Pin translucent minimal scratchpads directly onto the canvas with live font sizing (+/-), corner resizing, drag handles, and minimize/restore controls.',
+    title: 'Adaptive Theme Canvas Notes',
+    desc: 'Pin minimal scratchpads directly onto the canvas with live font sizing (+/-), corner resizing, drag handles, and minimize/restore controls.',
   },
   {
     icon: Code,
@@ -285,7 +285,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-950/90 border border-neutral-800 hover:border-blue-500/40 text-[11px] text-neutral-300 transition-colors mb-6"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Release v{VERSION} • Charcoal Studio &amp; Soft White Workspace</span>
+            <span>Release v{VERSION} • Charcoal Studio, Dark Black &amp; Soft White Workspace</span>
             <ArrowRight className="w-3 h-3 text-sky-400" />
           </a>
 
@@ -330,7 +330,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Zero-Overlap Layouts &amp; String Weights
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Charcoal Dark &amp; Soft White Themes
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Charcoal, Dark Black &amp; Soft White Themes
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Win / macOS / Linux Offline

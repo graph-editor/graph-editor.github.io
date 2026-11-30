@@ -1,4 +1,4 @@
-import { GraphStroke, InkColor, InkMode, InkPoint, InkSizePreset, LaserColor, NoteColor } from '../types/graph';
+import { GraphStroke, InkColor, InkMode, InkPoint, InkSizePreset, LaserColor, NoteColor, ThemeMode } from '../types/graph';
 
 const VALID_INK_COLORS = new Set<InkColor>([
   'ink',
@@ -25,24 +25,25 @@ export function resolveInkStrokeWidth(mode: InkMode, size: InkSizePreset): numbe
   return size === 'sm' ? 2.5 : size === 'lg' ? 8 : 4.5;
 }
 
-export function resolveInkStrokeColor(color: InkColor, theme: 'dark' | 'light'): string {
+export function resolveInkStrokeColor(color: InkColor, theme: ThemeMode): string {
   const isLight = theme === 'light';
+  const isBlack = theme === 'black';
   switch (color) {
     case 'ink':
-      return isLight ? '#1f2328' : '#f0eee9';
+      return isLight ? '#1f2328' : isBlack ? '#f8fafc' : '#f0eee9';
     case 'blue':
-      return isLight ? '#2563eb' : '#60a5fa';
+      return isLight ? '#2563eb' : isBlack ? '#38bdf8' : '#60a5fa';
     case 'emerald':
       return isLight ? '#059669' : '#34d399';
     case 'amber':
-      return isLight ? '#b45309' : '#d6ad74';
+      return isLight ? '#b45309' : isBlack ? '#fbbf24' : '#d6ad74';
     case 'rose':
       return isLight ? '#e11d48' : '#fb7185';
     case 'purple':
       return isLight ? '#7c3aed' : '#a78bfa';
     case 'neutral':
     default:
-      return isLight ? '#475569' : '#cfc9bc';
+      return isLight ? '#475569' : isBlack ? '#cbd5e1' : '#cfc9bc';
   }
 }
 

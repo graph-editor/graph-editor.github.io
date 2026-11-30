@@ -1,5 +1,5 @@
 import React from 'react';
-import { CanvasTool, GraphStats } from '../types/graph';
+import { CanvasTool, GraphStats, ThemeMode } from '../types/graph';
 import {
   ZoomIn,
   ZoomOut,
@@ -27,7 +27,7 @@ interface BottomStatusBarProps {
   onFitView: () => void;
   isPhysicsActive: boolean;
   onTogglePhysics: () => void;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
   saveStatus?: 'saved' | 'saving';
 }
 
@@ -47,7 +47,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
   const isLight = theme === 'light';
   return (
     <footer className={`min-h-8 sm:min-h-9 border-t safe-x safe-bottom flex items-center justify-between text-[11px] font-mono select-none z-20 shrink-0 overflow-x-auto no-scrollbar gap-1 sm:gap-2 2xl:gap-3 transition-colors ${
-      isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#3f4752]' : 'bg-[#252523] border-[#3f3f39] text-[#a9a293]'
+      isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#3f4752]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-muted)]'
     }`}>
       {/* Left: Live Graph Statistics */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
@@ -230,7 +230,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
             className={`hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-sans transition-all border ${
               isLight
                 ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752]'
-                : 'bg-[#1b1b1a] border-[#3f3f39] text-[#d5cfc2]'
+                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
             }`}
             title="Auto-saved to browser local storage. Your graphs persist across page refreshes."
           >
@@ -242,7 +242,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
             ) : (
               <>
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                <span className="font-medium text-amber-700 dark:text-[#d6ad74]">Saving...</span>
+                <span className="font-medium text-amber-700 dark:text-[var(--color-accent-strong)]">Saving...</span>
               </>
             )}
           </div>
@@ -250,11 +250,11 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
 
         {/* Zoom Controls */}
         <div className={`flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1 py-0.5 rounded border ${
-          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39] text-[#f0eee9]'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328] shadow-2xs' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
         }`}>
           <button
             onClick={onZoomOut}
-            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${isLight ? 'hover:text-[#1f2328] hover:bg-[#eaedf1] text-[#3f4752]' : 'hover:text-[#f0eee9] hover:bg-[#2d2d29]'}`}
+            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${isLight ? 'hover:text-[#1f2328] hover:bg-[#eaedf1] text-[#3f4752]' : 'hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
             title="Zoom Out (-)"
             aria-label="Zoom out"
           >
@@ -262,7 +262,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           </button>
           <button
             onClick={onResetZoom}
-            className={`px-0.5 sm:px-1.5 py-0.5 touch-target-compact flex items-center justify-center text-[10px] font-mono cursor-pointer font-medium ${isLight ? 'text-[#1f2328] hover:text-black' : 'text-[#f0eee9] hover:text-white'}`}
+            className={`px-0.5 sm:px-1.5 py-0.5 touch-target-compact flex items-center justify-center text-[10px] font-mono cursor-pointer font-medium ${isLight ? 'text-[#1f2328] hover:text-black' : 'text-[var(--text-primary)] hover:text-white'}`}
             title="Reset Zoom to 100%"
             aria-label={`${Math.round(zoomScale * 100)}% — Reset zoom to 100%`}
           >
@@ -270,7 +270,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           </button>
           <button
             onClick={onZoomIn}
-            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${isLight ? 'hover:text-[#1f2328] hover:bg-[#eaedf1] text-[#3f4752]' : 'hover:text-[#f0eee9] hover:bg-[#2d2d29]'}`}
+            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${isLight ? 'hover:text-[#1f2328] hover:bg-[#eaedf1] text-[#3f4752]' : 'hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
             title="Zoom In (+)"
             aria-label="Zoom in"
           >
@@ -280,14 +280,14 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
 
         <button
           onClick={onFitView}
-          className={`p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer border ${isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:text-[#1f2328] hover:bg-white shadow-2xs' : 'border-transparent hover:text-[#f0eee9] hover:bg-[#2d2d29]'}`}
+          className={`p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer border ${isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:text-[#1f2328] hover:bg-white shadow-2xs' : 'border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
           title="Fit Graph to View (F)"
           aria-label="Fit graph to view"
         >
           <Maximize2 size={13} />
         </button>
 
-        <div className={`w-[1px] h-3 hidden min-[375px]:block ${isLight ? 'bg-[#cdd5df]' : 'bg-[#3f3f39]'}`} />
+        <div className={`w-[1px] h-3 hidden min-[375px]:block ${isLight ? 'bg-[#cdd5df]' : 'bg-[var(--border-color)]'}`} />
 
         {/* Physics Simulation Toggle */}
         <button
@@ -297,14 +297,14 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
             isPhysicsActive
               ? isLight
                 ? 'bg-blue-100 text-blue-800 border-blue-300 font-semibold shadow-2xs'
-                : 'bg-[#3c3022] text-[#e6c491] border-[#c79d63]/55 font-semibold'
+                : 'bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)] border-[var(--color-accent)]/55 font-semibold'
               : isLight
               ? 'bg-[#f8f9fb] hover:bg-white border-[#cdd5df] text-[#3f4752] hover:text-[#1f2328] shadow-2xs'
-              : 'border-transparent hover:bg-[#2d2d29] text-[#a9a293] hover:text-[#f0eee9]'
+              : 'border-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
           title="Toggle Organic Physics Simulation (Space)"
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${isPhysicsActive ? (isLight ? 'bg-blue-500 animate-pulse' : 'bg-[#c79d63] animate-pulse') : isLight ? 'bg-slate-400' : 'bg-[#646458]'}`} />
+          <span className={`w-1.5 h-1.5 rounded-full ${isPhysicsActive ? (isLight ? 'bg-blue-500 animate-pulse' : 'bg-[var(--color-accent)] animate-pulse') : isLight ? 'bg-slate-400' : 'bg-[var(--text-disabled)]'}`} />
           <span className="hidden xs:inline">Physics</span>
           <span className="xs:hidden text-[10px]">Phy</span>
         </button>

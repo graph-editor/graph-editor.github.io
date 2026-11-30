@@ -16,6 +16,7 @@ import {
   InkMode,
   InkSizePreset,
   LaserColor,
+  ThemeMode,
 } from './types/graph';
 import { parseGraphInput, serializeGraphToCPInput, toggleGraphIndexing, detectNodeType, parseAndMergeTabs } from './utils/parser';
 import { computeGraphStats } from './utils/graphStats';
@@ -377,29 +378,29 @@ export function App() {
   // Zoom scale reported by Canvas
   const [zoomScale, setZoomScale] = useState<number>(1);
 
-  // Theme mode: 'dark' (Dark Black) | 'light' (Clean White)
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+  // Theme mode: 'dark' (Charcoal Studio) | 'black' (Dark Black OLED) | 'light' (Soft Off-White)
+  const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('cp_graph_theme');
-      if (saved === 'dark' || saved === 'light') return saved;
+      if (saved === 'dark' || saved === 'black' || saved === 'light') return saved;
     }
     return 'dark';
   });
 
   const handleToggleTheme = useCallback(() => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme(prev => (prev === 'dark' ? 'black' : prev === 'black' ? 'light' : 'dark'));
   }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('cp_graph_theme', theme);
       document.documentElement.setAttribute('data-theme', theme);
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
-      } else {
+      if (theme === 'light') {
         document.documentElement.classList.add('light');
         document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
       }
     }
   }, [theme]);
@@ -1901,9 +1902,7 @@ export function App() {
   }
 
   return (
-    <div className={`cp-editor-shell flex flex-col w-full h-viewport-full max-w-full overflow-hidden font-sans transition-colors duration-150 ${
-      theme === 'light' ? 'bg-[#f4f5f7] text-[#1f2328]' : 'bg-[#1e1e1d] text-[#f0eee9]'
-    }`}>
+    <div className="cp-editor-shell flex flex-col w-full h-viewport-full max-w-full overflow-hidden font-sans transition-colors duration-150 bg-[var(--bg-main)] text-[var(--text-primary)]">
       {/* Top Navigation Bar */}
       <TopBar
         activeTool={activeTool}
@@ -2014,8 +2013,8 @@ export function App() {
 
         {/* Center Workspace (Canvas + Bottom Docked Inspector + Floating Algorithm Controls) */}
         <main id="main-content" aria-label="Interactive graph editor workspace" className="flex-1 flex flex-col overflow-hidden relative min-w-0">
-          {/* Unobstructed Canvas with Solid Background (Charcoal Studio or Soft Off-White) */}
-          <div className={`flex-1 relative overflow-hidden transition-colors ${theme === 'light' ? 'bg-[#f4f5f7]' : 'bg-[#1e1e1d]'}`}>
+          {/* Unobstructed Canvas with Solid Background (Charcoal Studio, Dark Black OLED, or Soft Off-White) */}
+          <div className="flex-1 relative overflow-hidden transition-colors bg-[var(--canvas-bg)]">
             <WhiteboardToolbar
               activeTool={activeTool}
               penMode={penMode}

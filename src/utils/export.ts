@@ -1,4 +1,4 @@
-import { GraphData, GraphNote, GraphSettings, GraphTextItem } from '../types/graph';
+import { GraphData, GraphNote, GraphSettings, GraphTextItem, ThemeMode } from '../types/graph';
 import {
   CANVAS_TEXT_MONO_STACK,
   CANVAS_TEXT_SANS_STACK,
@@ -215,7 +215,7 @@ async function getEmbeddedJetBrainsFontCss(): Promise<string> {
 export interface ExportDiagramOptions {
   notes?: GraphNote[];
   texts?: GraphTextItem[];
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
 }
 
 function wrapTextForSvg(text: string, maxWidthPx: number, fontSize: number, isMono: boolean): string[] {
@@ -257,6 +257,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
   if (notes.length === 0 && texts.length === 0) return;
 
   const isLight = options?.theme === 'light';
+  const isBlack = options?.theme === 'black';
   const svgNs = 'http://www.w3.org/2000/svg';
   const vx = Number(clone.getAttribute('data-view-x') ?? 0) || 0;
   const vy = Number(clone.getAttribute('data-view-y') ?? 0) || 0;
@@ -282,8 +283,11 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
     card.setAttribute('width', String(w));
     card.setAttribute('height', String(h));
     card.setAttribute('rx', '10');
-    card.setAttribute('fill', isLight ? 'rgba(249, 250, 251, 0.96)' : 'rgba(37, 37, 35, 0.92)');
-    card.setAttribute('stroke', isLight ? '#cdd5df' : '#3f3f39');
+    card.setAttribute(
+      'fill',
+      isLight ? 'rgba(249, 250, 251, 0.96)' : isBlack ? 'rgba(10, 10, 12, 0.88)' : 'rgba(37, 37, 35, 0.92)'
+    );
+    card.setAttribute('stroke', isLight ? '#cdd5df' : isBlack ? '#27272a' : '#3f3f39');
     card.setAttribute('stroke-width', '1');
     layer.appendChild(card);
 
@@ -293,7 +297,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
     titleEl.setAttribute('font-size', '11');
     titleEl.setAttribute('font-weight', '600');
     titleEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
-    titleEl.setAttribute('fill', isLight ? '#5b6470' : '#c79d63');
+    titleEl.setAttribute('fill', isLight ? '#5b6470' : isBlack ? '#a1a1aa' : '#c79d63');
     titleEl.textContent = note.title || 'Note';
     layer.appendChild(titleEl);
 
@@ -301,7 +305,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
       const bodyEl = document.createElementNS(svgNs, 'text');
       bodyEl.setAttribute('font-size', String(fontSize));
       bodyEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
-      bodyEl.setAttribute('fill', isLight ? '#1f2328' : '#f0eee9');
+      bodyEl.setAttribute('fill', isLight ? '#1f2328' : isBlack ? '#f5f5f5' : '#f0eee9');
       bodyLines.forEach((line, idx) => {
         const tspan = document.createElementNS(svgNs, 'tspan');
         tspan.setAttribute('x', String(note.x + 12));
@@ -442,7 +446,12 @@ export async function exportPngFromSvg(
           return;
         }
 
-        context.fillStyle = options?.theme === 'light' ? '#f4f5f7' : '#1e1e1d';
+        context.fillStyle =
+          options?.theme === 'light'
+            ? '#f4f5f7'
+            : options?.theme === 'black'
+            ? '#000000'
+            : '#1e1e1d';
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
 

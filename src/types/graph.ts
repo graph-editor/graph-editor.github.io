@@ -164,3 +164,5 @@ export type AlgorithmType =
   | 'tree_centroid';
 
 export type InputFormat = 'edge_list' | 'parent_array' | 'adj_matrix' | 'adj_list';
+
+export type ThemeMode = 'dark' | 'black' | 'light';

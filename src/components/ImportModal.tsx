@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Sparkles, ArrowRight, Check } from 'lucide-react';
+import { ThemeMode } from '../types/graph';
 import {
   parseLeetCode2DArray,
   parseParentArrayFormat,
@@ -12,7 +13,7 @@ interface ImportModalProps {
   onClose: () => void;
   onImportSingle: (text: string) => void;
   onImportMulti: (cases: { name: string; text: string }[]) => void;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
 }
 
 const SAMPLE_LEETCODE = `edges = [[0,1],[1,2],[2,0],[1,3]]`;
@@ -131,19 +132,19 @@ export const ImportModal: React.FC<ImportModalProps> = ({
     >
       <div
         className={`border rounded-2xl w-full max-w-xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
-          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b shrink-0 ${
-            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
+            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles size={18} className={`${isLight ? 'text-blue-600' : 'text-[#c79d63]'} shrink-0`} />
-            <h3 id="import-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
+            <Sparkles size={18} className={`${isLight ? 'text-blue-600' : 'text-[var(--color-accent)]'} shrink-0`} />
+            <h3 id="import-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>
               Import LeetCode &amp; Multi-Testcase CP Input
             </h3>
           </div>
@@ -153,7 +154,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             aria-label="Close import modal"
             title="Close modal (Esc)"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
+              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
             <X size={16} />

@@ -12,7 +12,7 @@ import {
   Plus,
   Highlighter,
 } from 'lucide-react';
-import { GraphTextItem, NoteColor, CanvasTextAlign } from '../types/graph';
+import { GraphTextItem, NoteColor, CanvasTextAlign, ThemeMode } from '../types/graph';
 import {
   CANVAS_TEXT_COLORS,
   CANVAS_TEXT_MONO_STACK,
@@ -24,7 +24,7 @@ import {
 interface CanvasTextItemProps {
   item: GraphTextItem;
   viewScale: number;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
   isSelected?: boolean;
   autoFocus?: boolean;
   onSelect?: (id: string | null) => void;

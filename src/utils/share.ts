@@ -1,4 +1,4 @@
-import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, GraphTextItem, GraphStroke, InkColor, InkMode, NoteColor, CanvasTextAlign } from '../types/graph';
+import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, GraphTextItem, GraphStroke, InkColor, InkMode, NoteColor, CanvasTextAlign, ThemeMode } from '../types/graph';
 import { serializeGraphToCPInput, detectNodeType } from './parser';
 import { sanitizeInkColor } from './ink';
 
@@ -68,7 +68,7 @@ export interface SerializedGraphPayload {
     nodeCountPreserved?: number;
     treeRootId?: string;
   };
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
 }
 
 function uint8ArrayToBase64Url(bytes: Uint8Array): string {
@@ -226,7 +226,7 @@ export async function decodeGraphPayload(encoded: string): Promise<SerializedGra
 export async function buildShareUrl(
   data: GraphData,
   settings: GraphSettings,
-  theme?: 'dark' | 'light',
+  theme?: ThemeMode,
   notes?: GraphNote[],
   texts?: GraphTextItem[],
   strokes?: GraphStroke[]
@@ -320,7 +320,7 @@ export async function parseGraphFromHash(hash: string): Promise<{
   data: GraphData;
   settings: GraphSettings;
   rawText: string;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
   notes?: GraphNote[];
   texts?: GraphTextItem[];
   strokes?: GraphStroke[];
@@ -423,11 +423,16 @@ export async function parseGraphFromHash(hash: string): Promise<{
         .filter(st => st.points.length > 0)
     : [];
 
+  const parsedTheme: ThemeMode | undefined =
+    payload.theme === 'dark' || payload.theme === 'black' || payload.theme === 'light'
+      ? payload.theme
+      : undefined;
+
   return {
     data,
     settings,
     rawText,
-    theme: payload.theme,
+    theme: parsedTheme,
     notes,
     texts,
     strokes,

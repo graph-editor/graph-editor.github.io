@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Pencil, Highlighter, Eraser, Trash2, Check } from 'lucide-react';
-import { CanvasTool, InkColor, InkMode, InkSizePreset, LaserColor } from '../types/graph';
+import { CanvasTool, InkColor, InkMode, InkSizePreset, LaserColor, ThemeMode } from '../types/graph';
 import {
   INK_COLOR_ORDER,
   LASER_COLOR_ORDER,
@@ -17,7 +17,7 @@ interface WhiteboardToolbarProps {
   penSize: InkSizePreset;
   laserColor: LaserColor;
   strokeCount: number;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
   onSelectPenMode: (mode: InkMode) => void;
   onSelectEraser: () => void;
   onSelectPenColor: (color: InkColor) => void;
@@ -63,8 +63,8 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
 
   const surfaceCls = isLight
     ? 'bg-[#f8f9fb]/95 border-[#cdd5df] text-[#1f2328] shadow-lg'
-    : 'bg-[#252523]/95 border-[#3f3f39] text-[#f0eee9] shadow-2xl';
-  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-[#cdd5df]' : 'border-[#3f3f39]'}`;
+    : 'bg-[var(--bg-surface)]/95 border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl';
+  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-[#cdd5df]' : 'border-[var(--border-color)]'}`;
   const btnBaseCls =
     'min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer toolbar-focus';
 

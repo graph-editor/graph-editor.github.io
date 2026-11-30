@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Copy, Check, ExternalLink, Link2, FileCode, ShieldCheck, Share2 } from 'lucide-react';
-import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke } from '../types/graph';
+import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke, ThemeMode } from '../types/graph';
 import { buildShareUrl } from '../utils/share';
 import { copyTextToClipboard } from '../utils/clipboard';
 
@@ -36,7 +36,7 @@ interface ShareModalProps {
   notes?: GraphNote[];
   texts?: GraphTextItem[];
   strokes?: GraphStroke[];
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
   onClose: () => void;
 }
 
@@ -144,25 +144,25 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         className={`w-full max-w-lg max-h-modal-viewport rounded-2xl overflow-hidden flex flex-col transition-colors border shadow-2xl ${
           isLight
             ? 'bg-[#f8f9fb]/98 border-[#cdd5df] shadow-slate-300/40 text-[#1f2328]'
-            : 'bg-[#252523]/98 border-[#3f3f39] shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-[#f0eee9] ring-1 ring-white/5'
+            : 'bg-[var(--bg-surface)]/98 border-[var(--border-color)] shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-[var(--text-primary)] ring-1 ring-white/5'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 border-b shrink-0 ${
-            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
+            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
           }`}
         >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
-              isLight ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' : 'bg-[#3c3022] text-[#c79d63] border-[#c79d63]/35'
+              isLight ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' : 'bg-[var(--accent-soft-bg)] text-[var(--color-accent)] border-[var(--color-accent)]/35'
             }`}>
               <Link2 size={15} />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h3 id="share-modal-title" className={`text-sm font-semibold tracking-tight ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
+                <h3 id="share-modal-title" className={`text-sm font-semibold tracking-tight ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>
                   Share Graph Link
                 </h3>
                 <span className={`text-[10.5px] font-mono px-2 py-0.5 rounded-full border shrink-0 ${
