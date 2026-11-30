@@ -7,8 +7,9 @@ interface BrandMarkProps {
 }
 
 /**
- * Custom vector emblem for Graph Editor: an architectural 'G' graph path
- * with five high-contrast vertices and OLED gradient surface.
+ * Bespoke precision geometric mark for CP Graph:
+ * An anodized dark-obsidian squircle housing an uninterrupted brushed-platinum
+ * G compass arc, an electric cobalt crossbar, and a connected two-node directed edge.
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({
   size = 32,
@@ -16,11 +17,13 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   decorative = true,
 }) => {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const bgId = `ge-bg-${uid}`;
-  const glowId = `ge-glow-${uid}`;
-  const borderId = `ge-border-${uid}`;
-  const pathMainId = `ge-main-${uid}`;
-  const pathBarId = `ge-bar-${uid}`;
+  const surfaceId = `ge-surf-${uid}`;
+  const ambientId = `ge-amb-${uid}`;
+  const rimId = `ge-rim-${uid}`;
+  const arcId = `ge-arc-${uid}`;
+  const cobaltId = `ge-cob-${uid}`;
+  const nodeBlueId = `ge-nb-${uid}`;
+  const nodePlatId = `ge-np-${uid}`;
 
   return (
     <svg
@@ -29,79 +32,80 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
       width={size}
       height={size}
       fill="none"
-      aria-hidden={decorative ? 'true' : undefined}
-      role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : 'Graph Editor logo'}
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 ${className}`.trim()}
+      style={{ forcedColorAdjust: 'none' }}
+      {...(decorative
+        ? { 'aria-hidden': true }
+        : { role: 'img', 'aria-label': 'CP Graph logo' })}
     >
       <defs>
-        <linearGradient id={bgId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0f172a" />
-          <stop offset="55%" stopColor="#070c16" />
-          <stop offset="100%" stopColor="#02050c" />
+        <linearGradient id={surfaceId} x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#181d27" />
+          <stop offset="48%" stopColor="#0b0e14" />
+          <stop offset="100%" stopColor="#030407" />
         </linearGradient>
-        <radialGradient id={glowId} cx="0.62" cy="0.35" r="0.68">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.32" />
-          <stop offset="55%" stopColor="#2563eb" stopOpacity="0.12" />
+
+        <radialGradient id={ambientId} cx="0.22" cy="0.16" r="0.72">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.06" />
+          <stop offset="60%" stopColor="#3b82f6" stopOpacity="0.02" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={borderId} x1="3" y1="3" x2="61" y2="61" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.72" />
-          <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0.62" />
+
+        <linearGradient id={rimId} x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.24" />
+          <stop offset="38%" stopColor="#ffffff" stopOpacity="0.07" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
         </linearGradient>
-        <linearGradient id={pathMainId} x1="17" y1="45" x2="47" y2="18" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3b82f6" />
-          <stop offset="52%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#34d399" />
+
+        <linearGradient id={arcId} x1="14" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="68%" stopColor="#e2e8f0" />
+          <stop offset="100%" stopColor="#cbd5e1" />
         </linearGradient>
-        <linearGradient id={pathBarId} x1="32" y1="33" x2="47" y2="33" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#10b981" />
+
+        <linearGradient id={cobaltId} x1="38" y1="29" x2="51" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#60a5fa" />
+          <stop offset="100%" stopColor="#2563eb" />
+        </linearGradient>
+
+        <linearGradient id={nodeBlueId} x1="42" y1="14" x2="51" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#93c5fd" />
+          <stop offset="52%" stopColor="#3b82f6" />
+          <stop offset="100%" stopColor="#1d4ed8" />
+        </linearGradient>
+
+        <linearGradient id={nodePlatId} x1="27" y1="27" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#cbd5e1" />
         </linearGradient>
       </defs>
 
-      <rect x="2" y="2" width="60" height="60" rx="15" fill={`url(#${bgId})`} />
-      <rect x="2" y="2" width="60" height="60" rx="15" fill={`url(#${glowId})`} />
-      <rect x="2" y="2" width="60" height="60" rx="15" stroke={`url(#${borderId})`} strokeWidth="1.6" />
-
-      <g fill="#64748b" opacity="0.32">
-        <circle cx="15" cy="14" r="0.85" />
-        <circle cx="32" cy="14" r="0.85" />
-        <circle cx="49" cy="14" r="0.85" />
-        <circle cx="15" cy="32" r="0.85" />
-        <circle cx="49" cy="32" r="0.85" />
-        <circle cx="15" cy="50" r="0.85" />
-        <circle cx="32" cy="50" r="0.85" />
-        <circle cx="49" cy="50" r="0.85" />
-      </g>
-
-      <path d="M 20 19 L 33 33 M 20 45 L 33 33" stroke="#475569" strokeWidth="2.3" strokeLinecap="round" opacity="0.72" />
+      <rect x="2" y="2" width="60" height="60" rx="15" fill={`url(#${surfaceId})`} />
+      <rect x="2" y="2" width="60" height="60" rx="15" fill={`url(#${ambientId})`} />
+      <rect x="2" y="2" width="60" height="60" rx="15" stroke={`url(#${rimId})`} strokeWidth="1.25" />
 
       <path
-        d="M 45 19 L 20 19 L 18 32 L 20 45 L 41 45 Q 46 45 46 40 L 46 33 L 33 33"
-        stroke={`url(#${pathMainId})`}
-        strokeWidth="4.4"
+        d="M 36.6 16.1 A 16.5 16.5 0 1 0 46.3 40.3"
+        stroke={`url(#${arcId})`}
+        strokeWidth="5.5"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
 
-      <line x1="33" y1="33" x2="46" y2="33" stroke={`url(#${pathBarId})`} strokeWidth="4" strokeLinecap="round" />
+      <line
+        x1="36.8"
+        y1="27.0"
+        x2="40.9"
+        y2="23.5"
+        stroke="#94a3b8"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        opacity="0.82"
+      />
 
-      <circle cx="45" cy="19" r="5.3" fill="#051612" stroke="#34d399" strokeWidth="2.6" />
-      <circle cx="45" cy="19" r="2.1" fill="#ecfdf5" />
+      <rect x="38.0" y="29.2" width="13.1" height="5.2" rx="2.6" fill={`url(#${cobaltId})`} />
 
-      <circle cx="20" cy="19" r="4.9" fill="#071426" stroke="#38bdf8" strokeWidth="2.5" />
-      <circle cx="20" cy="19" r="1.9" fill="#e0f2fe" />
-
-      <circle cx="20" cy="45" r="4.9" fill="#09132b" stroke="#3b82f6" strokeWidth="2.5" />
-      <circle cx="20" cy="45" r="1.9" fill="#eff6ff" />
-
-      <circle cx="33" cy="33" r="4.6" fill="#061726" stroke="#38bdf8" strokeWidth="2.5" />
-      <circle cx="33" cy="33" r="1.8" fill="#ffffff" />
-
-      <circle cx="46" cy="33" r="3.9" fill="#06181a" stroke="#10b981" strokeWidth="2.3" />
-      <circle cx="46" cy="33" r="1.4" fill="#d1fae5" />
+      <circle cx="46.5" cy="18.7" r="4.4" fill={`url(#${nodeBlueId})`} />
+      <circle cx="31.2" cy="31.8" r="4.4" fill={`url(#${nodePlatId})`} />
     </svg>
   );
 };
