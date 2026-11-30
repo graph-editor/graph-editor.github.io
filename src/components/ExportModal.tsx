@@ -83,6 +83,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
     >
       <div
         className={`border rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col transition-colors ${
@@ -96,11 +99,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
         }`}>
           <div className="flex items-center gap-2 min-w-0">
             <Download size={18} className="text-blue-500 shrink-0" />
-            <h3 className={`text-sm font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>Export Graph & Code</h3>
+            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>Export Graph &amp; Code</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className={`p-1.5 rounded-lg transition-colors ${
+            aria-label="Close export modal"
+            title="Close modal (Esc)"
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
             }`}
           >
@@ -183,18 +189,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
         {/* Tab Body */}
         <div className="p-3.5 sm:p-5 overflow-y-auto overscroll-contain flex-1">
           {activeTab === 'cpp' && (
-            <div className="relative">
-              <button
-                onClick={() => handleCopy(cppCode)}
-                className={`absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer ${
-                  isLight
-                    ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
-                    : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
-                }`}
-              >
-                {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
-                <span>{copied ? 'Copied!' : 'Copy Code'}</span>
-              </button>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className={`text-[11px] font-mono ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                  C++ Adjacency List ({data.nodes.length} nodes)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(cppCode)}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
+                    isLight
+                      ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
+                      : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
+                  }`}
+                >
+                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  <span>{copied ? 'Copied!' : 'Copy Code'}</span>
+                </button>
+              </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
                 isLight ? 'bg-slate-50 border-slate-200 text-emerald-700' : 'bg-neutral-950 border-neutral-800 text-emerald-400'
               }`}>
@@ -204,18 +216,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           )}
 
           {activeTab === 'python' && (
-            <div className="relative">
-              <button
-                onClick={() => handleCopy(pythonCode)}
-                className={`absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer ${
-                  isLight
-                    ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
-                    : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
-                }`}
-              >
-                {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
-                <span>{copied ? 'Copied!' : 'Copy Code'}</span>
-              </button>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className={`text-[11px] font-mono ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                  Python Adjacency List ({data.nodes.length} nodes)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(pythonCode)}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
+                    isLight
+                      ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
+                      : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
+                  }`}
+                >
+                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  <span>{copied ? 'Copied!' : 'Copy Code'}</span>
+                </button>
+              </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
                 isLight ? 'bg-slate-50 border-slate-200 text-cyan-700' : 'bg-neutral-950 border-neutral-800 text-cyan-400'
               }`}>

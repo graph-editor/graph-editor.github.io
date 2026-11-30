@@ -80,7 +80,7 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
   const progressPercent = totalSteps > 1 ? (currentStepIndex / (totalSteps - 1)) * 100 : 100;
 
   return (
-    <div className={`backdrop-blur-xl border rounded-2xl shadow-2xl p-3 sm:p-4 lg:p-5 select-none w-full max-h-[42dvh] overflow-y-auto overscroll-contain short-dock-cap animate-slide-up ${
+    <div className={`backdrop-blur-xl border rounded-2xl shadow-2xl p-3 sm:p-4 lg:p-5 select-none w-full max-h-full overflow-y-auto overscroll-contain animate-slide-up ${
       isLight ? 'bg-white/95 border-slate-200 text-slate-900 shadow-xl' : 'bg-black/95 border-neutral-800 text-white shadow-2xl'
     }`}>
       {/* Top Header Row: Green Dot + Title + Step Badge | Speed + Close */}

@@ -240,3 +240,20 @@ input[type="number"] {
     max-height: 44dvh !important;
   }
 }
+
+/* Native top-layer popover positioning with progressive CSS Anchor Positioning enhancement */
+@supports (position-area: block-end) {
+  [popover].tracer-settings-popover {
+    inset: auto;
+    margin: 0.5rem 0;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  [popover].tracer-settings-popover[data-dock='bottom'] {
+    position-area: block-start span-inline-start;
+  }
+
+  [popover].tracer-settings-popover[data-dock='right'] {
+    position-area: block-end span-inline-start;
+  }
+}

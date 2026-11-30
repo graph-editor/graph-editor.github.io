@@ -1,13 +1,16 @@
 # Graph Editor — Nodes & Edges Visualizer Online (GraphEditor)
 
-> Free, open-source online Graph Editor (CP Graph Visualizer) for drawing directed and undirected node & edge graphs, parsing competitive programming edge lists (Codeforces, CSES, AtCoder, LeetCode, USACO), and stepping through 17+ graph and Tree DP algorithms. Works offline via PWA and Windows, macOS, and Linux desktop apps.
+> Free, open-source online Graph Editor (CP Graph Visualizer) for drawing directed and undirected node & edge graphs, converting adjacency matrices and competitive programming edge lists (Codeforces, CSES, AtCoder, LeetCode, USACO), and stepping through 17+ graph and Tree DP algorithms. Works offline via PWA and Windows, macOS, and Linux desktop apps.
 
 ## Primary Application & Documentation
 
-- [Graph Editor (Live App)](https://graph-editor.github.io/): Interactive node and edge canvas with instant edge-list parsing, weighted nodes/edges, primed IDs, and 17+ step-by-step algorithm tracers.
+- [Graph Editor (Live App)](https://graph-editor.github.io/): Interactive node and edge canvas with instant edge-list parsing, adjacency matrix detection, weighted nodes/edges, primed IDs, and 17+ step-by-step algorithm tracers.
 - [Nodes & Edges Graph Editor Guide](https://graph-editor.github.io/node-edge-graph-editor.html): Complete overview of building directed, undirected, weighted, and custom node-and-edge graphs visually or from text.
+- [Directed Graph & Digraph Editor Guide](https://graph-editor.github.io/directed-graph-editor.html): Drawing directed and undirected graphs with arrowheads, parallel multi-edges, self-loops, and cycle checks ([Open Directed Demo](https://graph-editor.github.io/?demo=directed)).
+- [Adjacency Matrix to Graph Visualizer](https://graph-editor.github.io/adjacency-matrix-to-graph.html): Converting binary 0/1 or weighted N x N adjacency matrices into interactive graphs automatically ([Open Matrix Demo](https://graph-editor.github.io/?demo=matrix)).
+- [Kruskal MST, Prim MST, Bipartite & Eulerian Visualizer](https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html): Minimum Spanning Trees, bipartite 2-coloring, Kuhn bipartite matching, and Hierholzer Eulerian paths ([Open MST Demo](https://graph-editor.github.io/?demo=mst)).
 - [About Graph Editor](https://graph-editor.github.io/about.html): Architecture, keyboard shortcuts, input syntax overview, and cross-platform desktop download links.
-- [Algorithm & Input Guides Hub](https://graph-editor.github.io/guides.html): Curated topic index covering shortest paths, graph traversals, Tree DP/LCA, DAG/Tarjan SCC, and contest input formats.
+- [Algorithm & Input Guides Hub](https://graph-editor.github.io/guides.html): Curated topic index covering shortest paths, graph traversals, Tree DP/LCA, DAG/Tarjan SCC, MST/bipartite, and contest input formats.
 
 ## Algorithm Guides & Interactive Demos
 
@@ -15,10 +18,10 @@
 - [BFS & DFS Traversal Visualizer Guide](https://graph-editor.github.io/bfs-dfs-visualizer.html): Level-order distances, `tin`/`tout` timestamps, and cycle detection ([Open BFS/DFS Demo](https://graph-editor.github.io/?demo=bfs)).
 - [Tree Visualizer, Diameter, LCA & Tree DP Guide](https://graph-editor.github.io/tree-dp-lca-visualizer.html): Rooted parent arrays, double-BFS diameter, Binary Lifting LCA, Subtree DP, and Centroids ([Open Tree Demo](https://graph-editor.github.io/?demo=tree)).
 - [Topological Sort (DAG), Tarjan SCC & Bridges Guide](https://graph-editor.github.io/dag-toposort-tarjan-scc.html): Kahn's in-degree queue, low-link SCC condensation, and articulation points ([Open DAG Demo](https://graph-editor.github.io/?demo=dag)).
-- [Codeforces, CSES, AtCoder & LeetCode Input Formats](https://graph-editor.github.io/leetcode-codeforces-input-formats.html): Zero/1-indexed edge lists, weighted node annotations, string weights, and multi-testcase splitting ([Open LeetCode Demo](https://graph-editor.github.io/?demo=leetcode)).
+- [Codeforces, CSES, AtCoder & LeetCode Input Formats](https://graph-editor.github.io/leetcode-codeforces-input-formats.html): Zero/1-indexed edge lists, weighted node annotations, string weights, adjacency matrices, and multi-testcase splitting ([Open LeetCode Demo](https://graph-editor.github.io/?demo=leetcode)).
 
 ## Machine-Readable Discovery & Source
 
-- [Sitemap](https://graph-editor.github.io/sitemap.xml): Canonical index of all public web pages.
+- [Sitemap](https://graph-editor.github.io/sitemap.xml): Canonical index of all 12 public web pages.
 - [Agentic Resource Discovery (ARD) Manifest](https://graph-editor.github.io/.well-known/ard.json): JSON catalog of agent-discoverable documentation endpoints.
 - [GitHub Repository](https://github.com/graph-editor/graph-editor.github.io): Source code, issue tracker, and [Desktop Releases](https://github.com/graph-editor/graph-editor.github.io/releases) by [Mostafa](https://github.com/mostafa-cse).

@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { GraphNode, GraphEdge, GraphSettings, GraphData, AlgorithmType } from '../types/graph';
 import { CP_PALETTE, detectNodeType } from '../utils/parser';
 import {
@@ -68,8 +69,20 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
   theme = 'dark',
 }) => {
   const isLight = theme === 'light';
+  const rawUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const settingsPopoverId = `tracer-settings-popover-${rawUid}`;
+  const settingsTitleId = `tracer-settings-title-${rawUid}`;
+  const settingsAnchorName = `--tracer-settings-${rawUid}`;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [fallbackPopoverStyle, setFallbackPopoverStyle] = useState<React.CSSProperties | null>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  const settingsPopoverRef = useRef<HTMLDivElement>(null);
+  const supportsNativePopover =
+    typeof HTMLElement !== 'undefined' &&
+    Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover');
+  const supportsAnchorPosition =
+    typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('position-area: block-end');
 
   // Compute safe max height for bottom dock relative to viewport height
   const getMaxBottomHeight = useCallback(() => {
@@ -86,7 +99,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         const num = Number(saved);
         if (!isNaN(num) && num >= 160) return Math.min(maxH, num);
       }
-      if (window.innerHeight < 760) return Math.min(220, maxH);
+      if (window.innerHeight < 660) return Math.min(220, maxH);
+      if (window.innerHeight < 760) return Math.min(256, maxH);
     }
     return 260;
   });
@@ -101,17 +115,147 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     return () => window.removeEventListener('resize', handleWindowResize);
   }, [getMaxBottomHeight]);
 
-  // Handle outside click to close settings popover
+  const updatePopoverFallbackPosition = useCallback(() => {
+    if (supportsNativePopover && supportsAnchorPosition) {
+      setFallbackPopoverStyle(null);
+      return;
+    }
+    const trigger = settingsTriggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.visualViewport?.height || window.innerHeight;
+    const popWidth = Math.min(256, vw - 16);
+    const estPopHeight = 200;
+    const left = Math.max(8, Math.min(vw - popWidth - 8, rect.right - popWidth));
+    const spaceAbove = rect.top - 12;
+    const spaceBelow = vh - rect.bottom - 12;
+    const placeAbove = position === 'bottom' ? spaceAbove >= Math.min(estPopHeight, spaceBelow) || spaceAbove > spaceBelow : spaceBelow < estPopHeight && spaceAbove > spaceBelow;
+
+    if (placeAbove) {
+      setFallbackPopoverStyle({
+        position: 'fixed',
+        inset: 'auto',
+        margin: 0,
+        left: `${left}px`,
+        bottom: `${Math.max(8, vh - rect.top + 8)}px`,
+        maxHeight: `${Math.max(140, spaceAbove)}px`,
+        zIndex: 9999,
+      });
+    } else {
+      setFallbackPopoverStyle({
+        position: 'fixed',
+        inset: 'auto',
+        margin: 0,
+        left: `${left}px`,
+        top: `${Math.min(vh - 140, rect.bottom + 8)}px`,
+        maxHeight: `${Math.max(140, spaceBelow)}px`,
+        zIndex: 9999,
+      });
+    }
+  }, [position, supportsNativePopover, supportsAnchorPosition]);
+
+  const closeSettingsPopover = useCallback(() => {
+    const popEl = settingsPopoverRef.current as (HTMLDivElement & { hidePopover?: () => void }) | null;
+    if (supportsNativePopover && popEl && popEl.matches(':popover-open')) {
+      try {
+        popEl.hidePopover?.();
+        return;
+      } catch {}
+    }
+    setIsSettingsOpen(false);
+  }, [supportsNativePopover]);
+
+  const toggleSettingsPopover = useCallback(() => {
+    if (supportsNativePopover) {
+      const popEl = settingsPopoverRef.current as (HTMLDivElement & {
+        togglePopover?: (options?: { source?: HTMLElement | null }) => boolean;
+        showPopover?: (options?: { source?: HTMLElement | null }) => void;
+        hidePopover?: () => void;
+      }) | null;
+      if (!popEl) return;
+      if (!(supportsAnchorPosition)) {
+        updatePopoverFallbackPosition();
+      }
+      try {
+        if (popEl.matches(':popover-open')) {
+          popEl.hidePopover?.();
+        } else {
+          popEl.showPopover?.(settingsTriggerRef.current ? { source: settingsTriggerRef.current } : undefined);
+        }
+      } catch {
+        try {
+          if (popEl.matches(':popover-open')) popEl.hidePopover?.();
+          else popEl.showPopover?.();
+        } catch {}
+      }
+      return;
+    }
+    setIsSettingsOpen(prev => {
+      const next = !prev;
+      if (next) updatePopoverFallbackPosition();
+      return next;
+    });
+  }, [supportsNativePopover, supportsAnchorPosition, updatePopoverFallbackPosition]);
+
+  // Sync React open state with native Popover API toggle events (light dismiss / Esc)
+  useEffect(() => {
+    if (!supportsNativePopover) return;
+    const popEl = settingsPopoverRef.current;
+    if (!popEl) return;
+    const onToggle = (e: Event) => {
+      const nextOpen = (e as Event & { newState?: string }).newState === 'open' || popEl.matches(':popover-open');
+      setIsSettingsOpen(nextOpen);
+      if (nextOpen && !supportsAnchorPosition) {
+        updatePopoverFallbackPosition();
+      }
+    };
+    popEl.addEventListener('toggle', onToggle);
+    return () => popEl.removeEventListener('toggle', onToggle);
+  }, [supportsNativePopover, supportsAnchorPosition, updatePopoverFallbackPosition]);
+
+  // Close settings popover cleanly when dock position unmounts/remounts
+  useEffect(() => {
+    setIsSettingsOpen(false);
+  }, [position]);
+
+  // Keep fallback-positioned popover aligned / closed on resize or outside click (non-popover browsers)
   useEffect(() => {
     if (!isSettingsOpen) return;
+    if (!supportsAnchorPosition) {
+      updatePopoverFallbackPosition();
+      const handleViewportChange = () => updatePopoverFallbackPosition();
+      window.addEventListener('resize', handleViewportChange);
+      return () => window.removeEventListener('resize', handleViewportChange);
+    }
+  }, [isSettingsOpen, supportsAnchorPosition, updatePopoverFallbackPosition]);
+
+  useEffect(() => {
+    if (!isSettingsOpen || supportsNativePopover) return;
     const handleOutsideClick = (e: MouseEvent) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        settingsTriggerRef.current &&
+        !settingsTriggerRef.current.contains(target) &&
+        settingsPopoverRef.current &&
+        !settingsPopoverRef.current.contains(target)
+      ) {
+        setIsSettingsOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
         setIsSettingsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [isSettingsOpen]);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
+    };
+  }, [isSettingsOpen, supportsNativePopover]);
 
   // Handle bottom dock resizing via Pointer Events (mouse, touch, Apple Pencil)
   const handleResizePointerDown = (e: React.PointerEvent) => {
@@ -335,12 +479,18 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
       {/* Action Controls */}
       <div className="flex items-center gap-1.5 shrink-0">
         {/* Dock position switcher */}
-        <div className={`flex items-center p-0.5 rounded-lg border text-[11px] ${
-          isLight ? 'bg-slate-100 border-slate-200' : 'bg-neutral-900 border-neutral-800'
-        }`}>
+        <div
+          role="group"
+          aria-label="Tracer dock position"
+          className={`flex items-center p-0.5 rounded-lg border text-[11px] ${
+            isLight ? 'bg-slate-100 border-slate-200' : 'bg-neutral-900 border-neutral-800'
+          }`}
+        >
           <button
             type="button"
             onClick={() => onPositionChange?.('bottom')}
+            aria-pressed={position === 'bottom'}
+            aria-label="Bottom dock layout"
             className={`flex items-center gap-1 px-2 py-0.5 rounded-md font-medium transition-all cursor-pointer ${
               position === 'bottom'
                 ? 'bg-blue-600 text-white shadow-sm font-semibold'
@@ -356,6 +506,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           <button
             type="button"
             onClick={() => onPositionChange?.('right')}
+            aria-pressed={position === 'right'}
+            aria-label="Side dock layout"
             className={`flex items-center gap-1 px-2 py-0.5 rounded-md font-medium transition-all cursor-pointer ${
               position === 'right'
                 ? 'bg-blue-600 text-white shadow-sm font-semibold'
@@ -370,12 +522,14 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           </button>
         </div>
 
-        {/* Setting Button with popover */}
+        {/* Setting Button with top-layer viewport-aware popover */}
         <div className="relative" ref={settingsRef}>
           <button
+            ref={settingsTriggerRef}
             type="button"
-            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-            className={`p-1.5 rounded-lg transition-colors border touch-target-compact flex items-center justify-center ${
+            onClick={toggleSettingsPopover}
+            style={{ anchorName: settingsAnchorName } as React.CSSProperties}
+            className={`p-1.5 rounded-lg transition-colors border touch-target-compact flex items-center justify-center cursor-pointer ${
               isSettingsOpen
                 ? isLight
                   ? 'bg-blue-50 text-blue-700 border-blue-300 shadow-sm'
@@ -386,93 +540,117 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             }`}
             title="Tracer Position Preferences"
             aria-label="Tracer Position Preferences"
+            aria-expanded={isSettingsOpen}
+            aria-controls={settingsPopoverId}
           >
             <Settings size={13} />
           </button>
 
-          {isSettingsOpen && (
-            <div
-              className={`absolute right-0 ${
-                isBottom ? 'bottom-full mb-2' : 'top-full mt-2'
-              } w-64 max-w-[calc(100vw-2rem)] rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5 animate-in fade-in zoom-in-95 border ${
-                isLight ? 'bg-white border-slate-300 text-slate-800 shadow-xl' : 'bg-slate-950 border-slate-800 text-slate-200'
-              }`}
-            >
-              <div className={`flex items-center justify-between pb-1.5 border-b ${
-                isLight ? 'border-slate-200' : 'border-slate-800/80'
-              }`}>
-                <span className={`font-semibold text-[11px] uppercase tracking-wider ${
-                  isLight ? 'text-slate-700' : 'text-slate-300'
+          {(() => {
+            const popoverContent = (
+              <div
+                ref={settingsPopoverRef}
+                id={settingsPopoverId}
+                {...(supportsNativePopover ? { popover: 'auto' as const } : {})}
+                data-dock={position}
+                aria-labelledby={settingsTitleId}
+                style={{
+                  ...(supportsNativePopover && supportsAnchorPosition
+                    ? ({ positionAnchor: settingsAnchorName } as React.CSSProperties)
+                    : fallbackPopoverStyle ?? {}),
+                }}
+                className={`${
+                  supportsNativePopover ? 'tracer-settings-popover ' : ''
+                }w-64 max-w-[calc(100vw-1rem)] max-h-[min(320px,calc(100dvh-1rem))] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5 border ${
+                  isLight ? 'bg-white border-slate-300 text-slate-800 shadow-xl' : 'bg-slate-950 border-slate-800 text-slate-200'
+                }`}
+              >
+                <div className={`flex items-center justify-between pb-1.5 border-b ${
+                  isLight ? 'border-slate-200' : 'border-slate-800/80'
                 }`}>
-                  Tracer Setup
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsSettingsOpen(false)}
-                  className={`p-0.5 ${isLight ? 'text-slate-400 hover:text-slate-700' : 'text-slate-500 hover:text-slate-300'}`}
-                >
-                  <X size={12} />
-                </button>
-              </div>
-
-              <div>
-                <label className={`text-[11px] font-medium block mb-1.5 ${
-                  isLight ? 'text-slate-600' : 'text-slate-400'
-                }`}>
-                  Default Dock Position:
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPositionChange?.('bottom');
-                      setIsSettingsOpen(false);
-                    }}
-                    className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                      position === 'bottom'
-                        ? isLight
-                          ? 'bg-blue-100 border-blue-400 text-blue-900 font-semibold shadow-sm'
-                          : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
-                        : isLight
-                        ? 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                        : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  <span
+                    id={settingsTitleId}
+                    className={`font-semibold text-[11px] uppercase tracking-wider ${
+                      isLight ? 'text-slate-700' : 'text-slate-300'
                     }`}
                   >
-                    <PanelBottom size={13} />
-                    <span>Bottom</span>
-                    {position === 'bottom' && <Check size={12} className={isLight ? 'text-blue-700' : 'text-blue-400'} />}
-                  </button>
-
+                    Tracer Setup
+                  </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      onPositionChange?.('right');
-                      setIsSettingsOpen(false);
-                    }}
-                    className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                      position === 'right'
-                        ? isLight
-                          ? 'bg-blue-100 border-blue-400 text-blue-900 font-semibold shadow-sm'
-                          : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
-                        : isLight
-                        ? 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                        : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    onClick={closeSettingsPopover}
+                    aria-label="Close Tracer Setup"
+                    className={`p-1 rounded transition-colors cursor-pointer ${
+                      isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' : 'text-slate-400 hover:text-white hover:bg-slate-800'
                     }`}
                   >
-                    <PanelRight size={13} />
-                    <span>Right Side</span>
-                    {position === 'right' && <Check size={12} className={isLight ? 'text-blue-700' : 'text-blue-400'} />}
+                    <X size={12} />
                   </button>
                 </div>
-              </div>
 
-              <div className={`pt-2 border-t text-[10px] leading-normal ${
-                isLight ? 'border-slate-200 text-slate-500' : 'border-slate-800 text-slate-400'
-              }`}>
-                Clicking any node on the canvas opens this tracer at your chosen position (<strong className={isLight ? 'text-slate-800' : 'text-slate-200'}>{position === 'bottom' ? 'Bottom' : 'Right Side'}</strong>).
+                <div>
+                  <span className={`text-[11px] font-medium block mb-1.5 ${
+                    isLight ? 'text-slate-600' : 'text-slate-400'
+                  }`}>
+                    Default Dock Position:
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeSettingsPopover();
+                        onPositionChange?.('bottom');
+                      }}
+                      className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                        position === 'bottom'
+                          ? isLight
+                            ? 'bg-blue-100 border-blue-400 text-blue-900 font-semibold shadow-sm'
+                            : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
+                          : isLight
+                          ? 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      <PanelBottom size={13} />
+                      <span>Bottom</span>
+                      {position === 'bottom' && <Check size={12} className={isLight ? 'text-blue-700' : 'text-blue-400'} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeSettingsPopover();
+                        onPositionChange?.('right');
+                      }}
+                      className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                        position === 'right'
+                          ? isLight
+                            ? 'bg-blue-100 border-blue-400 text-blue-900 font-semibold shadow-sm'
+                            : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
+                          : isLight
+                          ? 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      <PanelRight size={13} />
+                      <span>Right Side</span>
+                      {position === 'right' && <Check size={12} className={isLight ? 'text-blue-700' : 'text-blue-400'} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`pt-2 border-t text-[10px] leading-normal ${
+                  isLight ? 'border-slate-200 text-slate-500' : 'border-slate-800 text-slate-400'
+                }`}>
+                  Clicking any node on the canvas opens this tracer at your chosen position (<strong className={isLight ? 'text-slate-800' : 'text-slate-200'}>{position === 'bottom' ? 'Bottom' : 'Right Side'}</strong>).
+                </div>
               </div>
-            </div>
-          )}
+            );
+
+            if (supportsNativePopover) return popoverContent;
+            if (!isSettingsOpen) return null;
+            return createPortal(popoverContent, document.body);
+          })()}
         </div>
 
         {/* Close Button */}
@@ -800,15 +978,15 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
         {renderHeader()}
 
-        {/* 4-Card Grid Container */}
-        <div className="flex-1 min-h-0 p-2.5 sm:p-3 overflow-y-auto overscroll-contain">
+        {/* 4-Card Container-Aware Grid */}
+        <div className="@container flex-1 min-h-0 p-2.5 sm:p-3 overflow-y-auto overscroll-contain">
           {isMultiMode ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 2xl:gap-4 items-stretch">
+            <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[920px]:grid-cols-4 gap-2.5 2xl:gap-4 items-stretch">
               {selectedNodesCount > 0 && renderBatchNodesWeightCard()}
               {selectedNodesCount > 0 && renderBatchNodesColorCard()}
               {selectedEdgesCount > 0 && renderBatchEdgesWeightCard()}
               {selectedEdgesCount > 0 && renderBatchEdgesColorCard()}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
               }`}>
                 <div className="space-y-1">
@@ -821,9 +999,9 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           ) : (
           <>
           {selectedNode && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 2xl:gap-4 h-full items-stretch">
+            <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[920px]:grid-cols-4 gap-2.5 2xl:gap-4 min-h-full items-stretch">
               {/* Card 1: Identity & Pinning */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between transition-colors ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
@@ -888,7 +1066,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               </div>
 
               {/* Card 2: Value & Hierarchy */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between transition-colors ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
@@ -978,7 +1156,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               </div>
 
               {/* Card 3: Connections & Algorithm Traversal */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between transition-colors ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
@@ -1043,27 +1221,27 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       <button
                         type="button"
                         onClick={() => onRunAlgorithm('bfs', selectedNode.id)}
-                        className={`flex-1 py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`flex-1 py-1.5 px-1.5 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                           isLight
                             ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
                             : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30'
                         }`}
                         title="Run BFS traversal starting from this node"
                       >
-                        <Play size={11} className={isLight ? 'fill-blue-700' : 'fill-blue-300'} />
+                        <Play size={11} className={isLight ? 'fill-blue-700 shrink-0' : 'fill-blue-300 shrink-0'} />
                         <span>Trace BFS</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => onRunAlgorithm('dfs', selectedNode.id)}
-                        className={`flex-1 py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`flex-1 py-1.5 px-1.5 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                           isLight
                             ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
                             : 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border-indigo-500/30'
                         }`}
                         title="Run DFS traversal starting from this node"
                       >
-                        <Play size={11} className={isLight ? 'fill-indigo-700' : 'fill-indigo-300'} />
+                        <Play size={11} className={isLight ? 'fill-indigo-700 shrink-0' : 'fill-indigo-300 shrink-0'} />
                         <span>Trace DFS</span>
                       </button>
                     </div>
@@ -1072,7 +1250,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               </div>
 
               {/* Card 4: Appearance & Actions */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between transition-colors ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
@@ -1107,6 +1285,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         }`}
                         style={{ backgroundColor: p.color }}
                         title={p.name}
+                        aria-label={`Color ${p.name}`}
                       />
                     ))}
                   </div>
@@ -1132,9 +1311,9 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
           {/* EDGE VIEW IN BOTTOM DOCK */}
           {selectedEdge && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 2xl:gap-4 h-full items-stretch max-w-4xl 2xl:max-w-5xl">
+            <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[760px]:grid-cols-3 gap-2.5 2xl:gap-4 min-h-full items-stretch">
               {/* Edge Direction */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
               }`}>
                 <div>
@@ -1167,7 +1346,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               </div>
 
               {/* Edge Weight */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
               }`}>
                 <div>
@@ -1215,7 +1394,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               </div>
 
               {/* Edge Color & Delete */}
-              <div className={`border rounded-xl p-3 flex flex-col justify-between ${
+              <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
                 isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
               }`}>
                 <div>
@@ -1250,6 +1429,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         }`}
                         style={{ backgroundColor: p.color }}
                         title={p.name}
+                        aria-label={`Color ${p.name}`}
                       />
                     ))}
                   </div>
@@ -1577,6 +1757,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     }`}
                     style={{ backgroundColor: p.color }}
                     title={p.name}
+                    aria-label={`Color ${p.name}`}
                   />
                 ))}
               </div>
@@ -1720,6 +1901,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     }`}
                     style={{ backgroundColor: p.color }}
                     title={p.name}
+                    aria-label={`Color ${p.name}`}
                   />
                 ))}
               </div>

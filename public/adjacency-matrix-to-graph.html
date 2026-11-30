@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Adjacency Matrix to Graph Visualizer Online | Graph Editor</title>
+    <meta name="description" content="Convert any N x N adjacency matrix (binary 0/1 or weighted) into an interactive node and edge graph instantly online. Supports symmetric and directed matrices." />
+    <meta name="keywords" content="adjacency matrix to graph, adjacency matrix visualizer, matrix to graph generator, plot adjacency matrix online, adjacency list to graph, graph editor matrix" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/adjacency-matrix-to-graph.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/adjacency-matrix-to-graph.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/adjacency-matrix-to-graph.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/adjacency-matrix-to-graph.html" />
+    <meta property="og:title" content="Adjacency Matrix to Graph Visualizer Online | Graph Editor" />
+    <meta property="og:description" content="Paste any binary or weighted N x N adjacency matrix to generate an interactive directed or undirected graph automatically." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/JetBrainsMono-Regular.woff2" crossorigin />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Adjacency Matrix to Graph Visualizer & Converter",
+      "description": "How to convert binary and weighted N x N adjacency matrices into interactive node & edge diagrams and export C++/Python adjacency lists.",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "url": "https://graph-editor.github.io/adjacency-matrix-to-graph.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Graph Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Adjacency Matrix to Graph", "item": "https://graph-editor.github.io/adjacency-matrix-to-graph.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I plot a graph from an adjacency matrix online?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Paste space-separated rows of your N x N matrix directly into the Edges List editor. Zero entries represent missing edges, and non-zero numbers automatically become edges (with weights when enabled)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the parser support weighted adjacency matrices?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Any non-zero entry matrix[i][j] creates an edge between vertex i and j carrying value matrix[i][j] as its weight."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert an adjacency matrix into C++ or Python code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Once your matrix is parsed into the visual graph, open the Export modal to copy ready-to-use C++ or Python adjacency list templates, clean edge-list text, or SVG/PNG images."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a>
+          <a href="./leetcode-codeforces-input-formats.html">Input Formats</a>
+          <a href="./guides.html">All Guides</a>
+          <a class="cta" href="./?demo=matrix">Try Matrix Demo</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Graph Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Adjacency Matrix to Graph</span>
+      </nav>
+
+      <main id="main-content">
+        <span class="tag">Matrix Parser • Symmetric &amp; Weighted</span>
+        <h1>Adjacency Matrix to Graph Visualizer Online</h1>
+        <p class="lead">
+          Paste any square <code>N × N</code> adjacency matrix — binary <code>0/1</code> or weighted — straight into Graph Editor. The parser detects matrix dimensions automatically, preserves isolated rows of all zeros, and plots your graph immediately.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=matrix">Load 5×5 Adjacency Matrix Demo →</a>
+          <a class="cta-secondary" href="./leetcode-codeforces-input-formats.html">All Input Formats</a>
+        </div>
+
+        <h2>How Matrix Auto-Detection Works</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Matrix Type</th>
+                <th>Behavior</th>
+                <th>Index Mapping</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Undirected 0/1 Matrix</td>
+                <td>Reads upper triangle when symmetric to avoid duplicate edges</td>
+                <td><code>1..N</code> (or <code>0..N-1</code> with 0-based active)</td>
+              </tr>
+              <tr>
+                <td>Directed Matrix</td>
+                <td>Toggle <code>Directed</code> on to emit oriented edge <code>i → j</code> for every non-zero cell</td>
+                <td>Row = source vertex, Column = target vertex</td>
+              </tr>
+              <tr>
+                <td>Weighted Matrix</td>
+                <td>Non-zero values become edge weights; <code>0</code> means no edge</td>
+                <td>Supports positive or negative weights</td>
+              </tr>
+              <tr>
+                <td>All-Zero Rows</td>
+                <td>Disconnected vertices still appear on the canvas cleanly</td>
+                <td>Node count equals <code>N</code> rows</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Copy-Ready 5×5 Adjacency Matrix Example</h2>
+        <pre>0 1 1 0 0
+1 0 1 1 0
+1 1 0 0 1
+0 1 0 0 1
+0 0 1 1 0</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>How do I plot a graph from an adjacency matrix online?</strong>
+            <p>Paste space-separated rows directly into the left editor pane. No header or brackets required — the canvas draws immediately.</p>
+          </div>
+          <div class="faq-item">
+            <strong>What about 3×3 matrices vs 3-column edge lists?</strong>
+            <p>For 2×2 or 3×3 grids, keeping main-diagonal zeros and binary/symmetric entries distinguishes a matrix from a weighted edge list cleanly.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can I export a matrix back into edge lists or code?</strong>
+            <p>Yes. Click <strong>Export</strong> to copy clean <code>N M</code> edge lists, C++ <code>vector&lt;pair&gt;</code>, Python adjacency lists, or high-res PNG/SVG diagrams.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>Graph Editor — Matrix Converter</span>
+        <span>
+          <a href="./">Live Graph Editor</a> ·
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

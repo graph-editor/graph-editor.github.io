@@ -54,6 +54,7 @@ a:hover {
 }
 
 main p a,
+main .card a,
 main li a,
 main td a,
 .breadcrumb a,

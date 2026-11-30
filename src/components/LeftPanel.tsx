@@ -349,17 +349,17 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
       {/* TAB 1: Classic CP Text Editor */}
       {activeTab === 'editor' && (
-        <div className="flex-1 min-h-0 flex flex-col p-2.5 sm:p-3 overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col p-2.5 sm:p-3 overflow-y-auto overscroll-contain">
           {/* Multi-Graph / Test Cases Tabs */}
           {tabs && tabs.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5 shrink-0">
               {tabs.map((tab, idx) => {
                 const isActive = activeTabId === tab.id;
+                const tabTitle = tab.name || `Graph ${idx + 1}`;
                 return (
                   <div
                     key={tab.id}
-                    onClick={() => onSelectTab?.(tab.id)}
-                    className={`group flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer border transition-all shrink-0 ${
+                    className={`group flex items-center rounded-md text-xs font-medium border transition-all shrink-0 ${
                       isActive
                         ? (isLight ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-semibold' : 'bg-blue-600 text-white border-blue-500 shadow-xs font-semibold')
                         : isLight
@@ -367,18 +367,22 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                         : 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800 hover:text-white'
                     }`}
                   >
-                    <span>{tab.name || `Graph ${idx + 1}`}</span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab?.(tab.id)}
+                      className="px-2.5 py-1 cursor-pointer text-left rounded-l-md"
+                    >
+                      {tabTitle}
+                    </button>
                     {tabs.length > 1 && (
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCloseTab?.(tab.id);
-                        }}
-                        className={`p-0.5 rounded opacity-60 hover:opacity-100 transition-opacity cursor-pointer ${
+                        onClick={() => onCloseTab?.(tab.id)}
+                        className={`p-1 mr-1 rounded opacity-70 hover:opacity-100 transition-opacity cursor-pointer ${
                           isActive ? 'hover:bg-blue-700 text-white' : 'hover:bg-neutral-700/50'
                         }`}
-                        title="Remove Graph"
+                        title={`Remove ${tabTitle}`}
+                        aria-label={`Remove ${tabTitle}`}
                       >
                         <X size={11} />
                       </button>
@@ -610,7 +614,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           )}
 
           {/* Monospace Code Editor Area for Pure Edges & Single Nodes */}
-          <div className={`flex-1 relative flex flex-col border rounded-lg overflow-hidden transition-colors focus-within:ring-1 ${
+          <div className={`flex-1 min-h-[130px] relative flex flex-col border rounded-lg overflow-hidden transition-colors focus-within:ring-1 ${
             isLight
               ? 'bg-white border-slate-200 focus-within:border-blue-500 focus-within:ring-blue-500/20 shadow-xs'
               : 'bg-neutral-950/90 border-neutral-800/90 focus-within:border-blue-500/80 focus-within:ring-blue-500/20'
@@ -683,12 +687,16 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
       {activeTab === 'algorithms' && (
         <div className="flex-1 min-h-0 flex flex-col p-3 sm:p-4 overflow-y-auto overscroll-contain space-y-3.5 sm:space-y-4">
           <div>
-            <label className={`text-[11px] font-semibold uppercase tracking-wider block mb-1.5 ${
-              isLight ? 'text-slate-600' : 'text-neutral-400'
-            }`}>
+            <label
+              htmlFor="leftpanel-algo-select"
+              className={`text-[11px] font-semibold uppercase tracking-wider block mb-1.5 ${
+                isLight ? 'text-slate-600' : 'text-neutral-400'
+              }`}
+            >
               Algorithm to Run
             </label>
             <select
+              id="leftpanel-algo-select"
               value={selectedAlgo}
               onChange={e => setSelectedAlgo(e.target.value as AlgorithmType)}
               className={`w-full border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 font-sans cursor-pointer ${
@@ -731,12 +739,16 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
           {['bfs', 'dfs', 'dijkstra', 'bellman_ford', 'prim_mst', 'tree_lca', 'tree_subtree_dp', 'tree_mis_dp'].includes(selectedAlgo) && (
             <div>
-              <label className={`text-[11px] font-semibold uppercase tracking-wider block mb-1.5 ${
-                isLight ? 'text-slate-600' : 'text-neutral-400'
-              }`}>
+              <label
+                htmlFor="leftpanel-algo-start-node"
+                className={`text-[11px] font-semibold uppercase tracking-wider block mb-1.5 ${
+                  isLight ? 'text-slate-600' : 'text-neutral-400'
+                }`}
+              >
                 {['tree_lca', 'tree_subtree_dp', 'tree_mis_dp'].includes(selectedAlgo) ? 'Root Node' : 'Starting Vertex'}
               </label>
               <select
+                id="leftpanel-algo-start-node"
                 value={startNodeId}
                 onChange={e => setStartNodeId(e.target.value)}
                 className={`w-full border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500 font-mono cursor-pointer ${
@@ -824,22 +836,22 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             )}
             {selectedAlgo === 'tree_lca' && (
               <p className="text-[11px] leading-relaxed">
-                Binary Lifting preprocessing ($2^k$ ancestors table). Equalizes depths and simultaneous binary lifts to find LCA.
+                Binary Lifting preprocessing (<code>2<sup>k</sup></code> ancestors table). Equalizes depths and lifts simultaneously to find LCA.
               </p>
             )}
             {selectedAlgo === 'tree_subtree_dp' && (
               <p className="text-[11px] leading-relaxed">
-                Classic postorder bottom-up Tree DP: calculates subtree sizes $sz[u] = 1 + \sum sz[v]$ and node depths.
+                Classic postorder bottom-up Tree DP: calculates subtree sizes <code>sz[u] = 1 + Σ sz[v]</code> and node depths.
               </p>
             )}
             {selectedAlgo === 'tree_mis_dp' && (
               <p className="text-[11px] leading-relaxed">
-                Maximum Independent Set on Tree via DP: $dp[u][0]$ (exclude $u$) and $dp[u][1]$ (include $u$), then reconstructs optimal set.
+                Maximum Independent Set on Tree via DP: <code>dp[u][0]</code> (exclude <code>u</code>) and <code>dp[u][1]</code> (include <code>u</code>), then reconstructs optimal set.
               </p>
             )}
             {selectedAlgo === 'tree_centroid' && (
               <p className="text-[11px] leading-relaxed">
-                Finds the centroid vertex whose removal splits the tree into subtrees of size $\le N/2$. Foundation of Centroid Decomposition.
+                Finds the centroid vertex whose removal splits the tree into subtrees of size <code>≤ N/2</code>. Foundation of Centroid Decomposition.
               </p>
             )}
           </div>

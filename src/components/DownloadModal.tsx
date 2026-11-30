@@ -44,6 +44,9 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
     <div 
       className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in select-none"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="download-modal-title"
     >
       <div 
         className={`relative w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl shadow-2xl overflow-hidden transition-colors border ${
@@ -60,7 +63,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h2 className={`text-base sm:text-lg font-bold tracking-wide ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              <h2 id="download-modal-title" className={`text-base sm:text-lg font-bold tracking-wide ${isLight ? 'text-slate-900' : 'text-white'}`}>
                 Download CP Graph Editor
               </h2>
               <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
@@ -69,7 +72,9 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
             </div>
           </div>
           <button 
+            type="button"
             onClick={onClose}
+            aria-label="Close download modal"
             className={`p-2 rounded-lg transition-colors cursor-pointer ${
               isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
             }`}
@@ -230,7 +235,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
           </div>
 
           {/* Web Online Version */}
-          <div className={`p-3.5 rounded-xl border flex items-center justify-between ${
+          <div className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
             isLight ? 'bg-blue-50/50 border-blue-200' : 'bg-blue-950/20 border-blue-900/40'
           }`}>
             <div className="flex items-center gap-3">

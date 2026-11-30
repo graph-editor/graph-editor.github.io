@@ -157,31 +157,32 @@ export const TopBar: React.FC<TopBarProps> = ({
     };
     const handleScroll = (e: Event) => {
       const target = e.target as Node | null;
-      if (
-        target &&
-        ((dropdownMenuRef.current && dropdownMenuRef.current.contains(target)) ||
-          (headerRef.current && headerRef.current.contains(target)))
-      ) {
+      if (target && dropdownMenuRef.current && dropdownMenuRef.current.contains(target)) {
+        return;
+      }
+      if (target && headerRef.current && headerRef.current.contains(target)) {
+        updateDropdownPos();
         return;
       }
       setIsLayoutDropdownOpen(false);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.stopPropagation();
         setIsLayoutDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll, true);
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll, true);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
     };
-  }, [isLayoutDropdownOpen]);
+  }, [isLayoutDropdownOpen, updateDropdownPos]);
 
   const activeLayout = LAYOUT_OPTIONS.find(l => l.id === settings.layout) || LAYOUT_OPTIONS[0];
   return (
@@ -380,7 +381,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             ref={triggerButtonRef}
             type="button"
             onClick={toggleDropdown}
-            className={`flex items-center gap-1.5 text-xs font-medium rounded-lg border px-2 sm:px-2.5 py-1 transition-all shadow-sm cursor-pointer ${
+            aria-expanded={isLayoutDropdownOpen}
+            className={`flex items-center gap-1.5 text-xs font-medium rounded-lg border px-2 sm:px-2.5 py-1 transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0 ${
               isLight
                 ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
                 : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-800 hover:border-neutral-700'
@@ -458,6 +460,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onToggleTheme}
+            aria-label={isLight ? 'Dark Black theme' : 'Clean White theme'}
             className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-medium transition-all border cursor-pointer shrink-0 ${
               isLight
                 ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800 shadow-2xs'
@@ -484,8 +487,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Share Link Button */}
         {onOpenShareModal && (
           <button
+            type="button"
             onClick={onOpenShareModal}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition-all border shadow-xs cursor-pointer ${
+            aria-label="Share graph link"
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition-all border shadow-xs cursor-pointer shrink-0 ${
               isLight
                 ? 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700'
                 : 'bg-blue-950/40 hover:bg-blue-900/50 border-blue-500/30 text-blue-300'
@@ -499,8 +504,10 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {/* Export & Actions */}
         <button
+          type="button"
           onClick={onOpenExportModal}
-          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg shadow-sm transition-all cursor-pointer"
+          aria-label="Export graph and code"
+          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg shadow-sm transition-all cursor-pointer shrink-0"
           title="Export C++, Python, Text, Image"
         >
           <Download size={13} />

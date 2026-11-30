@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kruskal & Prim MST, Bipartite & Eulerian Path Visualizer</title>
+    <meta name="description" content="Visualize Kruskal and Prim Minimum Spanning Tree (MST), Bipartite 2-coloring, Kuhn Max Matching, and Hierholzer Eulerian Path step-by-step online." />
+    <meta name="keywords" content="kruskal mst visualizer, prim mst visualizer, minimum spanning tree visualizer, bipartite graph checker online, bipartite matching kuhn visualizer, eulerian path visualizer" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html" />
+    <meta property="og:title" content="Minimum Spanning Tree, Bipartite & Eulerian Visualizer | Graph Editor" />
+    <meta property="og:description" content="Step through DSU edge sorting in Kruskal MST, Prim cut-property expansion, Bipartite odd-cycle detection, Kuhn matching, and Hierholzer trails." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/JetBrainsMono-Regular.woff2" crossorigin />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Kruskal MST, Prim MST, Bipartite Check & Eulerian Path Visualizer",
+      "description": "Interactive step-by-step visualization for Minimum Spanning Trees, 2-coloring, Kuhn bipartite matching, and Eulerian circuits.",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "url": "https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Graph Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "MST, Bipartite & Eulerian", "item": "https://graph-editor.github.io/mst-bipartite-eulerian-visualizer.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between Kruskal MST and Prim MST?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kruskal's algorithm sorts all edges globally by weight and connects disjoint sets via Union-Find (DSU), while Prim's algorithm grows a single spanning tree greedily outward from a chosen starting vertex."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Bipartite 2-Coloring detect an odd cycle?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whenever BFS coloring assigns adjacent vertices the same color, an odd cycle conflict edge is highlighted so you can immediately see why the graph is not bipartite."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Hierholzer Eulerian Trail support both circuits and open paths?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Hierholzer's tracer automatically identifies odd-degree start/end vertices for Eulerian paths and traces full circuits when all degrees are balanced."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a>
+          <a href="./dijkstra-visualizer.html">Dijkstra</a>
+          <a href="./guides.html">All Guides</a>
+          <a class="cta" href="./?demo=mst">Try MST Demo</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Graph Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>MST, Bipartite &amp; Eulerian</span>
+      </nav>
+
+      <main id="main-content">
+        <span class="tag">Spanning Trees • Matching • Trails</span>
+        <h1>Kruskal &amp; Prim MST, Bipartite &amp; Eulerian Path Visualizer</h1>
+        <p class="lead">
+          Paste any weighted or unweighted graph and inspect Minimum Spanning Tree edge selection (Kruskal DSU vs Prim Priority Queue), Bipartite 2-coloring, Kuhn Maximum Bipartite Matching, and Hierholzer Eulerian Trails interactively.
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=mst">Load Weighted MST Demo in Editor →</a>
+          <a class="cta-secondary" href="./guides.html">All Algorithm Guides</a>
+        </div>
+
+        <h2>Algorithm Summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Complexity</th>
+                <th>Visual Tracer Highlight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Kruskal&apos;s MST</td>
+                <td><code>O(E log E)</code></td>
+                <td>Inspects sorted edges in weight order, showing accepted tree edges vs skipped DSU cycle edges</td>
+              </tr>
+              <tr>
+                <td>Prim&apos;s MST</td>
+                <td><code>O((V + E) log V)</code></td>
+                <td>Expands the frontier from a root vertex across minimum cut edges</td>
+              </tr>
+              <tr>
+                <td>Bipartite Check</td>
+                <td><code>O(V + E)</code></td>
+                <td>2-colors vertices into Set A and Set B, flagging odd-cycle conflict edges cleanly</td>
+              </tr>
+              <tr>
+                <td>Kuhn&apos;s Matching</td>
+                <td><code>O(V · E)</code></td>
+                <td>Finds augmenting paths between bipartite partitions to maximize matched pairs</td>
+              </tr>
+              <tr>
+                <td>Hierholzer Eulerian Trail</td>
+                <td><code>O(V + E)</code></td>
+                <td>Traces edge-by-edge Eulerian paths or closed circuits</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Sample Weighted MST Input</h2>
+        <pre>1 2 4
+1 3 2
+2 3 1
+2 4 5
+3 5 7
+4 5 3
+4 6 6
+5 6 2</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>What is the difference between Kruskal and Prim MST?</strong>
+            <p>Kruskal sorts all edges and merges disjoint components with Union-Find; Prim grows one tree outward using the minimum cut edge from a root vertex.</p>
+          </div>
+          <div class="faq-item">
+            <strong>How can I arrange a bipartite graph cleanly?</strong>
+            <p>Use the top toolbar Layout selector and choose <strong>Bipartite</strong> to split vertices into two aligned columns automatically.</p>
+          </div>
+          <div class="faq-item">
+            <strong>What happens if a graph is disconnected during Kruskal MST?</strong>
+            <p>Kruskal finds the Minimum Spanning Forest across all connected components cleanly.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>Graph Editor — MST &amp; Bipartite Tracer</span>
+        <span>
+          <a href="./">Live Graph Editor</a> ·
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -203,6 +203,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           </span>
           <input
             type="text"
+            aria-label="Note title"
             value={note.title ?? ''}
             placeholder="Note"
             onChange={e => onUpdateNote(note.id, { title: e.target.value })}
@@ -226,6 +227,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
                 disabled={fontSize <= MIN_FONT_SIZE}
                 className="px-1.5 py-0.5 text-neutral-300 hover:text-white hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
                 title="Decrease text size (-)"
+                aria-label="Decrease note text size"
               >
                 <Minus size={11} strokeWidth={2.5} />
               </button>
@@ -238,6 +240,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
                 disabled={fontSize >= MAX_FONT_SIZE}
                 className="px-1.5 py-0.5 text-neutral-300 hover:text-white hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
                 title="Increase text size (+)"
+                aria-label="Increase note text size"
               >
                 <Plus size={11} strokeWidth={2.5} />
               </button>
@@ -271,6 +274,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
         <div className="relative flex-1 flex flex-col bg-transparent">
           <textarea
             ref={textareaRef}
+            aria-label="Note content"
             value={note.text}
             onChange={e => onUpdateNote(note.id, { text: e.target.value })}
             onBlur={() => onCommitHistory?.()}

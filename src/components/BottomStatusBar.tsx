@@ -54,6 +54,16 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           <span>E: <strong className="text-indigo-500 font-semibold">{stats.edgeCount}</strong></span>
           <span className={`hidden xs:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>|</span>
           <span className="hidden xs:inline">Comp: <strong className="text-emerald-500 font-semibold">{stats.componentCount}</strong></span>
+          <span className={`lg:hidden ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>|</span>
+          <a
+            href="./guides.html"
+            className={`lg:hidden inline-flex items-center min-h-[24px] px-1 text-[10.5px] font-sans font-medium transition-colors hover:underline ${
+              isLight ? 'text-slate-600 hover:text-slate-900' : 'text-neutral-300 hover:text-white'
+            }`}
+            title="Graph Editor & Algorithm Guides"
+          >
+            Guides
+          </a>
         </div>
 
         {/* Status badges */}
@@ -141,7 +151,17 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
 
         <span className={`hidden lg:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>|</span>
 
-        {/* About, Guides & Authorship */}
+        {/* Nodes & Edges, Guides, About & Authorship */}
+        <a
+          href="./node-edge-graph-editor.html"
+          className={`hidden xl:inline text-[11px] font-medium transition-colors hover:underline ${
+            isLight ? 'text-slate-600 hover:text-slate-900' : 'text-neutral-300 hover:text-white'
+          }`}
+          title="Nodes & Edges Graph Editor Guide"
+        >
+          Nodes &amp; Edges
+        </a>
+        <span className={`hidden xl:inline ${isLight ? 'text-slate-300' : 'text-neutral-700'}`}>•</span>
         <a
           href="./about.html"
           className={`hidden lg:inline text-[11px] font-medium transition-colors hover:underline ${

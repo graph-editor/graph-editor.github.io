@@ -61,6 +61,24 @@ const DEMO_PRESETS: Record<string, { title: string; text: string; settings: Part
     settings: { isDirected: false, isWeighted: true, isZeroIndexed: true, layout: 'force' },
     layout: 'force',
   },
+  directed: {
+    title: 'Directed Graph (Digraph) Demo',
+    text: `1 2\n2 3\n3 4\n4 2\n1 5\n5 4\n5 6`,
+    settings: { isDirected: true, isWeighted: false, isZeroIndexed: false, layout: 'dag' },
+    layout: 'dag',
+  },
+  matrix: {
+    title: '5x5 Adjacency Matrix Graph Demo',
+    text: `0 1 1 0 0\n1 0 1 1 0\n1 1 0 0 1\n0 1 0 0 1\n0 0 1 1 0`,
+    settings: { isDirected: false, isWeighted: false, isZeroIndexed: false, layout: 'force' },
+    layout: 'force',
+  },
+  mst: {
+    title: 'Weighted Kruskal & Prim MST Graph Demo',
+    text: `1 2 4\n1 3 2\n2 3 1\n2 4 5\n3 5 7\n4 5 3\n4 6 6\n5 6 2`,
+    settings: { isDirected: false, isWeighted: true, isZeroIndexed: false, layout: 'force' },
+    layout: 'force',
+  },
 };
 
 function getRequestedDemoKey(): string | null {
@@ -1401,8 +1419,18 @@ export function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const isEsc = e.key === 'Escape' || e.key === 'Esc' || e.key.toLowerCase() === 'escape';
 
-      // Pressing Esc removes all actions everywhere, even if focused in an input/textarea
+      // Pressing Esc removes open overlays cleanly before clearing canvas selection/tools
       if (isEsc) {
+        try {
+          const openPopovers = document.querySelectorAll('[popover]:popover-open');
+          if (openPopovers.length > 0) {
+            e.preventDefault();
+            openPopovers.forEach(el => {
+              (el as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
+            });
+            return;
+          }
+        } catch {}
         e.preventDefault();
         handleCancelAllActions();
         return;
@@ -1677,10 +1705,10 @@ export function App() {
               onBringNoteToFront={handleBringNoteToFront}
             />
 
-            {/* Algorithm Controls Card: Floating at BOTTOM CENTER, scales across phones to 4K */}
+            {/* Algorithm Controls Card: Floating at BOTTOM CENTER, scales cleanly above bottom dock */}
             {algorithmSteps && (
-              <div className="absolute bottom-2.5 sm:bottom-4 lg:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1rem)] sm:w-[92%] max-w-lg sm:max-w-xl 2xl:max-w-2xl z-30 pointer-events-none">
-                <div className="pointer-events-auto">
+              <div className="absolute bottom-2.5 sm:bottom-4 lg:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1rem)] sm:w-[92%] max-w-lg sm:max-w-xl 2xl:max-w-2xl max-h-[min(42dvh,calc(100%-1rem))] z-30 pointer-events-none flex flex-col">
+                <div className="pointer-events-auto min-h-0 flex flex-col max-h-full">
                   <Suspense fallback={null}>
                     <AlgorithmControls
                       steps={algorithmSteps}

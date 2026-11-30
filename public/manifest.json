@@ -1,7 +1,7 @@
 {
-  "name": "CP Graph Visualizer & Editor",
-  "short_name": "CP Graph",
-  "description": "Ultra-clean Graph Visualizer & Editor tailored for Competitive Programming and Algorithm Simulation",
+  "name": "Graph Editor — Nodes & Edges Graph Visualizer",
+  "short_name": "Graph Editor",
+  "description": "Free online Graph Editor for nodes & edges, competitive programming edge lists, and 17+ interactive algorithm visualizers.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#000000",

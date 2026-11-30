@@ -57,6 +57,9 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shortcuts-modal-title"
     >
       <div
         className={`border rounded-2xl w-full max-w-md max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl transition-colors ${
@@ -72,12 +75,14 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
         >
           <div className="flex items-center gap-2">
             <Keyboard size={18} className="text-blue-500" />
-            <h3 className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-              Keyboard & Mouse Shortcuts
+            <h3 id="shortcuts-modal-title" className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              Keyboard &amp; Mouse Shortcuts
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close shortcuts modal"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
             }`}

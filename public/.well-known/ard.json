@@ -5,10 +5,11 @@
       "displayName": "Graph Editor — Nodes & Edges Visualizer Documentation",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://graph-editor.github.io/llms.txt",
-      "description": "Free online Graph Editor (GraphEditor) for drawing node and edge graphs, converting competitive programming edge lists, and visualizing 17+ algorithms.",
+      "description": "Free online Graph Editor (GraphEditor) for drawing node and edge graphs, converting adjacency matrices and competitive programming edge lists, and visualizing 17+ algorithms.",
       "representativeQueries": [
         "Draw a directed or undirected node and edge graph online",
-        "Free online Graph Editor for Dijkstra, BFS, DFS, and Tree DP",
+        "Convert an adjacency matrix to an interactive graph online",
+        "Free online Graph Editor for Dijkstra, BFS, DFS, MST, and Tree DP",
         "Convert Codeforces or LeetCode edge lists into an interactive graph"
       ],
       "tags": [
@@ -16,6 +17,8 @@
         "grapheditor",
         "nodes-and-edges",
         "node-edge-graph",
+        "directed-graph",
+        "adjacency-matrix",
         "competitive-programming",
         "algorithms"
       ],

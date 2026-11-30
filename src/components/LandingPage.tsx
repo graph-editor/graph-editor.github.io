@@ -908,6 +908,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
             <a href="#features" className="hover:text-neutral-200 transition-colors">Features</a>
             <a href="#algorithms" className="hover:text-neutral-200 transition-colors">Algorithms</a>
             <a href="./node-edge-graph-editor.html" className="hover:text-neutral-200 transition-colors">Nodes &amp; Edges</a>
+            <a href="./directed-graph-editor.html" className="hover:text-neutral-200 transition-colors">Directed Graph</a>
+            <a href="./adjacency-matrix-to-graph.html" className="hover:text-neutral-200 transition-colors">Adjacency Matrix</a>
+            <a href="./mst-bipartite-eulerian-visualizer.html" className="hover:text-neutral-200 transition-colors">MST &amp; Bipartite</a>
             <a href="./guides.html" className="hover:text-neutral-200 transition-colors">Guides</a>
             <a href="./about.html" className="hover:text-neutral-200 transition-colors">About</a>
             <a href="#downloads" className="hover:text-neutral-200 transition-colors">Downloads</a>

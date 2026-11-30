@@ -165,7 +165,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close share modal"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isLight
                 ? 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'

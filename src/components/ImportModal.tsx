@@ -124,6 +124,9 @@ export const ImportModal: React.FC<ImportModalProps> = ({
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="import-modal-title"
     >
       <div
         className={`border rounded-2xl w-full max-w-xl max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col transition-colors ${
@@ -139,12 +142,15 @@ export const ImportModal: React.FC<ImportModalProps> = ({
         >
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles size={18} className="text-blue-500 shrink-0" />
-            <h3 className={`text-sm font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
-              Import LeetCode & Multi-Testcase CP Input
+            <h3 id="import-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              Import LeetCode &amp; Multi-Testcase CP Input
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close import modal"
+            title="Close modal (Esc)"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
             }`}
@@ -210,16 +216,17 @@ export const ImportModal: React.FC<ImportModalProps> = ({
 
           {/* Text Area */}
           <div
-            className={`flex-1 min-h-[160px] border rounded-xl overflow-hidden focus-within:border-blue-500 ${
+            className={`flex-1 min-h-[160px] flex flex-col border rounded-xl overflow-hidden focus-within:border-blue-500 ${
               isLight ? 'bg-white border-slate-300 shadow-inner' : 'bg-neutral-950 border-neutral-800'
             }`}
           >
             <textarea
+              aria-label="Graph input data"
               value={inputText}
               onChange={e => setInputText(e.target.value)}
               placeholder={`Paste any format:\n• LeetCode: [[0,1],[1,2],[2,0]]\n• Parent Array: parent = [-1, 0, 0, 1, 1, 2]\n• Multi-Testcase CP: First line T, followed by T testcases\n• Standard edges: u v [w]`}
               spellCheck={false}
-              className={`w-full h-full p-3 bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed ${
+              className={`w-full flex-1 p-3 bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed ${
                 isLight ? 'text-slate-900 placeholder:text-slate-400' : 'text-neutral-100 placeholder:text-neutral-600'
               }`}
             />

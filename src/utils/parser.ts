@@ -568,8 +568,10 @@ function parseAdjacencyMatrix(
     );
   }
 
+  const matrix = lines.map(l => l.trim().split(/\s+/).map(Number));
+
   for (let i = 0; i < n; i++) {
-    const row = lines[i].split(/\s+/).map(Number);
+    const row = matrix[i];
     for (let j = 0; j < n; j++) {
       const val = row[j];
       if (val !== 0) {
@@ -577,8 +579,8 @@ function parseAdjacencyMatrix(
         const u = String(isZeroIndexed ? i : i + 1);
         const v = String(isZeroIndexed ? j : j + 1);
 
-        // If undirected, avoid duplicate reverse edges if matrix is symmetric
-        if (!settings.isDirected && j < i && row[i] === val) {
+        // If undirected, avoid duplicate reverse edges when the transposed entry has the same weight
+        if (!settings.isDirected && j < i && matrix[j][i] === val) {
           continue;
         }
 

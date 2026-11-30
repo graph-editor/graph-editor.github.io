@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Directed Graph Editor & Digraph Visualizer Online</title>
+    <meta name="description" content="Free online Directed Graph Editor (digraph maker). Draw directed and undirected graphs with arrows, multi-edges, self-loops, weights, and trace cycles or topological order." />
+    <meta name="keywords" content="directed graph editor, directed graph maker, directed graph visualizer, digraph generator online, undirected graph editor, directed weighted graph, cycle detection graph" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://graph-editor.github.io/directed-graph-editor.html" />
+    <link rel="alternate" hreflang="en" href="https://graph-editor.github.io/directed-graph-editor.html" />
+    <link rel="alternate" hreflang="x-default" href="https://graph-editor.github.io/directed-graph-editor.html" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://graph-editor.github.io/sitemap.xml" />
+    <link rel="ard" href="./.well-known/ard.json" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://graph-editor.github.io/directed-graph-editor.html" />
+    <meta property="og:title" content="Directed Graph Editor & Digraph Visualizer Online | Graph Editor" />
+    <meta property="og:description" content="Create directed graphs with clear arrowheads, parallel curved edges, self-loops, and live cycle detection." />
+    <meta property="og:image" content="https://graph-editor.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://graph-editor.github.io/og-image.png" />
+    <link rel="icon" href="./icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/JetBrainsMono-Regular.woff2" crossorigin />
+    <link rel="stylesheet" href="./seo-guides.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Directed Graph Editor & Digraph Visualizer Online",
+      "description": "Draw directed and undirected node & edge graphs online with arrowheads, self-loops, curved parallel edges, and live DAG/cycle analysis.",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "url": "https://graph-editor.github.io/directed-graph-editor.html",
+      "author": { "@type": "Person", "name": "Mostafa", "url": "https://github.com/mostafa-cse" },
+      "publisher": { "@type": "Organization", "name": "Graph Editor" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Graph Editor", "item": "https://graph-editor.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://graph-editor.github.io/guides.html" },
+        { "@type": "ListItem", "position": 3, "name": "Directed Graph Editor", "item": "https://graph-editor.github.io/directed-graph-editor.html" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I toggle between directed and undirected edges?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click the Directed / Undirected toggle in the top bar or press the D shortcut key to flip all edges between directional arrows and undirected links instantly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are bidirectional edges (u -> v and v -> u) drawn separately?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Parallel and reverse directed edges automatically curve apart with distinct non-overlapping weight badges and crisp boundary-stopped arrowheads."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Directed Graph Editor detect cycles and self-loops?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The status bar automatically shows DAG or Self-Loop badges, and you can trace Tarjan SCC or DFS back-edges to inspect cycles."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark">G</span>
+          <span>Graph Editor</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a>
+          <a href="./guides.html">All Guides</a>
+          <a href="./dag-toposort-tarjan-scc.html">DAG &amp; SCC</a>
+          <a class="cta" href="./?demo=directed">Try Directed Demo</a>
+        </nav>
+      </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./">Graph Editor</a> <span>/</span> <a href="./guides.html">Guides</a> <span>/</span> <span>Directed Graph Editor</span>
+      </nav>
+
+      <main id="main-content">
+        <span class="tag">Digraphs • Arrows &amp; Cycles</span>
+        <h1>Directed Graph Editor &amp; Digraph Visualizer Online</h1>
+        <p class="lead">
+          Create clean directed graphs (digraphs) online with boundary-aligned arrowheads, curved reverse edges, self-loops, and live cycle detection. Switch between directed and undirected graphs anytime with a single click or keystroke (<code>D</code>).
+        </p>
+
+        <div class="actions-row">
+          <a class="cta" href="./?demo=directed">Load Directed Graph in Editor →</a>
+          <a class="cta-secondary" href="./dag-toposort-tarjan-scc.html">Topological Sort &amp; Tarjan SCC Guide</a>
+        </div>
+
+        <h2>Directed vs Undirected Graph Features</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Automatic Parallel Curve Separation</h3>
+            When both <code>1 → 2</code> and <code>2 → 1</code> exist (like residual flow networks or mutual dependencies), edges curve cleanly apart so arrowheads and weights never collide.
+          </div>
+          <div class="card">
+            <h3>Self-Loop Arcs &amp; Warning Badges</h3>
+            Typing <code>3 3</code> renders a clean self-loop arc around vertex 3 and displays a live <code>Self-Loop</code> indicator in the bottom status bar.
+          </div>
+          <div class="card">
+            <h3>DAG Status &amp; Cycle Algorithms</h3>
+            Every directed edit recomputes in-degree/out-degree parity and checks acyclicity, updating the live <code>DAG</code> badge and feeding <a href="./dag-toposort-tarjan-scc.html">Topological Sort &amp; Tarjan SCC</a>.
+          </div>
+        </div>
+
+        <h2>Sample Directed Edge List Input</h2>
+        <pre>1 2
+2 3
+3 4
+4 2
+1 5
+5 4
+5 6</pre>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>How do I toggle between directed and undirected edges?</strong>
+            <p>Click the <code>Directed / Undirected</code> button in the top toolbar or press <code>D</code> on your keyboard.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can I mix custom vertex labels with directed arrows?</strong>
+            <p>Yes. Use strings or primed IDs such as <code>SRC 1'</code> or <code>1' SINK</code> — helpful for max-flow / min-cut vertex splitting.</p>
+          </div>
+          <div class="faq-item">
+            <strong>How do I inspect strongly connected cycles?</strong>
+            <p>Open the <strong>Algorithms</strong> tab and launch <strong>Tarjan's SCC</strong> or <strong>DFS</strong> to color each strongly connected component distinctly.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <span>Graph Editor — Directed Graph Maker</span>
+        <span>
+          <a href="./">Live Graph Editor</a> ·
+          <a href="./node-edge-graph-editor.html">Nodes &amp; Edges</a> ·
+          <a href="./guides.html">Guides</a> ·
+          <a href="./about.html">About</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
