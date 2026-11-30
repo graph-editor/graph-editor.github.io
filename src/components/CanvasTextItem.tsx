@@ -486,7 +486,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
             toolbarPlacement.alignRight ? 'right-0' : 'left-0'
           } flex flex-wrap items-center gap-0.5 p-1 rounded-lg border whitespace-nowrap z-40 ${
             isLight
-              ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
+              ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
               : 'bg-neutral-950/95 border-neutral-800 text-neutral-200 shadow-xl backdrop-blur-md'
           }`}
         >
@@ -507,7 +507,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
             className={`min-h-[24px] min-w-[24px] px-1 flex items-center justify-center rounded transition-colors toolbar-focus select-none touch-none ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             } ${
-              isLight ? 'hover:bg-slate-100 text-slate-500 hover:text-slate-900' : 'hover:bg-neutral-800 text-neutral-400 hover:text-white'
+              isLight ? 'hover:bg-[#9DA5B1] text-[#2D3644] hover:text-[#111318]' : 'hover:bg-neutral-800 text-neutral-400 hover:text-white'
             }`}
             style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
           >
@@ -517,7 +517,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`h-4 border-l mx-0.5 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`}
+            className={`h-4 border-l mx-0.5 ${isLight ? 'border-[#8E97A4]' : 'border-neutral-800'}`}
           />
 
           {/* Font Size Group */}
@@ -532,10 +532,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 className={`min-h-[24px] min-w-[24px] px-1.5 rounded text-[11px] font-semibold transition-colors cursor-pointer toolbar-focus ${
                   fontSize === preset.size
                     ? isLight
-                      ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                      ? 'bg-[#9DBDF0] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
                       : 'bg-blue-600 text-white'
                     : isLight
-                    ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
+                    ? 'text-[#2D3644] hover:bg-[#AAB1BC] hover:text-[#111318]'
                     : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
                 }`}
                 title={`${preset.label} (${preset.size}px)`}
@@ -553,7 +553,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 fontSize <= MIN_FONT_SIZE
                   ? 'opacity-40 cursor-not-allowed'
                   : isLight
-                  ? 'hover:bg-slate-100 text-slate-600'
+                  ? 'hover:bg-[#9DA5B1] text-[#2D3644]'
                   : 'hover:bg-neutral-800 text-neutral-300'
               }`}
               title="Decrease size"
@@ -569,7 +569,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 fontSize >= MAX_FONT_SIZE
                   ? 'opacity-40 cursor-not-allowed'
                   : isLight
-                  ? 'hover:bg-slate-100 text-slate-600'
+                  ? 'hover:bg-[#9DA5B1] text-[#2D3644]'
                   : 'hover:bg-neutral-800 text-neutral-300'
               }`}
               title="Increase size"
@@ -581,7 +581,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`h-4 border-l mx-0.5 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`}
+            className={`h-4 border-l mx-0.5 ${isLight ? 'border-[#8E97A4]' : 'border-neutral-800'}`}
           />
 
           {/* Typography & Backdrop Group */}
@@ -594,10 +594,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               className={`min-h-[24px] min-w-[24px] flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
                 isBold
                   ? isLight
-                    ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                    ? 'bg-[#9DBDF0] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
                     : 'bg-blue-600 text-white'
                   : isLight
-                  ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
+                  ? 'text-[#2D3644] hover:bg-[#AAB1BC] hover:text-[#111318]'
                   : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
               }`}
               title="Toggle Bold"
@@ -613,10 +613,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               className={`min-h-[24px] min-w-[24px] px-1 flex items-center justify-center gap-1 rounded text-[11px] font-medium transition-colors cursor-pointer toolbar-focus ${
                 isMono
                   ? isLight
-                    ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                    ? 'bg-[#9DBDF0] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
                     : 'bg-blue-600 text-white'
                   : isLight
-                  ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
+                  ? 'text-[#2D3644] hover:bg-[#AAB1BC] hover:text-[#111318]'
                   : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
               }`}
               title="Toggle Sans / Monospace font (great for recurrences & O(n) notation)"
@@ -632,10 +632,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               className={`min-h-[24px] min-w-[24px] px-1 flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
                 isSoftBackdrop
                   ? isLight
-                    ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                    ? 'bg-[#9DBDF0] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
                     : 'bg-blue-600 text-white'
                   : isLight
-                  ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
+                  ? 'text-[#2D3644] hover:bg-[#AAB1BC] hover:text-[#111318]'
                   : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
               }`}
               title="Toggle soft translucent backdrop over edges"
@@ -647,7 +647,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`h-4 border-l mx-0.5 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`}
+            className={`h-4 border-l mx-0.5 ${isLight ? 'border-[#8E97A4]' : 'border-neutral-800'}`}
           />
 
           {/* Text Alignment Group */}
@@ -668,10 +668,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 className={`min-h-[24px] min-w-[24px] flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
                   textAlign === value
                     ? isLight
-                      ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                      ? 'bg-[#9DBDF0] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
                       : 'bg-blue-600 text-white'
                     : isLight
-                    ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
+                    ? 'text-[#2D3644] hover:bg-[#AAB1BC] hover:text-[#111318]'
                     : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
                 }`}
                 title={label}
@@ -684,7 +684,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`h-4 border-l mx-0.5 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`}
+            className={`h-4 border-l mx-0.5 ${isLight ? 'border-[#8E97A4]' : 'border-neutral-800'}`}
           />
 
           {/* Ink Color Swatches */}
@@ -720,7 +720,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`h-4 border-l mx-0.5 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`}
+            className={`h-4 border-l mx-0.5 ${isLight ? 'border-[#8E97A4]' : 'border-neutral-800'}`}
           />
 
           {/* One-Shot Actions (no aria-pressed on actions) */}
@@ -731,7 +731,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 aria-label="Duplicate text label"
                 onClick={() => onDuplicateText(item.id)}
                 className={`min-h-[24px] min-w-[24px] flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
-                  isLight ? 'hover:bg-slate-100 text-slate-600 hover:text-slate-900' : 'hover:bg-neutral-800 text-neutral-300 hover:text-white'
+                  isLight ? 'hover:bg-[#9DA5B1] text-[#2D3644] hover:text-[#111318]' : 'hover:bg-neutral-800 text-neutral-300 hover:text-white'
                 }`}
                 title="Duplicate text"
               >
@@ -743,7 +743,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               aria-label="Delete text label"
               onClick={() => onDeleteText(item.id)}
               className={`min-h-[24px] min-w-[24px] flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
-                isLight ? 'hover:bg-rose-50 text-slate-600 hover:text-rose-600' : 'hover:bg-rose-500/15 text-neutral-300 hover:text-rose-400'
+                isLight ? 'hover:bg-rose-50 text-[#2D3644] hover:text-rose-600' : 'hover:bg-rose-500/15 text-neutral-300 hover:text-rose-400'
               }`}
               title="Delete text (Del)"
             >
@@ -775,6 +775,8 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
             id={textareaId}
             ref={textareaRef}
             aria-label="Canvas teaching text"
+            data-history-input="true"
+            data-history-role="canvas-text"
             value={item.text}
             onChange={e => onUpdateText(item.id, { text: e.target.value })}
             onKeyDown={e => {
@@ -785,6 +787,9 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 onCommitHistory?.();
                 onSelect?.(null);
                 textareaRef.current?.blur();
+                return;
+              }
+              if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
                 return;
               }
               e.stopPropagation();
@@ -805,7 +810,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               color: inkColor,
             }}
             className={`bg-transparent border-none outline-none resize-none overflow-hidden block ${
-              isLight ? 'placeholder:text-slate-400' : 'placeholder:text-neutral-500'
+              isLight ? 'placeholder:text-[#4B5563]' : 'placeholder:text-neutral-500'
             }`}
           />
         ) : (
@@ -818,7 +823,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
             className="select-none"
           >
             {isEmptyText ? (
-              <span className={`italic text-sm ${isLight ? 'text-slate-400' : 'text-neutral-500'}`}>
+              <span className={`italic text-sm ${isLight ? 'text-[#4B5563]' : 'text-neutral-500'}`}>
                 Click to edit text
               </span>
             ) : (

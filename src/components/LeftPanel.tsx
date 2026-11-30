@@ -28,6 +28,7 @@ import type { GeneratorOptions } from '../utils/generators';
 interface LeftPanelProps {
   rawText: string;
   onRawTextChange: (text: string) => void;
+  onCommitRawTextHistory?: () => void;
   data: GraphData;
   settings: GraphSettings;
   selectedEdgeId?: string | null;
@@ -54,6 +55,7 @@ interface LeftPanelProps {
 export const LeftPanel: React.FC<LeftPanelProps> = ({
   rawText,
   onRawTextChange,
+  onCommitRawTextHistory,
   data,
   settings,
   selectedEdgeId,
@@ -201,19 +203,19 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
   if (isCollapsed) {
     return (
       <aside className={`hidden sm:flex w-11 md:w-12 border-r flex-col items-center py-2.5 gap-2 z-10 select-none shrink-0 h-full overflow-y-auto overflow-x-hidden no-scrollbar transition-colors ${
-        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-secondary)]'
+        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-secondary)]'
       }`}>
         <button
           onClick={onToggleCollapse}
           className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
-            isLight ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+            isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
           title="Expand Sidebar"
           aria-label="Expand Sidebar"
         >
           <ChevronRight size={16} />
         </button>
-        <div className={`w-5 h-[1px] ${isLight ? 'bg-[#E2E8F0]' : 'bg-[var(--border-color)]'}`} />
+        <div className={`w-5 h-[1px] ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-color)]'}`} />
           {/* Collapsed quick actions */}
         <button
           onClick={() => {
@@ -223,10 +225,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           className={`p-2 rounded-lg border transition-colors cursor-pointer touch-target-compact ${
             activeTab === 'editor'
               ? isLight
-                ? 'text-[#2563EB] bg-[#EFF6FF] border-[#2563EB]'
+                ? 'text-[#1D4ED8] bg-[#9DBDF0] border-[#1D4ED8]'
                 : 'border-transparent text-[var(--color-accent)] bg-[var(--color-accent)]/15'
               : isLight
-              ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+              ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
               : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
           title="I/O Editor"
@@ -242,10 +244,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           className={`p-2 rounded-lg border transition-colors cursor-pointer touch-target-compact ${
             activeTab === 'algorithms'
               ? isLight
-                ? 'text-[#2563EB] bg-[#EFF6FF] border-[#2563EB]'
+                ? 'text-[#1D4ED8] bg-[#9DBDF0] border-[#1D4ED8]'
                 : 'border-transparent text-[var(--color-accent)] bg-[var(--color-accent)]/15'
               : isLight
-              ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+              ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
               : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
           title="CP Algorithms"
@@ -261,10 +263,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           className={`p-2 rounded-lg border transition-colors cursor-pointer touch-target-compact ${
             activeTab === 'presets'
               ? isLight
-                ? 'text-[#2563EB] bg-[#EFF6FF] border-[#2563EB]'
+                ? 'text-[#1D4ED8] bg-[#9DBDF0] border-[#1D4ED8]'
                 : 'border-transparent text-[var(--color-accent)] bg-[var(--color-accent)]/15'
               : isLight
-              ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+              ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
               : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
           title="Graph Generators"
@@ -272,12 +274,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
         >
           <Sparkles size={18} />
         </button>
-        <div className={`w-5 h-[1px] ${isLight ? 'bg-[#E2E8F0]' : 'bg-[var(--border-color)]'}`} />
+        <div className={`w-5 h-[1px] ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-color)]'}`} />
         <button
           onClick={() => onAddNote?.()}
           className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
             isLight
-              ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+              ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
           title="Add Note Textbox on Canvas"
@@ -289,7 +291,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           onClick={() => onAddText?.()}
           className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
             isLight
-              ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+              ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
           title="Add Floating Text on Canvas (T)"
@@ -313,11 +315,11 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
       <aside
         data-tour="left-panel"
         className={`fixed inset-y-0 left-0 z-40 w-[92vw] max-w-xs sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[324px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-r flex flex-col select-none shrink-0 h-full overflow-hidden lg:shadow-none animate-slide-right lg:animate-none transition-colors ${
-        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
       }`}>
       {/* Classic Tab Header */}
       <div className={`h-12 border-b flex items-center justify-between px-2 sm:px-2.5 gap-1 shrink-0 ${
-        isLight ? 'border-[#E2E8F0] bg-[#FFFFFF]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
+        isLight ? 'border-[#8E97A4] bg-[#C5CBD3]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
       }`}>
         <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
           <button
@@ -326,10 +328,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             className={`flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-md text-[11px] xl:text-xs font-medium border transition-all cursor-pointer shrink-0 ${
               activeTab === 'editor'
                 ? isLight
-                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB] font-semibold'
+                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
                   : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] font-semibold shadow-sm'
                 : isLight
-                ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+                ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
@@ -342,10 +344,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             className={`flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-md text-[11px] xl:text-xs font-medium border transition-all cursor-pointer shrink-0 ${
               activeTab === 'algorithms'
                 ? isLight
-                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB] font-semibold'
+                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
                   : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] font-semibold shadow-sm'
                 : isLight
-                ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+                ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
@@ -359,10 +361,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             className={`flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-md text-[11px] xl:text-xs font-medium border transition-all cursor-pointer shrink-0 ${
               activeTab === 'presets'
                 ? isLight
-                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB] font-semibold'
+                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
                   : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] font-semibold shadow-sm'
                 : isLight
-                ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+                ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
@@ -374,7 +376,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
         <button
           onClick={onToggleCollapse}
           className={`p-1.5 rounded-md transition-colors cursor-pointer shrink-0 touch-target-compact ${
-            isLight ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+            isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
           title="Collapse Sidebar"
           aria-label="Collapse Sidebar"
@@ -398,10 +400,10 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                     className={`group flex items-center rounded-md text-xs font-medium border transition-all shrink-0 ${
                       isActive
                         ? isLight
-                          ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB] font-semibold'
+                          ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
                           : 'bg-[var(--color-accent)] text-[var(--color-accent-ink)] border-[var(--color-accent-strong)] shadow-xs font-semibold'
                         : isLight
-                        ? 'bg-[#F1F5F9] text-[#18181B] border-[#E2E8F0] hover:bg-[#E2E8F0]'
+                        ? 'bg-[#AAB1BC] text-[#111318] border-[#8E97A4] hover:bg-[#9DA5B1]'
                         : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-color)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -433,7 +435,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 onClick={onAddTab}
                 className={`flex items-center justify-center px-2 py-1 rounded-md border text-xs font-medium cursor-pointer transition-colors shrink-0 ${
                   isLight
-                    ? 'bg-[#F1F5F9] text-[#18181B] border-[#E2E8F0] hover:bg-[#E2E8F0]'
+                    ? 'bg-[#AAB1BC] text-[#111318] border-[#8E97A4] hover:bg-[#9DA5B1]'
                     : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-color)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                 }`}
                 title="Add New Graph / Test Case"
@@ -447,7 +449,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           {/* Quick Format & Action Row */}
           <div className="flex items-center justify-between mb-2">
             <span className={`text-[11px] font-semibold uppercase tracking-wider ${
-              isLight ? 'text-[#64748B]' : 'text-[var(--color-accent)]'
+              isLight ? 'text-[#2D3644]' : 'text-[var(--color-accent)]'
             }`}>
               Graph Input &amp; Counts
             </span>
@@ -456,12 +458,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 onClick={handleCopyInput}
                 className={`flex items-center gap-1 text-[11px] min-h-[24px] px-2 py-0.5 rounded border transition-colors cursor-pointer touch-target-compact ${
                   isLight
-                    ? 'text-[#18181B] bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0]'
+                    ? 'text-[#111318] bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] border-[var(--border-color)]'
                 }`}
                 title="Copy Raw Edges"
               >
-                {copied ? <Check size={11} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={11} />}
+                {copied ? <Check size={11} className={isLight ? 'text-[#1D4ED8]' : 'text-emerald-500'} /> : <Copy size={11} />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -471,16 +473,16 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           <div className="grid grid-cols-2 gap-2 mb-2.5">
             {/* Nodes Text Field */}
             <div className={`border rounded-lg p-2.5 flex flex-col gap-1.5 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
               <div className="flex items-center justify-between gap-1">
                 <label
                   htmlFor="graph-nodes-input"
                   className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
-                    isLight ? 'text-[#64748B]' : 'text-[var(--text-secondary)]'
+                    isLight ? 'text-[#2D3644]' : 'text-[var(--text-secondary)]'
                   }`}
                 >
-                  <Hash size={12} className={isLight ? 'text-[#2563EB] shrink-0' : 'text-[var(--color-accent)] shrink-0'} />
+                  <Hash size={12} className={isLight ? 'text-[#1D4ED8] shrink-0' : 'text-[var(--color-accent)] shrink-0'} />
                   <span>Nodes (N)</span>
                 </label>
                 <button
@@ -488,8 +490,8 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                   onClick={() => onSetCustomNodeCount?.(null)}
                   className={`min-h-[24px] min-w-[28px] inline-flex items-center justify-center text-[10px] font-mono px-1.5 py-0.5 rounded transition-colors cursor-pointer touch-target-compact ${
                     settings.nodeCountPreserved
-                      ? (isLight ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border border-[#2563EB]' : 'bg-[var(--accent-soft-bg)] hover:brightness-115 text-[var(--accent-soft-text)] border border-[var(--color-accent)]/45')
-                      : (isLight ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]' : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border border-[var(--badge-ok-border)]')
+                      ? (isLight ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] text-[#1D4ED8] border border-[#1D4ED8]' : 'bg-[var(--accent-soft-bg)] hover:brightness-115 text-[var(--accent-soft-text)] border border-[var(--color-accent)]/45')
+                      : (isLight ? 'bg-[#9DBDF0] text-[#1D4ED8] border border-[#5E8FE0]' : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border border-[var(--badge-ok-border)]')
                   }`}
                   title={settings.nodeCountPreserved ? 'Click to reset to Auto' : 'Auto-detected'}
                 >
@@ -500,6 +502,8 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 id="graph-nodes-input"
                 type="number"
                 min="0"
+                data-history-input="true"
+                data-history-role="node-count"
                 value={settings.nodeCountPreserved ?? data.nodes.length}
                 onChange={e => {
                   const val = e.target.value.trim();
@@ -514,27 +518,27 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 }}
                 className={`bg-transparent min-h-[24px] py-0.5 text-sm font-mono font-bold focus:outline-none w-full ${
                   settings.nodeCountPreserved ? 'text-[var(--color-accent-strong)]' : 'text-[var(--text-primary)]'
-                } ${isLight ? (settings.nodeCountPreserved ? '!text-[#2563EB]' : '!text-[#18181B]') : ''}`}
+                } ${isLight ? (settings.nodeCountPreserved ? '!text-[#1D4ED8]' : '!text-[#111318]') : ''}`}
                 title="Total nodes (Auto-detected from graph, or type custom N)"
               />
             </div>
 
             {/* Edges Text Field */}
             <div className={`border rounded-lg p-2.5 flex flex-col gap-1.5 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
               <div className="flex items-center justify-between gap-1">
                 <label
                   htmlFor="graph-edges-input"
                   className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
-                    isLight ? 'text-[#64748B]' : 'text-[var(--text-secondary)]'
+                    isLight ? 'text-[#2D3644]' : 'text-[var(--text-secondary)]'
                   }`}
                 >
-                  <Share2 size={12} className={isLight ? 'text-[#2563EB] shrink-0' : 'text-emerald-500 shrink-0'} />
+                  <Share2 size={12} className={isLight ? 'text-[#1D4ED8] shrink-0' : 'text-emerald-500 shrink-0'} />
                   <span>Edges (M)</span>
                 </label>
                 <span className={`min-h-[24px] inline-flex items-center justify-center text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                  isLight ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]' : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border border-[var(--badge-ok-border)]'
+                  isLight ? 'bg-[#9DBDF0] text-[#1D4ED8] border border-[#5E8FE0]' : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)] border border-[var(--badge-ok-border)]'
                 }`}>
                   Auto
                 </span>
@@ -545,7 +549,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 readOnly
                 value={data.edges.length}
                 className={`bg-transparent min-h-[24px] py-0.5 text-sm font-mono font-bold focus:outline-none w-full cursor-default ${
-                  isLight ? 'text-[#18181B]' : 'text-[var(--badge-ok-text)]'
+                  isLight ? 'text-[#111318]' : 'text-[var(--badge-ok-text)]'
                 }`}
                 title="Total edges (auto-detected from edge list)"
               />
@@ -554,7 +558,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
           {/* Quick Add Single Node */}
           <div className={`flex items-center gap-1 p-1.5 rounded-lg border mb-1.5 ${
-            isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] focus-within:border-[#2563EB]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+            isLight ? 'bg-[#AAB1BC] border-[#8E97A4] focus-within:border-[#1D4ED8]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
           }`}>
             <input
               type="text"
@@ -569,7 +573,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               }}
               placeholder="Add node (A, A: 10, 42)"
               className={`flex-1 bg-transparent text-xs font-mono px-1.5 py-0.5 focus:outline-none min-w-0 ${
-                isLight ? 'text-[#18181B] placeholder:text-[#64748B]' : 'text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]'
+                isLight ? 'text-[#111318] placeholder:text-[#2D3644]' : 'text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]'
               }`}
             />
             <button
@@ -580,7 +584,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               }}
               className={`px-2 py-1 text-[11px] font-medium rounded transition-colors flex items-center gap-1 shrink-0 cursor-pointer ${
                 isLight
-                  ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                  ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]'
                   : 'bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] text-[var(--text-primary)] shadow-sm'
               }`}
               title="Add Single Node (Supports weights e.g. A: 10, A [10])"
@@ -597,12 +601,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               onClick={() => onAddNote?.()}
               className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                 isLight
-                  ? 'border-[#E2E8F0] bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B]'
+                  ? 'border-[#8E97A4] bg-[#AAB1BC] hover:bg-[#9DA5B1] text-[#111318]'
                   : 'border-[var(--border-color)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] hover:border-[var(--text-disabled)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-xs'
               }`}
               title="Add a structured Note card on the canvas"
             >
-              <StickyNote size={13} className={isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} />
+              <StickyNote size={13} className={isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} />
               <span>Note</span>
             </button>
 
@@ -611,12 +615,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               onClick={() => onAddText?.()}
               className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                 isLight
-                  ? 'border-[#E2E8F0] bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B]'
+                  ? 'border-[#8E97A4] bg-[#AAB1BC] hover:bg-[#9DA5B1] text-[#111318]'
                   : 'border-[var(--border-color)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] hover:border-[var(--text-disabled)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-xs'
               }`}
               title="Add borderless floating teaching Text on the canvas (T)"
             >
-              <Type size={13} className={isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} />
+              <Type size={13} className={isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} />
               <span>Text</span>
             </button>
           </div>
@@ -625,13 +629,13 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           <div className="flex items-center justify-between gap-2 mb-1.5 px-0.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className={`text-[11px] font-semibold tracking-tight whitespace-nowrap ${
-                isLight ? 'text-[#18181B]' : 'text-[var(--color-accent)]'
+                isLight ? 'text-[#111318]' : 'text-[var(--color-accent)]'
               }`}>
                 Edges List
               </span>
               <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border whitespace-nowrap ${
                 isLight
-                  ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#64748B]'
+                  ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#2D3644]'
                   : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
               }`}>
                 u v [w]
@@ -642,7 +646,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               onClick={() => insertTemplate('clear')}
               className={`min-h-[24px] text-[10px] font-medium px-2 py-0.5 rounded border transition-colors whitespace-nowrap cursor-pointer shrink-0 touch-target-compact ${
                 isLight
-                  ? 'text-[#64748B] hover:text-[#DC2626] bg-[#F1F5F9] hover:bg-[#FEF2F2] border-[#E2E8F0] hover:border-[#FECACA]'
+                  ? 'text-[#2D3644] hover:text-[#DC2626] bg-[#AAB1BC] hover:bg-[#FEF2F2] border-[#8E97A4] hover:border-[#FECACA]'
                   : 'text-[var(--accent-soft-text)] hover:text-[var(--accent-soft-text)] bg-[var(--clear-bg)] hover:bg-[var(--clear-hover-bg)] border-[var(--clear-border)] hover:border-[var(--color-accent)]'
               }`}
               title="Clear input"
@@ -655,11 +659,11 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           {multiTestcaseDetection && (
             <div
               className={`mb-2 p-2 rounded-lg border flex items-center justify-between gap-2 text-xs transition-all ${
-                isLight ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#18181B]' : 'bg-[var(--accent-soft-bg)] border-[var(--color-accent)]/50 text-[var(--text-primary)]'
+                isLight ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#111318]' : 'bg-[var(--accent-soft-bg)] border-[var(--color-accent)]/50 text-[var(--text-primary)]'
               }`}
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <Sparkles size={13} className={`${isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} shrink-0 animate-pulse`} />
+                <Sparkles size={13} className={`${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} shrink-0 animate-pulse`} />
                 <span className="text-[11px] truncate">
                   Detected <strong>{multiTestcaseDetection.count} Test Cases</strong> (T={multiTestcaseDetection.count})
                 </span>
@@ -668,7 +672,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 type="button"
                 onClick={() => onSplitMultiTestcases?.(multiTestcaseDetection.testcases)}
                 className={`px-2 py-0.5 rounded font-medium text-[10.5px] shrink-0 transition-colors cursor-pointer ${
-                  isLight ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white' : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)] shadow-2xs'
+                  isLight ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]' : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)] shadow-2xs'
                 }`}
                 title="Split into separate tabs and display all testcase graphs on canvas"
               >
@@ -682,7 +686,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             data-tour="edge-textarea"
             className={`flex-1 min-h-[130px] relative flex flex-col border rounded-lg overflow-hidden transition-colors focus-within:ring-1 ${
             isLight
-              ? 'bg-[#F1F5F9] border-[#E2E8F0] focus-within:border-[#2563EB] focus-within:ring-[#2563EB]/15'
+              ? 'bg-[#AAB1BC] border-[#8E97A4] focus-within:border-[#1D4ED8] focus-within:ring-[#1D4ED8]/15'
               : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] focus-within:border-[var(--color-accent)] focus-within:ring-[var(--color-accent)]/20'
           }`}>
             {/* Synced Highlight Layer for Edges Selected on Canvas */}
@@ -702,7 +706,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                     className={`-mx-3 px-3 transition-colors duration-100 ${
                       isHighlighted
                         ? isLight
-                          ? 'bg-[#2563EB]/12 shadow-[inset_3px_0_0_#2563EB]'
+                          ? 'bg-[#1D4ED8]/12 shadow-[inset_3px_0_0_#1D4ED8]'
                           : 'bg-[var(--color-accent)]/18 shadow-[inset_3px_0_0_#c79d63]'
                         : ''
                     }`}
@@ -715,21 +719,24 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             <textarea
               ref={edgeTextareaRef}
               aria-label="Graph edge list and node weights input"
+              data-history-input="true"
+              data-history-role="edge-list"
               value={rawText}
               onChange={e => onRawTextChange(e.target.value)}
+              onBlur={() => onCommitRawTextHistory?.()}
               onScroll={syncBackdropScroll}
               placeholder={`# Edges (u v [w]):\n1 2\n2 3 5\n\n# Weighted node:\n1 [10]\n\n# Single node:\nA`}
               spellCheck={false}
               className={`relative z-10 flex-1 w-full p-3 edge-editor-sync bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed whitespace-pre-wrap break-words ${
-                isLight ? 'text-[#18181B] placeholder:text-[#64748B]' : 'text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]'
+                isLight ? 'text-[#111318] placeholder:text-[#2D3644]' : 'text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]'
               }`}
             />
           </div>
           <div className={`pt-1.5 px-0.5 flex items-center justify-between gap-2 text-[10px] font-mono ${
-            isLight ? 'text-[#64748B]' : 'text-[var(--text-muted)]'
+            isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'
           }`}>
             {highlightedLineIndices.length > 0 ? (
-              <span className={`truncate font-medium ${isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent-strong)]'}`}>
+              <span className={`truncate font-medium ${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent-strong)]'}`}>
                 {highlightedLineIndices.length === 1
                   ? `Selected edge: Line ${highlightedLineIndices[0] + 1}`
                   : `Selected ${highlightedLineIndices.length} edges: Lines ${highlightedLineIndices
@@ -741,7 +748,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               <>
                 <span className="truncate font-sans">Nodes, strings &amp; weights</span>
                 <span className={`shrink-0 px-1.5 py-0.5 rounded font-semibold ${
-                  isLight ? 'text-[#64748B]' : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)]'
+                  isLight ? 'text-[#2D3644]' : 'bg-[var(--badge-ok-bg)] text-[var(--badge-ok-text)]'
                 }`}>
                   {rawLines.filter(l => l.trim().length > 0).length} ln · OK
                 </span>
@@ -758,7 +765,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             <label
               htmlFor="leftpanel-algo-select"
               className={`text-[11px] font-semibold uppercase tracking-wider block mb-1.5 ${
-                isLight ? 'text-[#64748B]' : 'text-[var(--color-accent)]'
+                isLight ? 'text-[#2D3644]' : 'text-[var(--color-accent)]'
               }`}
             >
               Algorithm to Run
@@ -768,7 +775,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               value={selectedAlgo}
               onChange={e => setSelectedAlgo(e.target.value as AlgorithmType)}
               className={`w-full border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--color-accent)] font-sans cursor-pointer ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
               }`}
             >
               <optgroup label="Traversals">
@@ -810,7 +817,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               <label
                 htmlFor="leftpanel-algo-start-node"
                 className={`text-[11px] font-semibold uppercase tracking-wider block mb-1.5 ${
-                  isLight ? 'text-[#64748B]' : 'text-[var(--color-accent)]'
+                  isLight ? 'text-[#2D3644]' : 'text-[var(--color-accent)]'
                 }`}
               >
                 {['tree_lca', 'tree_subtree_dp', 'tree_mis_dp'].includes(selectedAlgo) ? 'Root Node' : 'Starting Vertex'}
@@ -820,7 +827,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 value={startNodeId}
                 onChange={e => setStartNodeId(e.target.value)}
                 className={`w-full border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--color-accent)] font-mono cursor-pointer ${
-                  isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
+                  isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
                 }`}
               >
                 {data.nodes.map(n => (
@@ -834,9 +841,9 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
           {/* Algorithm Info Card */}
           <div className={`p-3 rounded-lg border text-xs space-y-1.5 ${
-            isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B] font-mono' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
+            isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] font-mono' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
           }`}>
-            <div className={`font-semibold text-xs font-sans ${isLight ? 'text-[#18181B]' : 'text-[var(--color-accent)]'}`}>Algorithm Details:</div>
+            <div className={`font-semibold text-xs font-sans ${isLight ? 'text-[#111318]' : 'text-[var(--color-accent)]'}`}>Algorithm Details:</div>
             {selectedAlgo === 'bfs' && (
               <p className="text-[11px] leading-relaxed">
                 Computes unweighted shortest path distances from source. Explores layer-by-layer using FIFO queue.
@@ -929,7 +936,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             disabled={data.nodes.length === 0}
             className={`w-full mt-auto py-2.5 px-4 disabled:opacity-50 font-medium text-xs rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
               isLight
-                ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]'
                 : 'bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] border border-[var(--action-primary-border)] text-[var(--text-primary)] shadow-md shadow-black/30'
             }`}
           >
@@ -944,12 +951,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
         <div className="flex-1 min-h-0 flex flex-col p-3 sm:p-4 overflow-y-auto overscroll-contain space-y-3.5 sm:space-y-4">
           {/* Controls */}
           <div className={`space-y-3 p-3 rounded-xl border ${
-            isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
+            isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
           }`}>
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span>Vertices (N)</span>
-                <span className={`font-mono font-semibold ${isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'}`}>{presetN}</span>
+                <span className={`font-mono font-semibold ${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'}`}>{presetN}</span>
               </div>
               <input
                 type="range"
@@ -957,14 +964,14 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 max="25"
                 value={presetN}
                 onChange={e => setPresetN(Number(e.target.value))}
-                className={`w-full cursor-pointer ${isLight ? 'accent-[#2563EB]' : 'accent-[var(--color-accent)]'}`}
+                className={`w-full cursor-pointer ${isLight ? 'accent-[#1D4ED8]' : 'accent-[var(--color-accent)]'}`}
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span>Edges (M, for DAG)</span>
-                <span className={`font-mono font-semibold ${isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'}`}>{presetM}</span>
+                <span className={`font-mono font-semibold ${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'}`}>{presetM}</span>
               </div>
               <input
                 type="range"
@@ -972,7 +979,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 max="35"
                 value={presetM}
                 onChange={e => setPresetM(Number(e.target.value))}
-                className={`w-full cursor-pointer ${isLight ? 'accent-[#2563EB]' : 'accent-[var(--color-accent)]'}`}
+                className={`w-full cursor-pointer ${isLight ? 'accent-[#1D4ED8]' : 'accent-[var(--color-accent)]'}`}
               />
             </div>
 
@@ -981,7 +988,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 type="checkbox"
                 checked={presetWeighted}
                 onChange={e => setPresetWeighted(e.target.checked)}
-                className={`rounded ${isLight ? 'accent-[#2563EB]' : 'accent-[var(--color-accent)]'}`}
+                className={`rounded ${isLight ? 'accent-[#1D4ED8]' : 'accent-[var(--color-accent)]'}`}
               />
               <span>Generate Random Weights [1..10]</span>
             </label>
@@ -1035,14 +1042,14 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 }}
                 className={`w-full text-left p-2.5 border rounded-lg transition-colors group cursor-pointer ${
                   isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] border-[var(--border-color)] text-[var(--text-primary)]'
                 }`}
               >
-                <div className={`text-xs font-semibold ${isLight ? 'text-[#18181B] group-hover:text-[#2563EB]' : 'text-[var(--text-primary)] group-hover:text-[var(--color-accent)]'}`}>
+                <div className={`text-xs font-semibold ${isLight ? 'text-[#111318] group-hover:text-[#1D4ED8]' : 'text-[var(--text-primary)] group-hover:text-[var(--color-accent)]'}`}>
                   {preset.title}
                 </div>
-                <div className={`text-[10.5px] mt-0.5 ${isLight ? 'text-[#64748B]' : 'text-[var(--text-muted)]'}`}>
+                <div className={`text-[10.5px] mt-0.5 ${isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'}`}>
                   {preset.desc}
                 </div>
               </button>

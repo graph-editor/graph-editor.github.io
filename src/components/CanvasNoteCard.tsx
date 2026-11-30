@@ -178,12 +178,12 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
       onTouchStart={e => e.stopPropagation()}
       className={`group pointer-events-auto absolute rounded-lg border backdrop-blur-md transition-shadow flex flex-col overflow-hidden ${
         isLight
-          ? 'bg-[#FFFFFF]/96 border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)] focus-within:border-[#2563EB] focus-within:ring-1 focus-within:ring-[#2563EB]/20'
+          ? 'bg-[#C5CBD3]/96 border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)] focus-within:border-[#1D4ED8] focus-within:ring-1 focus-within:ring-[#1D4ED8]/20'
           : 'bg-[var(--bg-surface)]/94 border-[var(--border-color)] text-[var(--text-primary)] shadow-[0_14px_38px_rgba(0,0,0,0.75)] ring-1 ring-white/5 focus-within:border-[var(--color-accent)]/70 focus-within:ring-[var(--color-accent)]/30'
       } ${
         isDragging || isResizing
           ? isLight
-            ? 'shadow-[0_4px_12px_rgba(15,23,42,0.08)] border-[#2563EB] z-30'
+            ? 'shadow-[0_4px_12px_rgba(15,23,42,0.08)] border-[#1D4ED8] z-30'
             : 'shadow-[0_20px_50px_rgba(0,0,0,0.9)] border-[var(--color-accent)] z-30'
           : 'z-10'
       }`}
@@ -201,9 +201,9 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           handleStartDrag(e.touches[0].clientX, e.touches[0].clientY);
         }}
         className={`flex items-center justify-between px-2.5 py-1.5 select-none cursor-grab active:cursor-grabbing ${
-          isLight ? 'bg-[#F1F5F9]/95' : 'bg-[var(--bg-surface-elevated)]/95'
+          isLight ? 'bg-[#AAB1BC]/95' : 'bg-[var(--bg-surface-elevated)]/95'
         } ${
-          isMinimized ? '' : isLight ? 'border-b border-[#E2E8F0]' : 'border-b border-[var(--border-subtle)]'
+          isMinimized ? '' : isLight ? 'border-b border-[#8E97A4]' : 'border-b border-[var(--border-subtle)]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
@@ -218,6 +218,9 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           <input
             type="text"
             aria-label="Note title"
+            data-history-input="true"
+            data-history-role="note-title"
+            data-note-id={note.id}
             value={note.title ?? ''}
             placeholder="Note"
             onChange={e => onUpdateNote(note.id, { title: e.target.value })}
@@ -227,7 +230,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
             spellCheck={false}
             className={`w-full min-w-0 bg-transparent text-[11px] font-medium tracking-wide focus:outline-none select-text ${
               isLight
-                ? 'text-slate-800 placeholder:text-slate-500 focus:text-slate-950'
+                ? 'text-[#111318] placeholder:text-[#2D3644] focus:text-[#111318]'
                 : 'text-neutral-200 placeholder:text-neutral-400 focus:text-white'
             }`}
           />
@@ -239,14 +242,14 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
         >
           {!isMinimized && (
             <div className={`flex items-center rounded-md border overflow-hidden mr-1 ${
-              isLight ? 'border-slate-300 bg-white' : 'border-neutral-800/90 bg-black/60'
+              isLight ? 'border-[#8E97A4] bg-[#C5CBD3]' : 'border-neutral-800/90 bg-black/60'
             }`}>
               <button
                 type="button"
                 onClick={() => handleChangeFontSize(-2)}
                 disabled={fontSize <= MIN_FONT_SIZE}
                 className={`px-1.5 py-0.5 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer ${
-                  isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-100' : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+                  isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
                 }`}
                 title="Decrease text size (-)"
                 aria-label="Decrease note text size"
@@ -254,7 +257,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
                 <Minus size={11} strokeWidth={2.5} />
               </button>
               <span className={`px-1 text-[10px] font-mono select-none min-w-[20px] text-center ${
-                isLight ? 'text-slate-600' : 'text-neutral-400'
+                isLight ? 'text-[#2D3644]' : 'text-neutral-400'
               }`}>
                 {fontSize}
               </span>
@@ -263,7 +266,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
                 onClick={() => handleChangeFontSize(2)}
                 disabled={fontSize >= MAX_FONT_SIZE}
                 className={`px-1.5 py-0.5 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer ${
-                  isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-100' : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+                  isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
                 }`}
                 title="Increase text size (+)"
                 aria-label="Increase note text size"
@@ -278,7 +281,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
             onClick={handleToggleMinimize}
             className={`p-1 touch-target-compact flex items-center justify-center rounded-md border border-transparent transition-colors cursor-pointer shrink-0 ${
               isLight
-                ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200 hover:border-slate-300'
+                ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1] hover:border-slate-300'
                 : 'text-neutral-300 hover:text-white hover:bg-neutral-800 hover:border-neutral-700'
             }`}
             title={isMinimized ? 'Restore Note' : 'Minimize Note'}
@@ -292,7 +295,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
             onClick={() => onDeleteNote(note.id)}
             className={`p-1 touch-target-compact flex items-center justify-center rounded-md border border-transparent transition-colors cursor-pointer shrink-0 ${
               isLight
-                ? 'text-slate-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200'
+                ? 'text-[#2D3644] hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200'
                 : 'text-neutral-300 hover:text-white hover:bg-neutral-800 hover:border-neutral-700'
             }`}
             title="Delete Note"
@@ -309,6 +312,9 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           <textarea
             ref={textareaRef}
             aria-label="Note content"
+            data-history-input="true"
+            data-history-role="note-text"
+            data-note-id={note.id}
             value={note.text}
             onChange={e => onUpdateNote(note.id, { text: e.target.value })}
             onBlur={() => onCommitHistory?.()}
@@ -328,7 +334,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
             }}
             className={`w-full px-3 pt-2.5 pb-4 pr-5 bg-transparent leading-relaxed font-mono focus:outline-none resize-none select-text overflow-y-auto ${
               isLight
-                ? 'text-slate-900 placeholder:text-slate-400'
+                ? 'text-[#111318] placeholder:text-[#2D3644]'
                 : 'text-neutral-200 placeholder:text-neutral-500'
             }`}
           />
@@ -339,7 +345,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
             onTouchStart={handleStartResizeTouch}
             className={`absolute bottom-0 right-0 w-7 h-7 sm:w-5 sm:h-5 touch-none cursor-nwse-resize rounded-tl-md transition-colors flex items-end justify-end p-1 ${
               isLight
-                ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/80'
+                ? 'text-slate-400 hover:text-slate-700 hover:bg-[#9DA5B1]/80'
                 : 'text-neutral-400 hover:text-white hover:bg-neutral-800/75'
             }`}
             title="Drag to resize note"

@@ -354,7 +354,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     : 'int';
 
   const typeBadgeStyles = isLight
-    ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB] font-semibold'
+    ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8] font-semibold'
     : {
         int: 'bg-blue-950/70 border-blue-500/50 text-blue-300',
         char: 'bg-purple-950/70 border-purple-500/50 text-purple-300',
@@ -369,7 +369,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
   const weightBadgeStyles = weightType
     ? isLight
-      ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B] font-semibold'
+      ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] font-semibold'
       : {
           int: 'bg-blue-950/70 border-blue-500/50 text-blue-300',
           char: 'bg-purple-950/70 border-purple-500/50 text-purple-300',
@@ -451,13 +451,13 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
   const renderHeader = () => (
     <div
       className={`border-b px-3.5 flex items-center justify-between shrink-0 transition-colors ${
-        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
+        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
       } ${isBottom ? 'h-10' : 'h-11'}`}
     >
       {/* Title & Badges */}
       <div className="flex items-center gap-2 min-w-0">
-        <Sliders size={13} className={`${isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} shrink-0`} />
-        <h4 className={`text-xs font-bold uppercase tracking-wider truncate ${isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'}`}>
+        <Sliders size={13} className={`${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} shrink-0`} />
+        <h4 className={`text-xs font-bold uppercase tracking-wider truncate ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
           {headerTitle}
         </h4>
         {!isMultiMode && selectedNode && (
@@ -476,7 +476,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           role="group"
           aria-label="Tracer dock position"
           className={`flex items-center p-0.5 rounded-lg border text-[11px] ${
-            isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-neutral-900 border-neutral-800'
+            isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-neutral-900 border-neutral-800'
           }`}
         >
           <button
@@ -487,10 +487,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             className={`flex items-center gap-1 px-2 py-0.5 rounded-md font-medium border transition-all cursor-pointer ${
               position === 'bottom'
                 ? isLight
-                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB] font-semibold'
+                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
                   : 'border-transparent bg-blue-600 text-white shadow-sm font-semibold'
                 : isLight
-                ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#E2E8F0]'
+                ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
                 : 'border-transparent text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
             }`}
             title="Dock Tracer to Bottom"
@@ -506,10 +506,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             className={`flex items-center gap-1 px-2 py-0.5 rounded-md font-medium border transition-all cursor-pointer ${
               position === 'right'
                 ? isLight
-                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB] font-semibold'
+                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
                   : 'border-transparent bg-blue-600 text-white shadow-sm font-semibold'
                 : isLight
-                ? 'border-transparent text-[#64748B] hover:text-[#18181B] hover:bg-[#E2E8F0]'
+                ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
                 : 'border-transparent text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
             }`}
             title="Dock Tracer to Right Side"
@@ -529,10 +529,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             className={`p-1.5 rounded-lg transition-colors border touch-target-compact flex items-center justify-center cursor-pointer ${
               isSettingsOpen
                 ? isLight
-                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]'
+                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8]'
                   : 'bg-blue-600/20 text-blue-400 border-blue-500/40 shadow-sm'
                 : isLight
-                ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9] border-transparent'
+                ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC] border-transparent'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800 border-transparent'
             }`}
             title="Tracer Position Preferences"
@@ -559,16 +559,16 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                 className={`${
                   supportsNativePopover ? 'tracer-settings-popover ' : ''
                 }w-64 max-w-[calc(100vw-1rem)] max-h-popover-viewport overflow-y-auto overscroll-contain rounded-xl p-3 z-50 text-xs space-y-2.5 border ${
-                  isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+                  isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
                 }`}
               >
                 <div className={`flex items-center justify-between pb-1.5 border-b ${
-                  isLight ? 'border-[#E2E8F0]' : 'border-slate-800/80'
+                  isLight ? 'border-[#8E97A4]' : 'border-slate-800/80'
                 }`}>
                   <span
                     id={settingsTitleId}
                     className={`font-semibold text-[11px] uppercase tracking-wider ${
-                      isLight ? 'text-[#18181B]' : 'text-slate-300'
+                      isLight ? 'text-[#111318]' : 'text-slate-300'
                     }`}
                   >
                     Tracer Setup
@@ -578,7 +578,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     onClick={closeSettingsPopover}
                     aria-label="Close Tracer Setup"
                     className={`p-1 rounded transition-colors cursor-pointer ${
-                      isLight ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                      isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]' : 'text-slate-400 hover:text-white hover:bg-slate-800'
                     }`}
                   >
                     <X size={12} />
@@ -587,7 +587,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
                 <div>
                   <span className={`text-[11px] font-medium block mb-1.5 ${
-                    isLight ? 'text-[#64748B]' : 'text-slate-400'
+                    isLight ? 'text-[#2D3644]' : 'text-slate-400'
                   }`}>
                     Default Dock Position:
                   </span>
@@ -601,16 +601,16 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
                         position === 'bottom'
                           ? isLight
-                            ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB] font-semibold'
+                            ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] font-semibold'
                             : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
                           : isLight
-                          ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B] hover:bg-[#E2E8F0]'
+                          ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
                           : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                       }`}
                     >
                       <PanelBottom size={13} />
                       <span>Bottom</span>
-                      {position === 'bottom' && <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />}
+                      {position === 'bottom' && <Check size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />}
                     </button>
 
                     <button
@@ -622,24 +622,24 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
                         position === 'right'
                           ? isLight
-                            ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB] font-semibold'
+                            ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] font-semibold'
                             : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
                           : isLight
-                          ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B] hover:bg-[#E2E8F0]'
+                          ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
                           : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                       }`}
                     >
                       <PanelRight size={13} />
                       <span>Right Side</span>
-                      {position === 'right' && <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />}
+                      {position === 'right' && <Check size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />}
                     </button>
                   </div>
                 </div>
 
                 <div className={`pt-2 border-t text-[10px] leading-normal ${
-                  isLight ? 'border-[#E2E8F0] text-[#64748B]' : 'border-slate-800 text-slate-400'
+                  isLight ? 'border-[#8E97A4] text-[#2D3644]' : 'border-slate-800 text-slate-400'
                 }`}>
-                  Clicking any node on the canvas opens this tracer at your chosen position (<strong className={isLight ? 'text-[#18181B]' : 'text-slate-200'}>{position === 'bottom' ? 'Bottom' : 'Right Side'}</strong>).
+                  Clicking any node on the canvas opens this tracer at your chosen position (<strong className={isLight ? 'text-[#111318]' : 'text-slate-200'}>{position === 'bottom' ? 'Bottom' : 'Right Side'}</strong>).
                 </div>
               </div>
             );
@@ -655,7 +655,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           type="button"
           onClick={onClose}
           className={`p-1.5 rounded-lg transition-colors cursor-pointer touch-target-compact flex items-center justify-center ${
-            isLight ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+            isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]' : 'text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
           title="Close Tracer (Esc)"
           aria-label="Close Tracer"
@@ -699,30 +699,32 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
   const renderBatchNodesWeightCard = () => (
     <div className={`border rounded-xl p-3 space-y-2 ${
-      isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+      isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
     }`}>
       <div className="flex items-center justify-between">
-        <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-          <Scale size={12} className={isLight ? 'text-[#2563EB]' : 'text-indigo-400'} />
+        <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+          <Scale size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-indigo-400'} />
           <span>Nodes Weight / Value ({selectedNodesCount})</span>
         </span>
       </div>
       <input
         type="text"
+        data-history-input="true"
+        data-history-role="inspector-batch-node-weight"
         value={batchNodeWeightInput}
         placeholder="Assign value/weight to selected nodes..."
         onChange={e => applyBatchNodeWeight(e.target.value)}
-        className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-[#2563EB] ${
-          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+        className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-[#1D4ED8] ${
+          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
         }`}
       />
       <div className="flex items-center gap-1 flex-wrap">
-        <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Presets:</span>
+        <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Presets:</span>
         <button
           type="button"
           onClick={() => applyBatchNodeWeight('10')}
           className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
           }`}
         >
           10
@@ -731,7 +733,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           type="button"
           onClick={() => applyBatchNodeWeight('A')}
           className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
           }`}
         >
           'A'
@@ -740,7 +742,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           type="button"
           onClick={() => applyBatchNodeWeight('val')}
           className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
           }`}
         >
           Text
@@ -749,7 +751,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           type="button"
           onClick={() => applyBatchNodeWeight('')}
           className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors cursor-pointer ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
           }`}
         >
           Clear
@@ -762,15 +764,15 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     const activeNodeColor = selectedNodesList[0]?.color || '#3b82f6';
     return (
       <div className={`border rounded-xl p-3 space-y-2 ${
-        isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+        isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
       }`}>
         <div className="flex items-center justify-between">
-          <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-            <Palette size={12} className={isLight ? 'text-[#2563EB]' : 'text-pink-500'} />
+          <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+            <Palette size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-pink-500'} />
             <span>Nodes Color ({selectedNodesCount})</span>
           </span>
           <label className={`flex items-center gap-1.5 cursor-pointer px-1.5 py-0.5 rounded border ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
           }`} title="Pick any custom live color">
             <input
               type="color"
@@ -779,7 +781,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               onChange={e => onBatchUpdateNodes?.({ color: (e.target as HTMLInputElement).value })}
               className="w-3.5 h-3.5 rounded cursor-pointer border-0 bg-transparent p-0 block"
             />
-            <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>Custom</span>
+            <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>Custom</span>
           </label>
         </div>
         <div className="grid grid-cols-5 gap-1.5">
@@ -808,10 +810,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
   const renderBatchEdgesWeightCard = () => (
     <div className={`border rounded-xl p-3 space-y-2 ${
-      isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+      isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
     }`}>
-      <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-        <Scale size={12} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />
+      <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+        <Scale size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />
         <span>Edges Weight ({selectedEdgesCount})</span>
       </span>
       <input
@@ -819,19 +821,19 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         value={batchEdgeWeightInput}
         placeholder="Assign weight (number or text)..."
         onChange={e => applyBatchEdgeWeight(e.target.value)}
-        className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-[#2563EB] ${
-          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+        className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-[#1D4ED8] ${
+          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
         }`}
       />
       <div className="flex items-center gap-1 flex-wrap">
-        <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Quick:</span>
+        <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Quick:</span>
         {[1, 5, 10].map(w => (
           <button
             type="button"
             key={w}
             onClick={() => applyBatchEdgeWeight(String(w))}
             className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-              isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+              isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
             }`}
           >
             {w}
@@ -841,7 +843,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           type="button"
           onClick={() => applyBatchEdgeWeight('')}
           className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors cursor-pointer ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
           }`}
         >
           Clear
@@ -854,15 +856,15 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     const activeEdgeColor = selectedEdgesList[0]?.color || '#64748b';
     return (
       <div className={`border rounded-xl p-3 space-y-2 ${
-        isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+        isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
       }`}>
         <div className="flex items-center justify-between">
-          <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-            <Palette size={12} className={isLight ? 'text-[#2563EB]' : 'text-pink-500'} />
+          <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+            <Palette size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-pink-500'} />
             <span>Edges Color ({selectedEdgesCount})</span>
           </span>
           <label className={`flex items-center gap-1.5 cursor-pointer px-1.5 py-0.5 rounded border ${
-            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+            isLight ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
           }`} title="Pick any custom live color">
             <input
               type="color"
@@ -871,7 +873,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               onChange={e => onBatchUpdateEdges?.({ color: (e.target as HTMLInputElement).value })}
               className="w-3.5 h-3.5 rounded cursor-pointer border-0 bg-transparent p-0 block"
             />
-            <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>Custom</span>
+            <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>Custom</span>
           </label>
         </div>
         <div className="grid grid-cols-5 gap-1.5">
@@ -881,7 +883,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               key={p.color}
               onClick={() => onBatchUpdateEdges?.({ color: p.color })}
               className={`h-6 rounded-lg transition-transform border cursor-pointer hover:scale-105 ${
-                isLight ? 'border-[#E2E8F0]' : 'border-slate-800'
+                isLight ? 'border-[#8E97A4]' : 'border-slate-800'
               }`}
               style={{ backgroundColor: isLight ? resolveLightEdgeStroke(p.color) : p.color }}
               title={p.name}
@@ -922,10 +924,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           className={`${
             isBottom
               ? `w-full max-h-dock-viewport short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden animate-slide-up ${
-                  isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+                  isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
                 }`
               : `fixed inset-y-0 right-0 z-40 w-[92vw] max-w-sm sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[308px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-l flex flex-col select-none shrink-0 h-full overflow-hidden lg:shadow-none animate-slide-left lg:animate-none ${
-                  isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+                  isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
                 }`
           }`}
         >
@@ -933,22 +935,22 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             <div
               onPointerDown={handleResizePointerDown}
               className={`h-3 sm:h-2 w-full hover:bg-blue-500/80 cursor-ns-resize touch-none transition-colors shrink-0 group flex items-center justify-center ${
-                isLight ? 'bg-[#F1F5F9]' : 'bg-neutral-800'
+                isLight ? 'bg-[#AAB1BC]' : 'bg-neutral-800'
               }`}
               title="Drag to resize bottom tracer height"
             >
-              <div className={`w-12 h-0.5 rounded-full group-hover:bg-[#2563EB] ${isLight ? 'bg-[#CBD5E1]' : 'bg-neutral-600'}`} />
+              <div className={`w-12 h-0.5 rounded-full group-hover:bg-[#1D4ED8] ${isLight ? 'bg-[#9199A6]' : 'bg-neutral-600'}`} />
             </div>
           )}
           {renderHeader()}
-          <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
+          <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center ${isLight ? 'text-[#2D3644]' : 'text-neutral-400'}`}>
             <div className={`w-9 h-9 rounded-full flex items-center justify-center mb-2 ${
-              isLight ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]' : 'bg-neutral-900 text-blue-500'
+              isLight ? 'bg-[#9DBDF0] text-[#1D4ED8] border border-[#5E8FE0]' : 'bg-neutral-900 text-blue-500'
             }`}>
               <Sliders size={16} />
             </div>
-            <p className={`text-xs font-semibold mb-1 ${isLight ? 'text-[#18181B]' : 'text-neutral-200'}`}>Node Tracer is Ready</p>
-            <p className={`text-[11px] max-w-xs leading-relaxed ${isLight ? 'text-[#64748B]' : 'text-neutral-500'}`}>
+            <p className={`text-xs font-semibold mb-1 ${isLight ? 'text-[#111318]' : 'text-neutral-200'}`}>Node Tracer is Ready</p>
+            <p className={`text-[11px] max-w-xs leading-relaxed ${isLight ? 'text-[#2D3644]' : 'text-neutral-500'}`}>
               Click on any vertex in the canvas to trace its connections, inspect value weights, and run step-by-step algorithms.
             </p>
           </div>
@@ -966,18 +968,18 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         data-tour="inspector-panel"
         style={{ height: `${bottomHeight}px` }}
         className={`w-full max-h-dock-viewport short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden animate-slide-up ${
-          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
         }`}
       >
         {/* Top Resize Handle (Pointer Events for Mouse, Touch, Stylus) */}
         <div
           onPointerDown={handleResizePointerDown}
           className={`h-3 sm:h-2 w-full hover:bg-blue-500/80 cursor-ns-resize touch-none transition-colors shrink-0 group flex items-center justify-center ${
-            isLight ? 'bg-[#F1F5F9]' : 'bg-neutral-800'
+            isLight ? 'bg-[#AAB1BC]' : 'bg-neutral-800'
           }`}
           title="Drag to resize bottom tracer height"
         >
-          <div className={`w-12 h-0.5 rounded-full group-hover:bg-[#2563EB] ${isLight ? 'bg-[#CBD5E1]' : 'bg-neutral-600'}`} />
+          <div className={`w-12 h-0.5 rounded-full group-hover:bg-[#1D4ED8] ${isLight ? 'bg-[#9199A6]' : 'bg-neutral-600'}`} />
         </div>
 
         {renderHeader()}
@@ -991,11 +993,11 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               {selectedEdgesCount > 0 && renderBatchEdgesWeightCard()}
               {selectedEdgesCount > 0 && renderBatchEdgesColorCard()}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
               }`}>
                 <div className="space-y-1">
-                  <span className={`text-[11px] font-semibold block ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>Selection Summary</span>
-                  <p className={`text-xs font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>{batchSummaryText}</p>
+                  <span className={`text-[11px] font-semibold block ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>Selection Summary</span>
+                  <p className={`text-xs font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>{batchSummaryText}</p>
                 </div>
                 <div className="mt-2">{renderBatchDeleteButton()}</div>
               </div>
@@ -1006,12 +1008,12 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[920px]:grid-cols-4 gap-2.5 2xl:gap-4 min-h-full items-stretch">
               {/* Card 1: Identity & Pinning */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                      <Tag size={12} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />
+                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                      <Tag size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />
                       <span>Node Identifier</span>
                     </span>
                     <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded border uppercase font-bold tracking-wider ${typeBadgeStyles}`}>
@@ -1020,20 +1022,22 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                   </div>
                   <input
                     type="text"
+                    data-history-input="true"
+                    data-history-role="inspector-node-label"
                     value={selectedNode.label}
                     onChange={e => onUpdateNode(selectedNode.id, { label: e.target.value })}
-                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-[#2563EB] ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-[#1D4ED8] ${
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
                     }`}
                     placeholder="e.g. 1, A, true, Root"
                   />
                   <div className="flex items-center gap-1 flex-wrap mb-2">
-                    <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Presets:</span>
+                    <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Presets:</span>
                     <button
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { label: '1' })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
                       }`}
                     >
                       Int ('1')
@@ -1042,7 +1046,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { label: 'A' })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
                       }`}
                     >
                       Char ('A')
@@ -1051,7 +1055,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { label: selectedNode.label === 'true' ? 'false' : 'true' })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-amber-950/40 border-amber-800/40 text-amber-300 hover:bg-amber-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-amber-950/40 border-amber-800/40 text-amber-300 hover:bg-amber-900/50'
                       }`}
                     >
                       Bool
@@ -1060,7 +1064,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { label: 'Node' })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
                       }`}
                     >
                       String
@@ -1071,12 +1075,12 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Card 2: Value & Hierarchy */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                      <Scale size={12} className={isLight ? 'text-[#2563EB]' : 'text-indigo-400'} />
+                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                      <Scale size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-indigo-400'} />
                       <span>Node Weight / Value</span>
                     </span>
                     {weightType && (
@@ -1087,6 +1091,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                   </div>
                   <input
                     type="text"
+                    data-history-input="true"
+                    data-history-role="inspector-node-weight"
                     value={selectedNode.weight ?? selectedNode.value ?? ''}
                     placeholder="e.g. 12, 'A', score, true"
                     onChange={e => {
@@ -1099,17 +1105,17 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         value: resolved,
                       });
                     }}
-                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-[#2563EB] ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-[#1D4ED8] ${
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
                     }`}
                   />
                   <div className="flex items-center gap-1 flex-wrap mb-2">
-                    <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Presets:</span>
+                    <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Presets:</span>
                     <button
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { weight: 10, value: 10 })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
                       }`}
                     >
                       Int (10)
@@ -1118,7 +1124,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { weight: 'A', value: 'A' })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
                       }`}
                     >
                       Char ('A')
@@ -1127,7 +1133,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { weight: 'val', value: 'val' })}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
                       }`}
                     >
                       Text
@@ -1137,7 +1143,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         type="button"
                         onClick={() => onUpdateNode(selectedNode.id, { weight: undefined, value: undefined })}
                         className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
-                          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
+                          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
                         }`}
                       >
                         Clear
@@ -1151,33 +1157,33 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                   type="button"
                   onClick={() => onSetTreeRoot(selectedNode.id)}
                   className={`w-full py-1.5 px-2 border text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 font-medium mt-2 cursor-pointer ${
-                    isLight ? 'bg-[#FFFFFF] hover:bg-[#EFF6FF] hover:border-[#2563EB] hover:text-[#2563EB] border-[#E2E8F0] text-[#18181B]' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
+                    isLight ? 'bg-[#C5CBD3] hover:bg-[#9DBDF0] hover:border-[#1D4ED8] hover:text-[#1D4ED8] border-[#8E97A4] text-[#111318]' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
                   }`}
                 >
-                  <GitBranch size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-400'} />
+                  <GitBranch size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-emerald-400'} />
                   <span>Set as Tree Root</span>
                 </button>
               </div>
 
               {/* Card 3: Connections & Algorithm Traversal */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                      <Network size={12} className={isLight ? 'text-[#2563EB]' : 'text-cyan-400'} />
+                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                      <Network size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-cyan-400'} />
                       <span>Connections</span>
                     </span>
                     {settings.isDirected ? (
                       <span className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border ${
-                        isLight ? 'text-[#18181B] bg-[#FFFFFF] border-[#E2E8F0] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
+                        isLight ? 'text-[#111318] bg-[#C5CBD3] border-[#8E97A4] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
                       }`}>
                         In: {nodeConnections.inDegree} | Out: {nodeConnections.outDegree}
                       </span>
                     ) : (
                       <span className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border ${
-                        isLight ? 'text-[#18181B] bg-[#FFFFFF] border-[#E2E8F0] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
+                        isLight ? 'text-[#111318] bg-[#C5CBD3] border-[#8E97A4] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
                       }`}>
                         Degree: {nodeConnections.totalDegree}
                       </span>
@@ -1187,7 +1193,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                   {/* Adjacent Vertices chips with clear directional cues */}
                   <div className="flex flex-wrap gap-1 max-h-16 overflow-y-auto mb-2">
                     {nodeConnections.neighbors.length === 0 ? (
-                      <span className={`text-[10px] italic py-1 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Isolated vertex (0 edges)</span>
+                      <span className={`text-[10px] italic py-1 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Isolated vertex (0 edges)</span>
                     ) : (
                       nodeConnections.neighbors.map((n, idx) => (
                         <button
@@ -1196,21 +1202,21 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                           onClick={() => onSelectNode?.(n.id)}
                           className={`px-2 py-0.5 rounded text-[10.5px] border flex items-center gap-1 font-mono transition-colors group cursor-pointer ${
                             isLight
-                              ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB] text-[#18181B]'
+                              ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8] text-[#111318]'
                               : 'bg-slate-950 border-slate-800 hover:border-blue-500/60 text-slate-200'
                           }`}
                           title={`Click to trace Node ${n.label}`}
                         >
                           {n.dir === 'outgoing' ? (
-                            <ArrowRight size={10} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />
+                            <ArrowRight size={10} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />
                           ) : n.dir === 'incoming' ? (
-                            <ArrowLeft size={10} className={isLight ? 'text-[#2563EB]' : 'text-purple-400'} />
+                            <ArrowLeft size={10} className={isLight ? 'text-[#1D4ED8]' : 'text-purple-400'} />
                           ) : (
-                            <CircleDot size={9} className={isLight ? 'text-[#2563EB]' : 'text-cyan-400'} />
+                            <CircleDot size={9} className={isLight ? 'text-[#1D4ED8]' : 'text-cyan-400'} />
                           )}
-                          <span className={`font-semibold ${isLight ? 'text-[#18181B]' : 'text-white'}`}>{n.label}</span>
+                          <span className={`font-semibold ${isLight ? 'text-[#111318]' : 'text-white'}`}>{n.label}</span>
                           {n.weight !== undefined && (
-                            <span className={`text-[9px] ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>w:{n.weight}</span>
+                            <span className={`text-[9px] ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>w:{n.weight}</span>
                           )}
                         </button>
                       ))
@@ -1220,19 +1226,19 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
                 {/* Quick Algorithm Trace Launcher */}
                 {onRunAlgorithm && (
-                  <div className={`pt-2 border-t ${isLight ? 'border-[#E2E8F0]' : 'border-slate-800/80'}`}>
+                  <div className={`pt-2 border-t ${isLight ? 'border-[#8E97A4]' : 'border-slate-800/80'}`}>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => onRunAlgorithm('bfs', selectedNode.id)}
                         className={`flex-1 py-1.5 px-1.5 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                           isLight
-                            ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]'
+                            ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] text-[#1D4ED8] border-[#5E8FE0]'
                             : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30'
                         }`}
                         title="Run BFS traversal starting from this node"
                       >
-                        <Play size={11} className={isLight ? 'fill-[#2563EB] shrink-0' : 'fill-blue-300 shrink-0'} />
+                        <Play size={11} className={isLight ? 'fill-[#1D4ED8] shrink-0' : 'fill-blue-300 shrink-0'} />
                         <span>Trace BFS</span>
                       </button>
                       <button
@@ -1240,12 +1246,12 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         onClick={() => onRunAlgorithm('dfs', selectedNode.id)}
                         className={`flex-1 py-1.5 px-1.5 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                           isLight
-                            ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]'
+                            ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] text-[#1D4ED8] border-[#5E8FE0]'
                             : 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border-indigo-500/30'
                         }`}
                         title="Run DFS traversal starting from this node"
                       >
-                        <Play size={11} className={isLight ? 'fill-[#2563EB] shrink-0' : 'fill-indigo-300 shrink-0'} />
+                        <Play size={11} className={isLight ? 'fill-[#1D4ED8] shrink-0' : 'fill-indigo-300 shrink-0'} />
                         <span>Trace DFS</span>
                       </button>
                     </div>
@@ -1255,16 +1261,16 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Card 4: Appearance & Actions */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                      <Palette size={12} className={isLight ? 'text-[#2563EB]' : 'text-pink-500'} />
+                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                      <Palette size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-pink-500'} />
                       <span>Node Color</span>
                     </span>
                     <label className={`flex items-center gap-1.5 cursor-pointer px-1.5 py-0.5 rounded border ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                     }`} title="Pick any custom live color">
                       <input
                         type="color"
@@ -1273,7 +1279,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         onChange={e => onUpdateNode(selectedNode.id, { color: (e.target as HTMLInputElement).value })}
                         className="w-3.5 h-3.5 rounded cursor-pointer border-0 bg-transparent p-0 block"
                       />
-                      <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>Custom</span>
+                      <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>Custom</span>
                     </label>
                   </div>
                   <div className="grid grid-cols-5 gap-1.5 mb-2">
@@ -1288,7 +1294,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                             isLight ? 'border-2' : 'border'
                           } ${
                             selectedNode.color === p.color
-                              ? isLight ? 'scale-105 ring-2 ring-[#2563EB]' : 'scale-110 border-white ring-2 ring-blue-500/50'
+                              ? isLight ? 'scale-105 ring-2 ring-[#1D4ED8]' : 'scale-110 border-white ring-2 ring-blue-500/50'
                               : isLight ? 'hover:scale-105' : 'border-slate-800 hover:scale-105'
                           }`}
                           style={{
@@ -1326,16 +1332,16 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[760px]:grid-cols-3 gap-2.5 2xl:gap-4 min-h-full items-stretch">
               {/* Edge Direction */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
               }`}>
                 <div>
-                  <span className={`text-[11px] font-semibold block mb-2 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>Edge Connection</span>
+                  <span className={`text-[11px] font-semibold block mb-2 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>Edge Connection</span>
                   <div className={`p-2 rounded-lg border text-xs font-mono flex items-center justify-between mb-2 ${
-                    isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
+                    isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
                   }`}>
-                    <strong className={isLight ? 'text-[#2563EB]' : 'text-blue-400'}>{selectedEdge.source}</strong>
-                    <span className={isLight ? 'text-[#64748B]' : 'text-slate-500'}>{selectedEdge.directed ? '→' : '—'}</span>
-                    <strong className={isLight ? 'text-[#2563EB]' : 'text-blue-400'}>{selectedEdge.target}</strong>
+                    <strong className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'}>{selectedEdge.source}</strong>
+                    <span className={isLight ? 'text-[#2D3644]' : 'text-slate-500'}>{selectedEdge.directed ? '→' : '—'}</span>
+                    <strong className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'}>{selectedEdge.target}</strong>
                   </div>
                 </div>
                 {settings.isDirected && (
@@ -1348,7 +1354,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       })
                     }
                     className={`w-full py-1.5 px-2 border text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                      isLight ? 'bg-[#FFFFFF] hover:bg-[#EFF6FF] hover:border-[#2563EB] hover:text-[#2563EB] border-[#E2E8F0] text-[#18181B] font-medium' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
+                      isLight ? 'bg-[#C5CBD3] hover:bg-[#9DBDF0] hover:border-[#1D4ED8] hover:text-[#1D4ED8] border-[#8E97A4] text-[#111318] font-medium' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
                     }`}
                   >
                     <ArrowLeftRight size={12} />
@@ -1359,12 +1365,14 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Edge Weight */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
               }`}>
                 <div>
-                  <span className={`text-[11px] font-semibold block mb-2 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>Edge Weight</span>
+                  <span className={`text-[11px] font-semibold block mb-2 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>Edge Weight</span>
                   <input
                     type="text"
+                    data-history-input="true"
+                    data-history-role="inspector-edge-weight"
                     value={selectedEdge.weight ?? ''}
                     placeholder="e.g. 5, cost, inf"
                     onChange={e =>
@@ -1372,19 +1380,19 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         weight: resolveEdgeWeightInput(e.target.value, true),
                       })
                     }
-                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-[#2563EB] ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-[#1D4ED8] ${
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
                     }`}
                   />
                   <div className="flex items-center gap-1 flex-wrap">
-                    <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Quick:</span>
+                    <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Quick:</span>
                     {[1, 5, 10].map(w => (
                       <button
                         type="button"
                         key={w}
                         onClick={() => onUpdateEdge(selectedEdge.id, { weight: w })}
                         className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-                          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+                          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
                         }`}
                       >
                         {w}
@@ -1395,7 +1403,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         type="button"
                         onClick={() => onUpdateEdge(selectedEdge.id, { weight: undefined })}
                         className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors cursor-pointer ${
-                          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
+                          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
                         }`}
                       >
                         Clear
@@ -1407,16 +1415,16 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Edge Color & Delete */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                      <Palette size={12} className={isLight ? 'text-[#2563EB]' : 'text-pink-500'} />
+                    <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                      <Palette size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-pink-500'} />
                       <span>Edge Color</span>
                     </span>
                     <label className={`flex items-center gap-1.5 cursor-pointer px-1.5 py-0.5 rounded border ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                     }`} title="Pick any custom live color">
                       <input
                         type="color"
@@ -1425,7 +1433,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         onChange={e => onUpdateEdge(selectedEdge.id, { color: (e.target as HTMLInputElement).value })}
                         className="w-3.5 h-3.5 rounded cursor-pointer border-0 bg-transparent p-0 block"
                       />
-                      <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>Custom</span>
+                      <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>Custom</span>
                     </label>
                   </div>
                   <div className="grid grid-cols-5 gap-1.5 mb-2">
@@ -1436,8 +1444,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         onClick={() => onUpdateEdge(selectedEdge.id, { color: p.color })}
                         className={`h-6 rounded-lg transition-transform border cursor-pointer ${
                           selectedEdge.color === p.color
-                            ? isLight ? 'scale-105 border-[#2563EB] ring-2 ring-[#2563EB]' : 'scale-110 border-white ring-2 ring-blue-500/50'
-                            : isLight ? 'border-[#E2E8F0] hover:scale-105' : 'border-slate-800 hover:scale-105'
+                            ? isLight ? 'scale-105 border-[#1D4ED8] ring-2 ring-[#1D4ED8]' : 'scale-110 border-white ring-2 ring-blue-500/50'
+                            : isLight ? 'border-[#8E97A4] hover:scale-105' : 'border-slate-800 hover:scale-105'
                         }`}
                         style={{ backgroundColor: isLight ? resolveLightEdgeStroke(p.color) : p.color }}
                         title={p.name}
@@ -1482,7 +1490,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
       <aside
         data-tour="inspector-panel"
         className={`fixed inset-y-0 right-0 z-40 w-[92vw] max-w-sm sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[308px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-l flex flex-col select-none shrink-0 h-full overflow-hidden lg:shadow-none animate-slide-left lg:animate-none transition-colors ${
-        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
       }`}>
       {renderHeader()}
 
@@ -1503,12 +1511,12 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           <>
             {/* Card 1: Identity & Value */}
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                    <Tag size={12} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />
+                  <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                    <Tag size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />
                     <span>Node Identifier</span>
                   </span>
                   <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded border uppercase font-bold tracking-wider ${typeBadgeStyles}`}>
@@ -1517,20 +1525,22 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                 </div>
                 <input
                   type="text"
+                  data-history-input="true"
+                  data-history-role="inspector-node-label"
                   value={selectedNode.label}
                   onChange={e => onUpdateNode(selectedNode.id, { label: e.target.value })}
-                  className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-1.5 border focus:outline-none focus:border-[#2563EB] ${
-                    isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+                  className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-1.5 border focus:outline-none focus:border-[#1D4ED8] ${
+                    isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
                   }`}
                   placeholder="e.g. 1, A, true, Root"
                 />
                 <div className="flex items-center gap-1 flex-wrap">
-                  <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Presets:</span>
+                  <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Presets:</span>
                   <button
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { label: '1' })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
                     }`}
                   >
                     Int ('1')
@@ -1539,7 +1549,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { label: 'A' })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
                     }`}
                   >
                     Char ('A')
@@ -1548,7 +1558,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { label: selectedNode.label === 'true' ? 'false' : 'true' })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-amber-950/40 border-amber-800/40 text-amber-300 hover:bg-amber-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-amber-950/40 border-amber-800/40 text-amber-300 hover:bg-amber-900/50'
                     }`}
                   >
                     Bool
@@ -1557,7 +1567,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { label: 'Node' })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
                     }`}
                   >
                     String
@@ -1566,10 +1576,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               </div>
 
               {/* Node Weight */}
-              <div className={`pt-2 border-t ${isLight ? 'border-[#E2E8F0]' : 'border-slate-800/80'}`}>
+              <div className={`pt-2 border-t ${isLight ? 'border-[#8E97A4]' : 'border-slate-800/80'}`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                    <Scale size={12} className={isLight ? 'text-[#2563EB]' : 'text-indigo-400'} />
+                  <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                    <Scale size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-indigo-400'} />
                     <span>Weight / Value</span>
                   </span>
                   {weightType && (
@@ -1580,6 +1590,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                 </div>
                 <input
                   type="text"
+                  data-history-input="true"
+                  data-history-role="inspector-node-weight"
                   value={selectedNode.weight ?? selectedNode.value ?? ''}
                   placeholder="e.g. 10, A, val, true"
                   onChange={e => {
@@ -1592,17 +1604,17 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       value: resolved,
                     });
                   }}
-                  className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-1.5 border focus:outline-none focus:border-[#2563EB] ${
-                    isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+                  className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-1.5 border focus:outline-none focus:border-[#1D4ED8] ${
+                    isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
                   }`}
                 />
                 <div className="flex items-center gap-1 flex-wrap">
-                  <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Presets:</span>
+                  <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Presets:</span>
                   <button
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { weight: 10, value: 10 })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
                     }`}
                   >
                     Int (10)
@@ -1611,7 +1623,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { weight: 'A', value: 'A' })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-purple-950/40 border-purple-800/40 text-purple-300 hover:bg-purple-900/50'
                     }`}
                   >
                     Char ('A')
@@ -1620,7 +1632,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     type="button"
                     onClick={() => onUpdateNode(selectedNode.id, { weight: 'val', value: 'val' })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300 hover:bg-emerald-900/50'
                     }`}
                   >
                     Text
@@ -1630,7 +1642,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       type="button"
                       onClick={() => onUpdateNode(selectedNode.id, { weight: undefined, value: undefined })}
                       className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
-                        isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
+                        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
                       }`}
                     >
                       Clear
@@ -1642,22 +1654,22 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
             {/* Card 2: Graph Connections & Traversal */}
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
               <div className="flex items-center justify-between">
-                <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                  <Network size={12} className={isLight ? 'text-[#2563EB]' : 'text-cyan-400'} />
+                <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                  <Network size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-cyan-400'} />
                   <span>Connections &amp; Degree</span>
                 </span>
                 {settings.isDirected ? (
                   <span className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border ${
-                    isLight ? 'text-[#18181B] bg-[#FFFFFF] border-[#E2E8F0] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
+                    isLight ? 'text-[#111318] bg-[#C5CBD3] border-[#8E97A4] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
                   }`}>
                     In: {nodeConnections.inDegree} | Out: {nodeConnections.outDegree}
                   </span>
                 ) : (
                   <span className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border ${
-                    isLight ? 'text-[#18181B] bg-[#FFFFFF] border-[#E2E8F0] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
+                    isLight ? 'text-[#111318] bg-[#C5CBD3] border-[#8E97A4] font-medium' : 'text-slate-400 bg-slate-950 border-slate-800'
                   }`}>
                     Deg: {nodeConnections.totalDegree}
                   </span>
@@ -1666,10 +1678,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Neighbor Chips */}
               <div className="space-y-1">
-                <span className={`text-[10px] block ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Adjacent Vertices:</span>
+                <span className={`text-[10px] block ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Adjacent Vertices:</span>
                 <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
                   {nodeConnections.neighbors.length === 0 ? (
-                    <span className={`text-[10px] italic py-1 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>No connected edges (Isolated)</span>
+                    <span className={`text-[10px] italic py-1 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>No connected edges (Isolated)</span>
                   ) : (
                     nodeConnections.neighbors.map((n, idx) => (
                       <button
@@ -1678,21 +1690,21 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         onClick={() => onSelectNode?.(n.id)}
                         className={`px-2 py-0.5 rounded text-[10.5px] border flex items-center gap-1 font-mono transition-colors cursor-pointer ${
                           isLight
-                            ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB] text-[#18181B]'
+                            ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8] text-[#111318]'
                             : 'bg-slate-950 border-slate-800 hover:border-blue-500/60 text-slate-200'
                         }`}
                         title={`Click to trace Node ${n.label}`}
                       >
                         {n.dir === 'outgoing' ? (
-                          <ArrowRight size={10} className={isLight ? 'text-[#2563EB]' : 'text-blue-400'} />
+                          <ArrowRight size={10} className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'} />
                         ) : n.dir === 'incoming' ? (
-                          <ArrowLeft size={10} className={isLight ? 'text-[#2563EB]' : 'text-purple-400'} />
+                          <ArrowLeft size={10} className={isLight ? 'text-[#1D4ED8]' : 'text-purple-400'} />
                         ) : (
-                          <CircleDot size={9} className={isLight ? 'text-[#2563EB]' : 'text-cyan-400'} />
+                          <CircleDot size={9} className={isLight ? 'text-[#1D4ED8]' : 'text-cyan-400'} />
                         )}
-                        <span className={`font-semibold ${isLight ? 'text-[#18181B]' : 'text-white'}`}>{n.label}</span>
+                        <span className={`font-semibold ${isLight ? 'text-[#111318]' : 'text-white'}`}>{n.label}</span>
                         {n.weight !== undefined && (
-                          <span className={`text-[9px] ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>w:{n.weight}</span>
+                          <span className={`text-[9px] ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>w:{n.weight}</span>
                         )}
                       </button>
                     ))
@@ -1702,20 +1714,20 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Quick Algorithm Trace */}
               {onRunAlgorithm && (
-                <div className={`pt-2 border-t ${isLight ? 'border-[#E2E8F0]' : 'border-slate-800/80'}`}>
-                  <span className={`text-[10px] block mb-1.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Launch Traversal from this Node:</span>
+                <div className={`pt-2 border-t ${isLight ? 'border-[#8E97A4]' : 'border-slate-800/80'}`}>
+                  <span className={`text-[10px] block mb-1.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Launch Traversal from this Node:</span>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => onRunAlgorithm('bfs', selectedNode.id)}
                       className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         isLight
-                          ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]'
+                          ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] text-[#1D4ED8] border-[#5E8FE0]'
                           : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30'
                       }`}
                       title="Run BFS traversal starting from this node"
                     >
-                      <Play size={11} className={isLight ? 'fill-[#2563EB]' : 'fill-blue-300'} />
+                      <Play size={11} className={isLight ? 'fill-[#1D4ED8]' : 'fill-blue-300'} />
                       <span>Trace BFS</span>
                     </button>
                     <button
@@ -1723,12 +1735,12 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       onClick={() => onRunAlgorithm('dfs', selectedNode.id)}
                       className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         isLight
-                          ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]'
+                          ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] text-[#1D4ED8] border-[#5E8FE0]'
                           : 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border-indigo-500/30'
                       }`}
                       title="Run DFS traversal starting from this node"
                     >
-                      <Play size={11} className={isLight ? 'fill-[#2563EB]' : 'fill-indigo-300'} />
+                      <Play size={11} className={isLight ? 'fill-[#1D4ED8]' : 'fill-indigo-300'} />
                       <span>Trace DFS</span>
                     </button>
                   </div>
@@ -1738,15 +1750,15 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
             {/* Card 3: Color & Hierarchy */}
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
               <div className="flex items-center justify-between">
-                <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                  <Palette size={12} className={isLight ? 'text-[#2563EB]' : 'text-pink-500'} />
+                <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                  <Palette size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-pink-500'} />
                   <span>Node Color</span>
                 </span>
                 <label className={`flex items-center gap-1.5 cursor-pointer px-1.5 py-0.5 rounded border ${
-                  isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                  isLight ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                 }`} title="Pick any custom live color">
                   <input
                     type="color"
@@ -1755,7 +1767,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     onChange={e => onUpdateNode(selectedNode.id, { color: (e.target as HTMLInputElement).value })}
                     className="w-3.5 h-3.5 rounded cursor-pointer border-0 bg-transparent p-0 block"
                   />
-                  <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>Custom</span>
+                  <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>Custom</span>
                 </label>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
@@ -1770,7 +1782,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                         isLight ? 'border-2' : 'border'
                       } ${
                         selectedNode.color === p.color
-                          ? isLight ? 'scale-105 ring-2 ring-[#2563EB]' : 'scale-110 border-white ring-2 ring-blue-500/50'
+                          ? isLight ? 'scale-105 ring-2 ring-[#1D4ED8]' : 'scale-110 border-white ring-2 ring-blue-500/50'
                           : isLight ? 'hover:scale-105' : 'border-slate-800 hover:scale-105'
                       }`}
                       style={{
@@ -1788,10 +1800,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                 type="button"
                 onClick={() => onSetTreeRoot(selectedNode.id)}
                 className={`w-full py-1.5 px-2 border text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 font-medium cursor-pointer ${
-                  isLight ? 'bg-[#FFFFFF] hover:bg-[#EFF6FF] hover:border-[#2563EB] hover:text-[#2563EB] border-[#E2E8F0] text-[#18181B]' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
+                  isLight ? 'bg-[#C5CBD3] hover:bg-[#9DBDF0] hover:border-[#1D4ED8] hover:text-[#1D4ED8] border-[#8E97A4] text-[#111318]' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
                 }`}
               >
-                <GitBranch size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-400'} />
+                <GitBranch size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-emerald-400'} />
                 <span>Set as Tree Root</span>
               </button>
             </div>
@@ -1815,15 +1827,15 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         {selectedEdge && (
           <div className="space-y-3">
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
-              <span className={`text-[11px] font-semibold block ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>Edge Connection</span>
+              <span className={`text-[11px] font-semibold block ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>Edge Connection</span>
               <div className={`p-2 rounded-lg border text-xs font-mono flex items-center justify-between ${
-                isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
+                isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
               }`}>
-                <strong className={isLight ? 'text-[#2563EB]' : 'text-blue-400'}>{selectedEdge.source}</strong>
-                <span className={isLight ? 'text-[#64748B]' : 'text-slate-500'}>{selectedEdge.directed ? '→' : '—'}</span>
-                <strong className={isLight ? 'text-[#2563EB]' : 'text-blue-400'}>{selectedEdge.target}</strong>
+                <strong className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'}>{selectedEdge.source}</strong>
+                <span className={isLight ? 'text-[#2D3644]' : 'text-slate-500'}>{selectedEdge.directed ? '→' : '—'}</span>
+                <strong className={isLight ? 'text-[#1D4ED8]' : 'text-blue-400'}>{selectedEdge.target}</strong>
               </div>
               {settings.isDirected && (
                 <button
@@ -1835,7 +1847,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     })
                   }
                   className={`w-full py-1.5 px-2 border text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                    isLight ? 'bg-[#FFFFFF] hover:bg-[#EFF6FF] hover:border-[#2563EB] hover:text-[#2563EB] border-[#E2E8F0] text-[#18181B] font-medium' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
+                    isLight ? 'bg-[#C5CBD3] hover:bg-[#9DBDF0] hover:border-[#1D4ED8] hover:text-[#1D4ED8] border-[#8E97A4] text-[#111318] font-medium' : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
                   }`}
                 >
                   <ArrowLeftRight size={12} />
@@ -1845,11 +1857,13 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             </div>
 
             <div className={`border rounded-xl p-3 space-y-2 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
-              <span className={`text-[11px] font-semibold block ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>Edge Weight</span>
+              <span className={`text-[11px] font-semibold block ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>Edge Weight</span>
               <input
                 type="text"
+                data-history-input="true"
+                data-history-role="inspector-edge-weight"
                 value={selectedEdge.weight ?? ''}
                 placeholder="e.g. 5, cost, inf"
                 onChange={e =>
@@ -1857,19 +1871,19 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     weight: resolveEdgeWeightInput(e.target.value, true),
                   })
                 }
-                className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-[#2563EB] ${
-                  isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] placeholder:text-[#64748B]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
+                className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-[#1D4ED8] ${
+                  isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] placeholder:text-[#2D3644]' : 'bg-[var(--bg-main)] border-[var(--border-color)] text-[var(--text-primary)] placeholder:text-slate-500'
                 }`}
               />
               <div className="flex items-center gap-1 flex-wrap">
-                <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#64748B]' : 'text-slate-500'}`}>Quick:</span>
+                <span className={`text-[10px] mr-0.5 ${isLight ? 'text-[#2D3644]' : 'text-slate-500'}`}>Quick:</span>
                 {[1, 5, 10].map(w => (
                   <button
                     type="button"
                     key={w}
                     onClick={() => onUpdateEdge(selectedEdge.id, { weight: w })}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] hover:border-[#1D4ED8] hover:bg-[#9DBDF0] hover:text-[#1D4ED8]' : 'bg-blue-950/40 border-blue-800/40 text-blue-300 hover:bg-blue-900/50'
                     }`}
                   >
                     {w}
@@ -1880,7 +1894,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     type="button"
                     onClick={() => onUpdateEdge(selectedEdge.id, { weight: undefined })}
                     className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors cursor-pointer ${
-                      isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
+                      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]' : 'bg-red-950/40 border-red-800/40 text-red-300 hover:bg-red-900/50'
                     }`}
                   >
                     Clear
@@ -1890,15 +1904,15 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             </div>
 
             <div className={`border rounded-xl p-3 space-y-2 ${
-              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}>
               <div className="flex items-center justify-between">
-                <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#18181B]' : 'text-slate-300'}`}>
-                  <Palette size={12} className={isLight ? 'text-[#2563EB]' : 'text-pink-500'} />
+                <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-[#111318]' : 'text-slate-300'}`}>
+                  <Palette size={12} className={isLight ? 'text-[#1D4ED8]' : 'text-pink-500'} />
                   <span>Edge Color</span>
                 </span>
                 <label className={`flex items-center gap-1.5 cursor-pointer px-1.5 py-0.5 rounded border ${
-                  isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#2563EB]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                  isLight ? 'bg-[#C5CBD3] border-[#8E97A4] hover:border-[#1D4ED8]' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                 }`} title="Pick any custom live color">
                   <input
                     type="color"
@@ -1907,7 +1921,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     onChange={e => onUpdateEdge(selectedEdge.id, { color: (e.target as HTMLInputElement).value })}
                     className="w-3.5 h-3.5 rounded cursor-pointer border-0 bg-transparent p-0 block"
                   />
-                  <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#64748B]' : 'text-slate-400'}`}>Custom</span>
+                  <span className={`text-[9.5px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-slate-400'}`}>Custom</span>
                 </label>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
@@ -1918,8 +1932,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     onClick={() => onUpdateEdge(selectedEdge.id, { color: p.color })}
                     className={`h-6 rounded-lg transition-transform border cursor-pointer ${
                       selectedEdge.color === p.color
-                        ? isLight ? 'scale-105 border-[#2563EB] ring-2 ring-[#2563EB]' : 'scale-110 border-white ring-2 ring-blue-500/50'
-                        : isLight ? 'border-[#E2E8F0] hover:scale-105' : 'border-slate-800 hover:scale-105'
+                        ? isLight ? 'scale-105 border-[#1D4ED8] ring-2 ring-[#1D4ED8]' : 'scale-110 border-white ring-2 ring-blue-500/50'
+                        : isLight ? 'border-[#8E97A4] hover:scale-105' : 'border-slate-800 hover:scale-105'
                     }`}
                     style={{ backgroundColor: isLight ? resolveLightEdgeStroke(p.color) : p.color }}
                     title={p.name}

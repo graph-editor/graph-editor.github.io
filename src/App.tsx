@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   GraphData,
   GraphNode,
@@ -26,7 +26,7 @@ import { LeftPanel } from './components/LeftPanel';
 import { Canvas, CanvasHandle } from './components/Canvas';
 import { BottomStatusBar } from './components/BottomStatusBar';
 import { WhiteboardToolbar } from './components/WhiteboardToolbar';
-import { useGraphHistory } from './hooks/useGraphHistory';
+import { useGraphHistory, HistoryState } from './hooks/useGraphHistory';
 import { parseGraphFromHash } from './utils/share';
 import { loadSavedState, saveStateToStorage, SavedGraphState } from './utils/storage';
 import { Link2 } from 'lucide-react';
@@ -108,6 +108,30 @@ function getRequestedDemoKey(): string | null {
   if (typeof window === 'undefined') return null;
   const demo = new URLSearchParams(window.location.search).get('demo')?.toLowerCase() ?? null;
   return demo && DEMO_PRESETS[demo] ? demo : null;
+}
+
+function computeTextDiffRange(prevText: string, nextText: string): {
+  oldSpan: number;
+  newSpan: number;
+  caretPos: number;
+} {
+  let prefix = 0;
+  const minLen = Math.min(prevText.length, nextText.length);
+  while (prefix < minLen && prevText.charCodeAt(prefix) === nextText.charCodeAt(prefix)) {
+    prefix++;
+  }
+  let suffix = 0;
+  while (
+    suffix < minLen - prefix &&
+    prevText.charCodeAt(prevText.length - 1 - suffix) === nextText.charCodeAt(nextText.length - 1 - suffix)
+  ) {
+    suffix++;
+  }
+  return {
+    oldSpan: prevText.length - prefix - suffix,
+    newSpan: nextText.length - prefix - suffix,
+    caretPos: Math.max(0, nextText.length - suffix),
+  };
 }
 
 export function App() {
@@ -231,9 +255,16 @@ export function App() {
 
   // Undo / Redo History Stack
   const { canUndo, canRedo, pushState, undo, redo, initHistory } = useGraphHistory();
+  const [hasPendingHistory, setHasPendingHistory] = useState(false);
   const rawTextDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rawTextMaxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noteDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingHistorySnapshotRef = useRef<HistoryState | null>(null);
+  const pendingCaretRestoreRef = useRef<{
+    el: HTMLInputElement | HTMLTextAreaElement;
+    caretPos: number;
+  } | null>(null);
 
   useEffect(() => {
     if (isElectron) return;
@@ -412,47 +443,210 @@ export function App() {
   const [algorithmSteps, setAlgorithmSteps] = useState<AlgorithmStep[] | null>(null);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
 
+  const clearPendingTextDebounceTimers = useCallback(() => {
+    if (rawTextDebounceTimerRef.current) {
+      clearTimeout(rawTextDebounceTimerRef.current);
+      rawTextDebounceTimerRef.current = null;
+    }
+    if (rawTextMaxWaitTimerRef.current) {
+      clearTimeout(rawTextMaxWaitTimerRef.current);
+      rawTextMaxWaitTimerRef.current = null;
+    }
+    if (noteDebounceTimerRef.current) {
+      clearTimeout(noteDebounceTimerRef.current);
+      noteDebounceTimerRef.current = null;
+    }
+    if (textDebounceTimerRef.current) {
+      clearTimeout(textDebounceTimerRef.current);
+      textDebounceTimerRef.current = null;
+    }
+    pendingHistorySnapshotRef.current = null;
+    setHasPendingHistory(false);
+  }, []);
+
+  const commitHistory = useCallback(
+    (entry: HistoryState) => {
+      clearPendingTextDebounceTimers();
+      pushState(entry);
+    },
+    [clearPendingTextDebounceTimers, pushState]
+  );
+
+  const flushPendingTextHistory = useCallback(() => {
+    const pending = pendingHistorySnapshotRef.current;
+    const hasTimer = Boolean(
+      rawTextDebounceTimerRef.current ||
+      rawTextMaxWaitTimerRef.current ||
+      noteDebounceTimerRef.current ||
+      textDebounceTimerRef.current
+    );
+    clearPendingTextDebounceTimers();
+    if (pending) {
+      pushState(pending);
+    } else if (hasTimer) {
+      const s = stateRef.current;
+      pushState({
+        data: s.data,
+        settings: s.settings,
+        rawText: s.rawText,
+        tabs: s.tabs,
+        activeTabId: s.activeTabId,
+        notes: s.notes,
+        texts: s.texts,
+        strokes: s.strokes,
+      });
+    }
+  }, [clearPendingTextDebounceTimers, pushState]);
+
+  const applyRestoredHistoryState = useCallback(
+    (
+      targetState: HistoryState,
+      focusedInput: {
+        el: HTMLInputElement | HTMLTextAreaElement;
+        role: string | null;
+        prevValue: string;
+        noteId: string | null;
+      } | null
+    ) => {
+      const prevNodeIdx = selectedNodeId
+        ? data.nodes.findIndex(n => n.id === selectedNodeId)
+        : -1;
+
+      setData(targetState.data);
+      setSettings(targetState.settings);
+      setRawText(targetState.rawText);
+      if (targetState.tabs) setTabs(targetState.tabs);
+      if (targetState.activeTabId) setActiveTabId(targetState.activeTabId);
+      if (targetState.notes !== undefined) setNotes(targetState.notes);
+      if (targetState.texts !== undefined) setTexts(targetState.texts);
+      if (targetState.strokes !== undefined) setStrokes(targetState.strokes);
+
+      stateRef.current = {
+        ...stateRef.current,
+        data: targetState.data,
+        settings: targetState.settings,
+        rawText: targetState.rawText,
+        tabs: targetState.tabs || stateRef.current.tabs,
+        activeTabId: targetState.activeTabId || stateRef.current.activeTabId,
+        notes: targetState.notes !== undefined ? targetState.notes : stateRef.current.notes,
+        texts: targetState.texts !== undefined ? targetState.texts : stateRef.current.texts,
+        strokes: targetState.strokes !== undefined ? targetState.strokes : stateRef.current.strokes,
+      };
+
+      const role = focusedInput?.role;
+      let nextSelectedNodeId: string | null = null;
+      let nextSelectedEdgeId: string | null = null;
+      let nextSelectedTextId: string | null = null;
+
+      if (role === 'canvas-text' && selectedTextId && targetState.texts?.some(t => t.id === selectedTextId)) {
+        nextSelectedTextId = selectedTextId;
+      } else if (
+        (role === 'inspector-node-label' || role === 'inspector-node-weight') &&
+        selectedNodeId
+      ) {
+        if (targetState.data.nodes.some(n => n.id === selectedNodeId)) {
+          nextSelectedNodeId = selectedNodeId;
+        } else if (
+          prevNodeIdx >= 0 &&
+          targetState.data.nodes.length === data.nodes.length &&
+          targetState.data.nodes[prevNodeIdx]
+        ) {
+          nextSelectedNodeId = targetState.data.nodes[prevNodeIdx].id;
+        }
+      } else if (
+        role === 'inspector-edge-weight' &&
+        selectedEdgeId &&
+        targetState.data.edges.some(e => e.id === selectedEdgeId)
+      ) {
+        nextSelectedEdgeId = selectedEdgeId;
+      }
+
+      setSelectedNodeId(nextSelectedNodeId);
+      setSelectedEdgeId(nextSelectedEdgeId);
+      setSelectedTextId(nextSelectedTextId);
+      setNewlyAddedTextId(null);
+      setSelectedNodeIds([]);
+      setSelectedEdgeIds([]);
+      setAlgorithmSteps(null);
+
+      // Restore caret inside focused history-backed textboxes instead of jumping to end
+      if (focusedInput) {
+        let nextVal: string | null = null;
+        if (role === 'edge-list') {
+          nextVal = targetState.rawText;
+        } else if (role === 'canvas-text' && nextSelectedTextId) {
+          nextVal = targetState.texts?.find(t => t.id === nextSelectedTextId)?.text ?? '';
+        } else if (role === 'note-text' && focusedInput.noteId) {
+          nextVal = targetState.notes?.find(n => n.id === focusedInput.noteId)?.text ?? '';
+        } else if (role === 'note-title' && focusedInput.noteId) {
+          nextVal = targetState.notes?.find(n => n.id === focusedInput.noteId)?.title ?? '';
+        } else if (role === 'inspector-node-label' && nextSelectedNodeId) {
+          nextVal = targetState.data.nodes.find(n => n.id === nextSelectedNodeId)?.label ?? '';
+        } else if (role === 'inspector-node-weight' && nextSelectedNodeId) {
+          const n = targetState.data.nodes.find(node => node.id === nextSelectedNodeId);
+          nextVal = String(n?.weight ?? n?.value ?? '');
+        } else if (role === 'inspector-edge-weight' && nextSelectedEdgeId) {
+          const edge = targetState.data.edges.find(ed => ed.id === nextSelectedEdgeId);
+          nextVal = String(edge?.weight ?? '');
+        }
+
+        if (nextVal !== null && focusedInput.el.type !== 'number') {
+          const { caretPos } = computeTextDiffRange(focusedInput.prevValue, nextVal);
+          pendingCaretRestoreRef.current = { el: focusedInput.el, caretPos };
+        }
+      }
+    },
+    [data.nodes, selectedEdgeId, selectedNodeId, selectedTextId]
+  );
+
+  useLayoutEffect(() => {
+    const pending = pendingCaretRestoreRef.current;
+    if (!pending) return;
+    pendingCaretRestoreRef.current = null;
+    const { el, caretPos } = pending;
+    if (document.activeElement === el && el.isConnected) {
+      try {
+        const clamped = Math.min(caretPos, el.value.length);
+        el.setSelectionRange(clamped, clamped);
+      } catch {}
+    }
+  }, [rawText, texts, notes, data]);
+
+  const captureFocusedHistoryInput = () => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLTextAreaElement ||
+      active instanceof HTMLInputElement
+    ) {
+      if (active.hasAttribute('data-history-input')) {
+        return {
+          el: active,
+          role: active.getAttribute('data-history-role'),
+          prevValue: active.value,
+          noteId: active.getAttribute('data-note-id'),
+        };
+      }
+    }
+    return null;
+  };
+
   const handleUndo = useCallback(() => {
+    const focusedInput = captureFocusedHistoryInput();
+    flushPendingTextHistory();
     const prevState = undo();
     if (prevState) {
-      setData(prevState.data);
-      setSettings(prevState.settings);
-      setRawText(prevState.rawText);
-      if (prevState.tabs) setTabs(prevState.tabs);
-      if (prevState.activeTabId) setActiveTabId(prevState.activeTabId);
-      if (prevState.notes !== undefined) setNotes(prevState.notes);
-      if (prevState.texts !== undefined) setTexts(prevState.texts);
-      if (prevState.strokes !== undefined) setStrokes(prevState.strokes);
-      setSelectedNodeId(null);
-      setSelectedEdgeId(null);
-      setSelectedTextId(null);
-      setNewlyAddedTextId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
-      setAlgorithmSteps(null);
+      applyRestoredHistoryState(prevState, focusedInput);
     }
-  }, [undo]);
+  }, [applyRestoredHistoryState, flushPendingTextHistory, undo]);
 
   const handleRedo = useCallback(() => {
+    const focusedInput = captureFocusedHistoryInput();
+    clearPendingTextDebounceTimers();
     const nextState = redo();
     if (nextState) {
-      setData(nextState.data);
-      setSettings(nextState.settings);
-      setRawText(nextState.rawText);
-      if (nextState.tabs) setTabs(nextState.tabs);
-      if (nextState.activeTabId) setActiveTabId(nextState.activeTabId);
-      if (nextState.notes !== undefined) setNotes(nextState.notes);
-      if (nextState.texts !== undefined) setTexts(nextState.texts);
-      if (nextState.strokes !== undefined) setStrokes(nextState.strokes);
-      setSelectedNodeId(null);
-      setSelectedEdgeId(null);
-      setSelectedTextId(null);
-      setNewlyAddedTextId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
-      setAlgorithmSteps(null);
+      applyRestoredHistoryState(nextState, focusedInput);
     }
-  }, [redo]);
+  }, [applyRestoredHistoryState, clearPendingTextDebounceTimers, redo]);
 
   // Ref to ensure auto-save does not overwrite before initial load finishes
   const isInitialLoadDoneRef = useRef(false);
@@ -572,15 +766,25 @@ export function App() {
 
   // Update text when graph is edited visually (and not running algorithm)
   const syncGraphToText = useCallback((newData: GraphData, newSettings: GraphSettings) => {
+    clearPendingTextDebounceTimers();
     const activeIdx = Math.max(0, tabs.findIndex(t => t.id === activeTabId));
     const text = serializeGraphToCPInput(newData, newSettings, false, tabs.length > 1 ? activeIdx : undefined);
     const nextTabs = tabs.map((t, idx) => idx === activeIdx ? { ...t, text } : t);
     setTabs(nextTabs);
     setRawText(text);
-  }, [tabs, activeTabId]);
+    stateRef.current = {
+      ...stateRef.current,
+      data: newData,
+      settings: newSettings,
+      rawText: text,
+      tabs: nextTabs,
+    };
+    return { text, nextTabs };
+  }, [tabs, activeTabId, clearPendingTextDebounceTimers]);
 
-  // Handle changes in the text editor - strictly preserves existing node positions without jumping
+  // Handle changes in the text editor - preserves node positions and records fine-grained undo checkpoints
   const handleRawTextChange = (text: string) => {
+    const prevText = rawText;
     const activeIdx = Math.max(0, tabs.findIndex(t => t.id === activeTabId));
     const nextTabs = tabs.map((t, idx) => idx === activeIdx ? { ...t, text } : t);
     setTabs(nextTabs);
@@ -606,16 +810,56 @@ export function App() {
     };
     setSettings(nextSettings);
 
+    const snapshot: HistoryState = {
+      data: finalData,
+      settings: nextSettings,
+      rawText: text,
+      tabs: nextTabs,
+      activeTabId,
+    };
+    stateRef.current = {
+      ...stateRef.current,
+      data: finalData,
+      settings: nextSettings,
+      rawText: text,
+      tabs: nextTabs,
+    };
+    pendingHistorySnapshotRef.current = snapshot;
+    setHasPendingHistory(true);
+
+    const lineCountChanged = text.split(/\r?\n/).length !== prevText.split(/\r?\n/).length;
+    const { oldSpan, newSpan } = computeTextDiffRange(prevText, text);
+    const isStructuralOrBulkEdit =
+      lineCountChanged ||
+      Math.max(oldSpan, newSpan) > 1 ||
+      (text === '' && prevText !== '');
+
+    if (isStructuralOrBulkEdit) {
+      commitHistory(snapshot);
+      return;
+    }
+
     if (rawTextDebounceTimerRef.current) {
       clearTimeout(rawTextDebounceTimerRef.current);
     }
     rawTextDebounceTimerRef.current = setTimeout(() => {
-      pushState({ data: finalData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
-    }, 400);
+      commitHistory(snapshot);
+    }, 320);
+
+    if (!rawTextMaxWaitTimerRef.current) {
+      rawTextMaxWaitTimerRef.current = setTimeout(() => {
+        flushPendingTextHistory();
+      }, 950);
+    }
   };
+
+  const handleCommitRawTextHistory = useCallback(() => {
+    flushPendingTextHistory();
+  }, [flushPendingTextHistory]);
 
   // Tab management handlers
   const handleSelectTab = (tabId: string) => {
+    flushPendingTextHistory();
     setActiveTabId(tabId);
     const tab = tabs.find(t => t.id === tabId);
     if (tab) {
@@ -657,7 +901,7 @@ export function App() {
 
     const { data: mergedData } = parseAndMergeTabs(nextTabs, settings, existingNodeMap);
     setData(mergedData);
-    pushState({ data: mergedData, settings, rawText: newText, tabs: nextTabs, activeTabId: newId });
+    commitHistory({ data: mergedData, settings, rawText: newText, tabs: nextTabs, activeTabId: newId });
     setToastMessage(`Added Graph #${nextIdx}`);
     setTimeout(() => setToastMessage(null), 2500);
   };
@@ -698,7 +942,7 @@ export function App() {
     setSelectedTextId(null);
     setNewlyAddedTextId(null);
 
-    pushState({
+    commitHistory({
       data: mergedData,
       settings,
       rawText: activeTab?.text || '',
@@ -724,7 +968,7 @@ export function App() {
     setRawText(newTabs[0].text);
 
     const existingNodeMap = new Map<string, GraphNode>();
-    const { data: mergedData, settings: parsedSettings } = parseAndMergeTabs(newTabs, settings, existingNodeMap);
+    const { data: mergedData } = parseAndMergeTabs(newTabs, settings, existingNodeMap);
     const center = canvasRef.current?.getVisibleCenter();
     const finalData = positionNewNodesPreservingExisting(mergedData, existingNodeMap, settings, center);
 
@@ -738,10 +982,10 @@ export function App() {
     setNewlyAddedTextId(null);
 
     setData(finalData);
-    pushState({ data: finalData, settings, rawText: newTabs[0].text, tabs: newTabs, activeTabId: newTabs[0].id, notes: nextNotes, texts: nextTexts, strokes: nextStrokes });
+    commitHistory({ data: finalData, settings, rawText: newTabs[0].text, tabs: newTabs, activeTabId: newTabs[0].id, notes: nextNotes, texts: nextTexts, strokes: nextStrokes });
     setToastMessage(`Split into ${cases.length} graph tabs`);
     setTimeout(() => setToastMessage(null), 3000);
-  }, [settings, notes, texts, strokes, pushState]);
+  }, [settings, notes, texts, strokes, commitHistory]);
 
   // Toggle explicit N M Header mode
   const handleToggleHeaderMode = (hasHeader: boolean) => {
@@ -755,7 +999,7 @@ export function App() {
     const center = canvasRef.current?.getVisibleCenter();
     const finalData = positionNewNodesPreservingExisting(parsed.data, existingNodeMap, newSettings, center);
     setData(finalData);
-    pushState({ data: finalData, settings: newSettings, rawText });
+    commitHistory({ data: finalData, settings: newSettings, rawText, tabs, activeTabId });
 
     if (finalData.nodes.length > data.nodes.length) {
       const lastNewNode = finalData.nodes[finalData.nodes.length - 1];
@@ -784,11 +1028,14 @@ export function App() {
     const nextText = count !== null && finalData.nodes.length > data.nodes.length
       ? serializeGraphToCPInput(finalData, newSettings, false, tabs.length > 1 ? activeIdx : undefined)
       : rawText;
+    const nextTabs = nextText !== rawText
+      ? tabs.map((t, idx) => idx === activeIdx ? { ...t, text: nextText } : t)
+      : tabs;
     if (nextText !== rawText) {
       setRawText(nextText);
-      setTabs(prev => prev.map((t, idx) => idx === activeIdx ? { ...t, text: nextText } : t));
+      setTabs(nextTabs);
     }
-    pushState({ data: finalData, settings: newSettings, rawText: nextText });
+    commitHistory({ data: finalData, settings: newSettings, rawText: nextText, tabs: nextTabs, activeTabId });
 
     if (finalData.nodes.length > data.nodes.length) {
       const lastNewNode = finalData.nodes[finalData.nodes.length - 1];
@@ -853,10 +1100,9 @@ export function App() {
       nodes: [...data.nodes, newNode],
     };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
     handleSelectNode(newNode.id);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false, tabs.length > 1 ? activeIdx : undefined);
-    pushState({ data: nextData, settings: nextSettings, rawText: text, tabs, activeTabId });
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Add single node by custom label/identifier (e.g. from LeftPanel)
@@ -956,10 +1202,9 @@ export function App() {
       nodes: [...data.nodes, newNode],
     };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
     handleSelectNode(newNode.id);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false, tabs.length > 1 ? activeIdx : undefined);
-    pushState({ data: nextData, settings: nextSettings, rawText: text, tabs, activeTabId });
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
 
     setTimeout(() => {
       canvasRef.current?.ensureNodeVisible(newNode.id);
@@ -984,10 +1229,9 @@ export function App() {
       edges: [...data.edges, newEdge],
     };
     setData(nextData);
-    syncGraphToText(nextData, settings);
+    const { text, nextTabs } = syncGraphToText(nextData, settings);
     setSelectedEdgeId(newEdge.id);
-    const text = serializeGraphToCPInput(nextData, settings, false, tabs.length > 1 ? activeIdx : undefined);
-    pushState({ data: nextData, settings, rawText: text, tabs, activeTabId });
+    commitHistory({ data: nextData, settings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Update Node Position (from dragging - always updates coordinates directly)
@@ -1055,9 +1299,8 @@ export function App() {
         return n;
       });
       const nextData = { ...prev, nodes: nextNodes };
-      syncGraphToText(nextData, settings);
-      const text = serializeGraphToCPInput(nextData, settings, false);
-      pushState({ data: nextData, settings, rawText: text });
+      const { text, nextTabs } = syncGraphToText(nextData, settings);
+      commitHistory({ data: nextData, settings, rawText: text, tabs: nextTabs, activeTabId });
       return nextData;
     });
   };
@@ -1081,12 +1324,11 @@ export function App() {
       });
       const nextNodes = resolveNodeOverlaps(updatedNodes, 16, 28, fixedIds);
       const nextData = { ...prev, nodes: nextNodes };
-      syncGraphToText(nextData, settings);
-      const text = serializeGraphToCPInput(nextData, settings, false);
-      pushState({ data: nextData, settings, rawText: text });
+      const { text, nextTabs } = syncGraphToText(nextData, settings);
+      commitHistory({ data: nextData, settings, rawText: text, tabs: nextTabs, activeTabId });
       return nextData;
     });
-  }, [settings, pushState, syncGraphToText]);
+  }, [settings, activeTabId, commitHistory, syncGraphToText]);
 
   // Node property update
   const handleUpdateNode = (nodeId: string, updates: Partial<GraphNode>) => {
@@ -1151,9 +1393,8 @@ export function App() {
 
     const nextData = { nodes: nextNodes, edges: nextEdges };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false);
-    pushState({ data: nextData, settings: nextSettings, rawText: text });
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
 
     if (selectedNodeId === nodeId && targetId !== nodeId) {
       setSelectedNodeId(targetId);
@@ -1171,10 +1412,9 @@ export function App() {
     const nextEdges = data.edges.filter(e => e.source !== nodeId && e.target !== nodeId);
     const nextData = { nodes: nextNodes, edges: nextEdges };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
     setSelectedNodeId(null);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false);
-    pushState({ data: nextData, settings: nextSettings, rawText: text });
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Edge property update
@@ -1203,9 +1443,8 @@ export function App() {
     });
     const nextData = { ...data, edges: nextEdges };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false);
-    pushState({ data: nextData, settings: nextSettings, rawText: text });
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Delete Edge
@@ -1213,10 +1452,9 @@ export function App() {
     const nextEdges = data.edges.filter(e => e.id !== edgeId);
     const nextData = { ...data, edges: nextEdges };
     setData(nextData);
-    syncGraphToText(nextData, settings);
+    const { text, nextTabs } = syncGraphToText(nextData, settings);
     setSelectedEdgeId(null);
-    const text = serializeGraphToCPInput(nextData, settings, false);
-    pushState({ data: nextData, settings, rawText: text });
+    commitHistory({ data: nextData, settings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Batch Multi-Selection Handlers (Lasso / Ctrl-select)
@@ -1252,10 +1490,9 @@ export function App() {
 
     const nextData = { ...data, nodes: nextNodes };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false);
-    pushState({ data: nextData, settings: nextSettings, rawText: text });
-  }, [selectedNodeIds, selectedNodeId, data, settings, syncGraphToText, pushState]);
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
+  }, [selectedNodeIds, selectedNodeId, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   const handleBatchUpdateEdges = useCallback((updates: Partial<GraphEdge>) => {
     const targetIds = selectedEdgeIds.length > 0 ? selectedEdgeIds : (selectedEdgeId ? [selectedEdgeId] : []);
@@ -1278,10 +1515,9 @@ export function App() {
 
     const nextData = { ...data, edges: nextEdges };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false);
-    pushState({ data: nextData, settings: nextSettings, rawText: text });
-  }, [selectedEdgeIds, selectedEdgeId, data, settings, syncGraphToText, pushState]);
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
+  }, [selectedEdgeIds, selectedEdgeId, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   // Batch Delete: Delete all selected nodes and edges together
   const handleBatchDelete = useCallback(() => {
@@ -1302,16 +1538,15 @@ export function App() {
 
     const nextData = { nodes: nextNodes, edges: nextEdges };
     setData(nextData);
-    syncGraphToText(nextData, nextSettings);
-    const text = serializeGraphToCPInput(nextData, nextSettings, false);
-    pushState({ data: nextData, settings: nextSettings, rawText: text });
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
+    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
 
     setSelectedNodeIds([]);
     setSelectedEdgeIds([]);
     if (selectedNodeId && nodeSet.has(selectedNodeId)) setSelectedNodeId(null);
     if (selectedEdgeId && edgeSet.has(selectedEdgeId)) setSelectedEdgeId(null);
     setIsInspectorOpen(false);
-  }, [selectedNodeIds, selectedEdgeIds, data, settings, syncGraphToText, selectedNodeId, selectedEdgeId, pushState]);
+  }, [selectedNodeIds, selectedEdgeIds, data, settings, activeTabId, syncGraphToText, selectedNodeId, selectedEdgeId, commitHistory]);
 
   // Change indexing mode (0-based vs 1-based)
   const handleToggleIndexMode = () => {
@@ -1320,9 +1555,8 @@ export function App() {
     const nextSettings = { ...settings, isZeroIndexed: nextZero };
     setSettings(nextSettings);
     setData(toggled);
-    const text = serializeGraphToCPInput(toggled, nextSettings, false);
-    setRawText(text);
-    pushState({ data: toggled, settings: nextSettings, rawText: text });
+    const { text, nextTabs } = syncGraphToText(toggled, nextSettings);
+    commitHistory({ data: toggled, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Apply layout
@@ -1338,7 +1572,7 @@ export function App() {
     setData(laidOut);
     setIsPhysicsActive(layout === 'force');
     const text = serializeGraphToCPInput(laidOut, nextSettings, false, tabs.length > 1 ? activeIdx : undefined);
-    pushState({ data: laidOut, settings: nextSettings, rawText: text, tabs, activeTabId });
+    commitHistory({ data: laidOut, settings: nextSettings, rawText: text, tabs, activeTabId });
   };
 
   // Load Preset
@@ -1346,10 +1580,9 @@ export function App() {
     const mergedSettings = { ...settings, ...newSettings, nodeCountPreserved: newSettings.nodeCountPreserved };
     setSettings(mergedSettings);
     setData(newData);
-    syncGraphToText(newData, mergedSettings);
+    const { text, nextTabs } = syncGraphToText(newData, mergedSettings);
     setAlgorithmSteps(null);
-    const text = serializeGraphToCPInput(newData, mergedSettings, false);
-    pushState({ data: newData, settings: mergedSettings, rawText: text });
+    commitHistory({ data: newData, settings: mergedSettings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
   // Clear Graph
@@ -1377,7 +1610,7 @@ export function App() {
       setSelectedNodeIds([]);
       setSelectedEdgeIds([]);
       setAlgorithmSteps(null);
-      pushState({ data: empty, settings: nextSettings, rawText: '', tabs: resetTabs, activeTabId: 'g1', notes: [], texts: [], strokes: [] });
+      commitHistory({ data: empty, settings: nextSettings, rawText: '', tabs: resetTabs, activeTabId: 'g1', notes: [], texts: [], strokes: [] });
     } else {
       // Multiple tabs: clear the active tab's edges & scoped annotations
       const nextTabs = tabs.map((t, idx) => idx === activeIdx ? { ...t, text: '' } : t);
@@ -1400,7 +1633,7 @@ export function App() {
       setSelectedNodeIds([]);
       setSelectedEdgeIds([]);
       setAlgorithmSteps(null);
-      pushState({ data: mergedData, settings: nextSettings, rawText: '', tabs: nextTabs, activeTabId, notes: nextNotes, texts: nextTexts, strokes: nextStrokes });
+      commitHistory({ data: mergedData, settings: nextSettings, rawText: '', tabs: nextTabs, activeTabId, notes: nextNotes, texts: nextTexts, strokes: nextStrokes });
     }
     setToastMessage('Cleared graph');
     setTimeout(() => setToastMessage(null), 2000);
@@ -1470,27 +1703,34 @@ export function App() {
   }, [computeTabAnnotationSpawn, notes, texts, tabs.length, activeGraphIndex, data, settings, rawText, pushState]);
 
   const handleUpdateNote = useCallback((noteId: string, updates: Partial<GraphNote>) => {
-    setNotes(prev => {
-      const nextNotes = prev.map(n => (n.id === noteId ? { ...n, ...updates } : n));
-      if (noteDebounceTimerRef.current) {
-        clearTimeout(noteDebounceTimerRef.current);
-      }
-      noteDebounceTimerRef.current = setTimeout(() => {
-        const s = stateRef.current;
-        pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts });
-      }, 450);
-      return nextNotes;
-    });
-  }, [pushState]);
-
-  const handleCommitNoteHistory = useCallback(() => {
+    const prevNotes = stateRef.current.notes;
+    const nextNotes = prevNotes.map(n => (n.id === noteId ? { ...n, ...updates } : n));
+    setNotes(nextNotes);
+    stateRef.current = { ...stateRef.current, notes: nextNotes };
+    const s = stateRef.current;
+    const snapshot: HistoryState = {
+      data: s.data,
+      settings: s.settings,
+      rawText: s.rawText,
+      tabs: s.tabs,
+      activeTabId: s.activeTabId,
+      notes: nextNotes,
+      texts: s.texts,
+      strokes: s.strokes,
+    };
+    pendingHistorySnapshotRef.current = snapshot;
+    setHasPendingHistory(true);
     if (noteDebounceTimerRef.current) {
       clearTimeout(noteDebounceTimerRef.current);
-      noteDebounceTimerRef.current = null;
     }
-    const s = stateRef.current;
-    pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts });
-  }, [pushState]);
+    noteDebounceTimerRef.current = setTimeout(() => {
+      commitHistory(snapshot);
+    }, 380);
+  }, [commitHistory]);
+
+  const handleCommitNoteHistory = useCallback(() => {
+    flushPendingTextHistory();
+  }, [flushPendingTextHistory]);
 
   const handleDeleteNote = useCallback((noteId: string) => {
     if (noteDebounceTimerRef.current) {
@@ -1544,27 +1784,34 @@ export function App() {
   }, [computeTabAnnotationSpawn, texts, tabs.length, activeGraphIndex, data, settings, rawText, notes, pushState]);
 
   const handleUpdateText = useCallback((textId: string, updates: Partial<GraphTextItem>) => {
-    setTexts(prev => {
-      const nextTexts = prev.map(t => (t.id === textId ? { ...t, ...updates } : t));
-      if (textDebounceTimerRef.current) {
-        clearTimeout(textDebounceTimerRef.current);
-      }
-      textDebounceTimerRef.current = setTimeout(() => {
-        const s = stateRef.current;
-        pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts, strokes: s.strokes });
-      }, 450);
-      return nextTexts;
-    });
-  }, [pushState]);
-
-  const handleCommitTextHistory = useCallback(() => {
+    const prevTexts = stateRef.current.texts;
+    const nextTexts = prevTexts.map(t => (t.id === textId ? { ...t, ...updates } : t));
+    setTexts(nextTexts);
+    stateRef.current = { ...stateRef.current, texts: nextTexts };
+    const s = stateRef.current;
+    const snapshot: HistoryState = {
+      data: s.data,
+      settings: s.settings,
+      rawText: s.rawText,
+      tabs: s.tabs,
+      activeTabId: s.activeTabId,
+      notes: s.notes,
+      texts: nextTexts,
+      strokes: s.strokes,
+    };
+    pendingHistorySnapshotRef.current = snapshot;
+    setHasPendingHistory(true);
     if (textDebounceTimerRef.current) {
       clearTimeout(textDebounceTimerRef.current);
-      textDebounceTimerRef.current = null;
     }
-    const s = stateRef.current;
-    pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts, strokes: s.strokes });
-  }, [pushState]);
+    textDebounceTimerRef.current = setTimeout(() => {
+      commitHistory(snapshot);
+    }, 380);
+  }, [commitHistory]);
+
+  const handleCommitTextHistory = useCallback(() => {
+    flushPendingTextHistory();
+  }, [flushPendingTextHistory]);
 
   const handleDeleteText = useCallback((textId: string) => {
     if (textDebounceTimerRef.current) {
@@ -1770,24 +2017,24 @@ export function App() {
 
       // Handle Undo (Ctrl+Z / Cmd+Z) and Redo (Ctrl+Y / Cmd+Y / Ctrl+Shift+Z / Cmd+Shift+Z)
       const isCtrlOrCmd = e.ctrlKey || e.metaKey;
-      if (isCtrlOrCmd) {
+      if (isCtrlOrCmd && !e.altKey) {
         const key = e.key.toLowerCase();
-        if (key === 'z') {
-          if (!['TEXTAREA', 'INPUT'].includes((e.target as HTMLElement).tagName)) {
-            e.preventDefault();
-            if (e.shiftKey) {
-              handleRedo();
-            } else {
-              handleUndo();
-            }
-            return;
-          }
-        } else if (key === 'y') {
-          if (!['TEXTAREA', 'INPUT'].includes((e.target as HTMLElement).tagName)) {
-            e.preventDefault();
+        const targetEl = e.target as HTMLElement | null;
+        const isEditable = Boolean(targetEl && ['TEXTAREA', 'INPUT'].includes(targetEl.tagName));
+        const isHistoryInput = Boolean(targetEl?.closest('[data-history-input="true"]'));
+        if (key === 'z' && (!isEditable || isHistoryInput)) {
+          e.preventDefault();
+          if (e.shiftKey) {
             handleRedo();
-            return;
+          } else {
+            handleUndo();
           }
+          return;
+        }
+        if (key === 'y' && (!isEditable || isHistoryInput)) {
+          e.preventDefault();
+          handleRedo();
+          return;
         }
       }
 
@@ -1823,9 +2070,8 @@ export function App() {
               ...prev,
               edges: prev.edges.map(e => ({ ...e, directed: nextDirected })),
             };
-            syncGraphToText(nextData, next);
-            const text = serializeGraphToCPInput(nextData, next, false);
-            pushState({ data: nextData, settings: next, rawText: text });
+            const { text, nextTabs } = syncGraphToText(nextData, next);
+            commitHistory({ data: nextData, settings: next, rawText: text, tabs: nextTabs, activeTabId });
             return nextData;
           });
           return next;
@@ -1834,9 +2080,8 @@ export function App() {
         setSettings(s => {
           const nextWeighted = !s.isWeighted;
           const next = { ...s, isWeighted: nextWeighted };
-          syncGraphToText(data, next);
-          const text = serializeGraphToCPInput(data, next, false);
-          pushState({ data, settings: next, rawText: text });
+          const { text, nextTabs } = syncGraphToText(data, next);
+          commitHistory({ data, settings: next, rawText: text, tabs: nextTabs, activeTabId });
           return next;
         });
       } else if (key === ' ') {
@@ -1859,7 +2104,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, syncGraphToText, pushState]);
+  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   const selectedNode = useMemo(() => {
     if (selectedNodeId) return data.nodes.find(n => n.id === selectedNodeId) || null;
@@ -1916,15 +2161,13 @@ export function App() {
                 ...prev,
                 edges: prev.edges.map(e => ({ ...e, directed: s.isDirected! })),
               };
-              syncGraphToText(nextData, merged);
-              const text = serializeGraphToCPInput(nextData, merged, false);
-              pushState({ data: nextData, settings: merged, rawText: text });
+              const { text, nextTabs } = syncGraphToText(nextData, merged);
+              commitHistory({ data: nextData, settings: merged, rawText: text, tabs: nextTabs, activeTabId });
               return nextData;
             });
           } else {
-            syncGraphToText(data, merged);
-            const text = serializeGraphToCPInput(data, merged, false);
-            pushState({ data, settings: merged, rawText: text });
+            const { text, nextTabs } = syncGraphToText(data, merged);
+            commitHistory({ data, settings: merged, rawText: text, tabs: nextTabs, activeTabId });
           }
           setSettings(merged);
         }}
@@ -1957,7 +2200,7 @@ export function App() {
         onOpenDownloadModal={() => openModal('download')}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        canUndo={canUndo}
+        canUndo={canUndo || hasPendingHistory}
         canRedo={canRedo}
         onUndo={handleUndo}
         onRedo={handleRedo}
@@ -1980,6 +2223,7 @@ export function App() {
         <LeftPanel
           rawText={rawText}
           onRawTextChange={handleRawTextChange}
+          onCommitRawTextHistory={handleCommitRawTextHistory}
           data={data}
           settings={settings}
           selectedEdgeId={selectedEdgeId}

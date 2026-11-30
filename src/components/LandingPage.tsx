@@ -179,7 +179,7 @@ const COMPARISON_ROWS = [
 const FAQS = [
   {
     q: 'What whiteboard tools are built into CP Graph Editor?',
-    a: 'Click Pen (P) or Laser (K) right beside Lasso in the top bar. Pen mode includes freehand vector ink, translucent Highlighter markers, and a sweep Stroke Eraser (X) with full Ctrl+Z undo, share-link compression, and PNG/SVG export. Laser mode renders a fading glowing beam (~750ms) ideal for lectures without polluting exports.',
+    a: 'Click Pen (P) or Laser (K) right beside Lasso in the top bar. Pen mode includes freehand vector ink, translucent Highlighter markers, and a sweep Stroke Eraser (X) with full Ctrl+Z undo, share-link compression, and PNG/SVG export. Laser mode behaves like a glowing pen while held and vanishes automatically 3s after you lift your pen or finger.',
   },
   {
     q: 'How do Floating Canvas Text and Canvas Notes work for teaching?',

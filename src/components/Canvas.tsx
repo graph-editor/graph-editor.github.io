@@ -401,7 +401,7 @@ const CANVAS_THEME_PALETTES: Record<ThemeMode, CanvasPalette> = {
     lassoBadgeFill: LIGHT_PAPER_INK_PALETTE.primaryBlue,
     lassoBadgeStroke: LIGHT_PAPER_INK_PALETTE.surfaceElevated,
     lassoDotStroke: LIGHT_PAPER_INK_PALETTE.surfaceElevated,
-    toastClass: 'bg-[#FFFFFF] text-[#18181B] border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.06)]',
+    toastClass: 'bg-[#C5CBD3] text-[#111318] border-[#8E97A4] shadow-[0_1px_3px_rgba(15,23,42,0.06)]',
   },
   dark: {
     bg: '#1e1e1d',
@@ -441,7 +441,7 @@ const CANVAS_THEME_PALETTES: Record<ThemeMode, CanvasPalette> = {
     edgeHover: '#38bdf8',
     edgeSelect: '#38bdf8',
     badgeFill: '#0b0f19',
-    badgeStrokeDefault: '#475569',
+    badgeStrokeDefault: '#2D3644',
     badgeStrokeSelect: '#38bdf8',
     badgeTextDefault: '#f8fafc',
     badgeTextSelect: '#38bdf8',
@@ -607,7 +607,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
   const isLaseringRef = useRef(false);
   const laserStrokeIdRef = useRef(0);
-  const laserTrailRef = useRef<{ x: number; y: number; t: number; strokeId: number }[]>([]);
+  const laserTrailRef = useRef<{ x: number; y: number; strokeId: number }[]>([]);
+  const laserLastDetachedAtRef = useRef<number | null>(null);
   const laserClickPulseRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const laserHoverPosRef = useRef<{ x: number; y: number } | null>(null);
   const laserRafRef = useRef<number | null>(null);
@@ -689,7 +690,12 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     if (activeTool !== 'eraser' && eraserCursorRef.current) {
       eraserCursorRef.current.setAttribute('opacity', '0');
     }
-    isLaseringRef.current = false;
+    if (isLaseringRef.current) {
+      isLaseringRef.current = false;
+      if (laserTrailRef.current.length > 0) {
+        laserLastDetachedAtRef.current = performance.now();
+      }
+    }
     if (activeTool !== 'laser') {
       laserHoverPosRef.current = null;
     }
@@ -721,11 +727,27 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         typeof window !== 'undefined' &&
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const lifetime = reducedMotion ? 520 : 750;
+      const vanishDelayMs = 3000;
+      const fadeDurationMs = reducedMotion ? 200 : 480;
       const pulseLife = 460;
 
-      const alive = laserTrailRef.current.filter(p => now - p.t < lifetime);
-      laserTrailRef.current = alive;
+      // Stay completely solid while pen/finger touches canvas (behaves as pen);
+      // start 3s countdown only after user detaches from canvas.
+      let strokeAlpha = 1;
+      if (!isLaseringRef.current && laserTrailRef.current.length > 0 && laserLastDetachedAtRef.current !== null) {
+        const elapsedSinceDetach = now - laserLastDetachedAtRef.current;
+        if (elapsedSinceDetach >= vanishDelayMs) {
+          laserTrailRef.current = [];
+          laserLastDetachedAtRef.current = null;
+          strokeAlpha = 0;
+        } else if (elapsedSinceDetach > vanishDelayMs - fadeDurationMs) {
+          strokeAlpha = Math.max(
+            0,
+            1 - (elapsedSinceDetach - (vanishDelayMs - fadeDurationMs)) / fadeDurationMs
+          );
+        }
+      }
+
       if (laserClickPulseRef.current && now - laserClickPulseRef.current.t >= pulseLife) {
         laserClickPulseRef.current = null;
       }
@@ -733,38 +755,84 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       const vt = viewTransformRef.current;
       const pal = resolveLaserPalette(laserColorRef.current);
 
-      // Draw tapered glowing laser beam segments
-      if (alive.length >= 2) {
+      // Draw smooth continuous pen-style laser strokes grouped by strokeId
+      if (laserTrailRef.current.length > 0 && strokeAlpha > 0) {
+        const strokeGroups = new Map<number, { x: number; y: number }[]>();
+        for (const pt of laserTrailRef.current) {
+          let group = strokeGroups.get(pt.strokeId);
+          if (!group) {
+            group = [];
+            strokeGroups.set(pt.strokeId, group);
+          }
+          group.push({ x: pt.x * vt.scale + vt.x, y: pt.y * vt.scale + vt.y });
+        }
+
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        for (let i = 1; i < alive.length; i++) {
-          const p0 = alive[i - 1];
-          const p1 = alive[i];
-          if (p0.strokeId !== p1.strokeId) continue;
-          const age = now - p1.t;
-          const life = Math.max(0, 1 - age / lifetime);
-          const x0 = p0.x * vt.scale + vt.x;
-          const y0 = p0.y * vt.scale + vt.y;
-          const x1 = p1.x * vt.scale + vt.x;
-          const y1 = p1.y * vt.scale + vt.y;
 
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.lineTo(x1, y1);
-          ctx.strokeStyle = `rgba(${pal.rgb}, ${(life * 0.42).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1.5, life * 11);
+        strokeGroups.forEach(pts => {
+          if (pts.length === 1) {
+            const p = pts[0];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${pal.rgb}, ${(0.38 * strokeAlpha).toFixed(3)})`;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = pal.swatch;
+            ctx.globalAlpha = 0.94 * strokeAlpha;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
+            ctx.fillStyle = pal.core;
+            ctx.globalAlpha = 0.92 * strokeAlpha;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          const traceSmoothPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            if (pts.length === 2) {
+              ctx.lineTo(pts[1].x, pts[1].y);
+            } else {
+              for (let i = 1; i < pts.length - 1; i++) {
+                const midX = (pts[i].x + pts[i + 1].x) / 2;
+                const midY = (pts[i].y + pts[i + 1].y) / 2;
+                ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+              }
+              const lastPt = pts[pts.length - 1];
+              ctx.lineTo(lastPt.x, lastPt.y);
+            }
+          };
+
+          // Outer neon halo
+          traceSmoothPath();
+          ctx.strokeStyle = `rgba(${pal.rgb}, ${(0.36 * strokeAlpha).toFixed(3)})`;
+          ctx.lineWidth = 10.5;
+          ctx.globalAlpha = 1;
           ctx.stroke();
 
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.lineTo(x1, y1);
+          // Saturated vivid presenter pen stroke
+          traceSmoothPath();
+          ctx.strokeStyle = pal.swatch;
+          ctx.lineWidth = 4.4;
+          ctx.globalAlpha = 0.94 * strokeAlpha;
+          ctx.stroke();
+
+          // Crisp laser center core
+          traceSmoothPath();
           ctx.strokeStyle = pal.core;
-          ctx.globalAlpha = Math.min(1, life * 0.95);
-          ctx.lineWidth = Math.max(0.75, life * 4);
+          ctx.lineWidth = 1.6;
+          ctx.globalAlpha = 0.9 * strokeAlpha;
           ctx.stroke();
           ctx.globalAlpha = 1;
-        }
+        });
+
         ctx.restore();
       }
 
@@ -785,7 +853,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       }
 
       // Draw crisp glowing pointer dot when actively beaming or hovering in Laser tool
-      const lastTrail = alive.length > 0 && now - alive[alive.length - 1].t < 120 ? alive[alive.length - 1] : null;
+      const lastTrail =
+        isLaseringRef.current && laserTrailRef.current.length > 0
+          ? laserTrailRef.current[laserTrailRef.current.length - 1]
+          : null;
       const head = lastTrail || (activeToolRef.current === 'laser' ? laserHoverPosRef.current : null);
       if (head) {
         const hx = head.x * vt.scale + vt.x;
@@ -806,7 +877,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         ctx.restore();
       }
 
-      if (alive.length > 0 || laserClickPulseRef.current !== null || (activeToolRef.current === 'laser' && laserHoverPosRef.current !== null)) {
+      if (laserTrailRef.current.length > 0 || laserClickPulseRef.current !== null || (activeToolRef.current === 'laser' && laserHoverPosRef.current !== null)) {
         laserRafRef.current = requestAnimationFrame(renderFrame);
       } else {
         laserRafRef.current = null;
@@ -871,8 +942,14 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     if (eraserCursorRef.current) {
       eraserCursorRef.current.setAttribute('opacity', '0');
     }
-    isLaseringRef.current = false;
-  }, []);
+    if (isLaseringRef.current) {
+      isLaseringRef.current = false;
+      if (laserTrailRef.current.length > 0) {
+        laserLastDetachedAtRef.current = performance.now();
+        scheduleLaserRender();
+      }
+    }
+  }, [scheduleLaserRender]);
 
   const startInkStroke = useCallback((world: InkPoint) => {
     isDrawingInkRef.current = true;
@@ -975,9 +1052,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
   const startLaserPoint = useCallback((world: InkPoint) => {
     isLaseringRef.current = true;
+    laserLastDetachedAtRef.current = null;
     const strokeId = ++laserStrokeIdRef.current;
     const now = performance.now();
-    laserTrailRef.current.push({ x: world.x, y: world.y, t: now, strokeId });
+    laserTrailRef.current.push({ x: world.x, y: world.y, strokeId });
     laserClickPulseRef.current = { x: world.x, y: world.y, t: now };
     laserHoverPosRef.current = world;
     scheduleLaserRender();
@@ -986,19 +1064,26 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const appendLaserPoint = useCallback((world: InkPoint) => {
     laserHoverPosRef.current = world;
     if (isLaseringRef.current) {
+      laserLastDetachedAtRef.current = null;
       const pts = laserTrailRef.current;
       const last = pts.length > 0 ? pts[pts.length - 1] : null;
       const minStep = Math.max(1, 1.5 / viewTransformRef.current.scale);
       if (!last || last.strokeId !== laserStrokeIdRef.current || Math.hypot(world.x - last.x, world.y - last.y) >= minStep) {
-        pts.push({ x: world.x, y: world.y, t: performance.now(), strokeId: laserStrokeIdRef.current });
+        pts.push({ x: world.x, y: world.y, strokeId: laserStrokeIdRef.current });
       }
     }
     scheduleLaserRender();
   }, [scheduleLaserRender]);
 
   const finalizeLaserStroke = useCallback(() => {
-    isLaseringRef.current = false;
-  }, []);
+    if (isLaseringRef.current) {
+      isLaseringRef.current = false;
+      if (laserTrailRef.current.length > 0) {
+        laserLastDetachedAtRef.current = performance.now();
+        scheduleLaserRender();
+      }
+    }
+  }, [scheduleLaserRender]);
 
   // Persistent reference to latest selectedNodeIds to avoid stale closures
   const selectedNodeIdsRef = useRef(selectedNodeIds);
@@ -1897,6 +1982,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       if (isLaseringRef.current) {
         finalizeLaserStroke();
       }
+      if (activeToolRef.current === 'laser') {
+        laserHoverPosRef.current = null;
+      }
 
       if (isLassoingRef.current) {
         finalizeLassoSelection();
@@ -1929,11 +2017,24 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       }
     };
 
+    const handleWindowBlur = () => {
+      if (isDrawingInkRef.current) {
+        finalizeInkStroke();
+      }
+      if (isErasingRef.current) {
+        finalizeEraser();
+      }
+      if (isLaseringRef.current) {
+        finalizeLaserStroke();
+      }
+    };
+
     window.addEventListener('mousemove', handleGlobalMouseMove);
     window.addEventListener('mouseup', handleGlobalMouseUp);
     window.addEventListener('touchmove', handleGlobalTouchMove, { passive: false });
     window.addEventListener('touchend', handleGlobalTouchEnd);
     window.addEventListener('touchcancel', handleGlobalTouchEnd);
+    window.addEventListener('blur', handleWindowBlur);
 
     return () => {
       window.removeEventListener('mousemove', handleGlobalMouseMove);
@@ -1941,6 +2042,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       window.removeEventListener('touchmove', handleGlobalTouchMove);
       window.removeEventListener('touchend', handleGlobalTouchEnd);
       window.removeEventListener('touchcancel', handleGlobalTouchEnd);
+      window.removeEventListener('blur', handleWindowBlur);
     };
   }, [
     isPanning,

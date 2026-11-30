@@ -143,7 +143,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       <div
         className={`w-full max-w-lg max-h-modal-viewport rounded-2xl overflow-hidden flex flex-col transition-colors border ${
           isLight
-            ? 'bg-[#FFFFFF] border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.06)] text-[#18181B]'
+            ? 'bg-[#C5CBD3] border-[#8E97A4] shadow-[0_1px_3px_rgba(15,23,42,0.06)] text-[#111318]'
             : 'bg-[var(--bg-surface)]/98 border-[var(--border-color)] shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-[var(--text-primary)] ring-1 ring-white/5'
         }`}
         onClick={e => e.stopPropagation()}
@@ -151,29 +151,29 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         {/* Header */}
         <div
           className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 border-b shrink-0 ${
-            isLight ? 'border-[#E2E8F0] bg-[#FFFFFF]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
+            isLight ? 'border-[#8E97A4] bg-[#C5CBD3]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
           }`}
         >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
-              isLight ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]' : 'bg-[var(--accent-soft-bg)] text-[var(--color-accent)] border-[var(--color-accent)]/35'
+              isLight ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#5E8FE0]' : 'bg-[var(--accent-soft-bg)] text-[var(--color-accent)] border-[var(--color-accent)]/35'
             }`}>
               <Link2 size={15} />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h3 id="share-modal-title" className={`text-sm font-semibold tracking-tight ${isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'}`}>
+                <h3 id="share-modal-title" className={`text-sm font-semibold tracking-tight ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
                   Share Graph Link
                 </h3>
                 <span className={`text-[10.5px] font-mono px-2 py-0.5 rounded-full border shrink-0 ${
                   isLight
-                    ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#64748B]'
+                    ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#2D3644]'
                     : 'bg-neutral-900 border-neutral-800 text-neutral-400'
                 }`}>
                   {data.nodes.length} nodes · {data.edges.length} edges
                 </span>
               </div>
-              <p className={`text-[11px] truncate ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
+              <p className={`text-[11px] truncate ${isLight ? 'text-[#2D3644]' : 'text-neutral-400'}`}>
                 Instant client-side link with embedded graph state
               </p>
             </div>
@@ -184,7 +184,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             aria-label="Close share modal"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isLight
-                ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
+                ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
                 : 'text-neutral-400 hover:text-white hover:bg-neutral-800/80'
             }`}
             title="Close modal (Esc)"
@@ -198,10 +198,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           {/* URL Box Section */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className={`text-[11px] font-semibold tracking-wider uppercase ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
+              <span className={`text-[11px] font-semibold tracking-wider uppercase ${isLight ? 'text-[#2D3644]' : 'text-neutral-400'}`}>
                 Shareable URL
               </span>
-              <span className={`text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
+              <span className={`text-[11px] font-mono ${isLight ? 'text-[#2D3644]' : 'text-neutral-400'}`}>
                 {shareUrl.length} chars · Deflate compressed
               </span>
             </div>
@@ -209,18 +209,18 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <div
               className={`flex items-center gap-2 p-1.5 pl-3 rounded-xl border text-xs font-mono transition-colors ${
                 isLight
-                  ? 'bg-[#F1F5F9] border-[#E2E8F0] focus-within:border-[#2563EB]'
+                  ? 'bg-[#AAB1BC] border-[#8E97A4] focus-within:border-[#1D4ED8]'
                   : 'bg-neutral-900/70 border-neutral-800 focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-500/10'
               }`}
             >
-              <Link2 size={13} className={`shrink-0 ${isLight ? 'text-[#64748B]' : 'text-neutral-500'}`} />
+              <Link2 size={13} className={`shrink-0 ${isLight ? 'text-[#2D3644]' : 'text-neutral-500'}`} />
               <input
                 type="text"
                 readOnly
                 data-testid="share-url-input"
                 value={isGenerating ? 'Generating compressed link...' : shareUrl}
                 className={`flex-1 bg-transparent border-none outline-none truncate select-all text-xs font-mono ${
-                  isLight ? 'text-[#18181B]' : 'text-neutral-200'
+                  isLight ? 'text-[#111318]' : 'text-neutral-200'
                 }`}
                 onClick={e => (e.target as HTMLInputElement).select()}
               />
@@ -229,8 +229,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 disabled={isGenerating}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer active:scale-95 ${
                   copiedLink
-                    ? isLight ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]' : 'bg-emerald-700 text-white shadow-sm'
-                    : isLight ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm hover:shadow-blue-500/20'
+                    ? isLight ? 'bg-[#9DBDF0] text-[#1D4ED8] border border-[#1D4ED8]' : 'bg-emerald-700 text-white shadow-sm'
+                    : isLight ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm hover:shadow-blue-500/20'
                 }`}
               >
                 {copiedLink ? <Check size={13} /> : <Copy size={13} />}
@@ -247,14 +247,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                 copiedMarkdown
                   ? isLight
-                    ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB]'
+                    ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8]'
                     : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
                   : isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-neutral-900/60 hover:bg-neutral-850 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white'
               }`}
             >
-              {copiedMarkdown ? <Check size={14} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <FileCode size={14} />}
+              {copiedMarkdown ? <Check size={14} className={isLight ? 'text-[#1D4ED8]' : 'text-emerald-500'} /> : <FileCode size={14} />}
               <span>{copiedMarkdown ? 'Copied Markdown' : 'Copy as Markdown'}</span>
             </button>
 
@@ -264,7 +264,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 disabled={isGenerating}
                 className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                   isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-neutral-900/60 hover:bg-neutral-850 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white'
                 }`}
               >
@@ -278,7 +278,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 rel="noreferrer"
                 className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                   isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-neutral-900/60 hover:bg-neutral-850 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white'
                 }`}
               >
@@ -302,7 +302,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 rel="noreferrer"
                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                   isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-neutral-900/60 hover:bg-sky-950/40 border-neutral-800 hover:border-sky-500/40 text-neutral-300 hover:text-sky-400'
                 }`}
               >
@@ -316,7 +316,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 rel="noreferrer"
                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                   isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-neutral-900/60 hover:bg-emerald-950/40 border-neutral-800 hover:border-emerald-500/40 text-neutral-300 hover:text-emerald-400'
                 }`}
               >
@@ -330,7 +330,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 rel="noreferrer"
                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                   isLight
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
+                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
                     : 'bg-neutral-900/60 hover:bg-neutral-800/80 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white'
                 }`}
               >
@@ -344,11 +344,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <div
             className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-[11px] leading-relaxed transition-colors ${
               isLight
-                ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#64748B]'
+                ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#2D3644]'
                 : 'bg-neutral-900/40 border-neutral-800/70 text-neutral-400'
             }`}
           >
-            <ShieldCheck size={14} className={`${isLight ? 'text-[#2563EB]' : 'text-emerald-500'} shrink-0`} />
+            <ShieldCheck size={14} className={`${isLight ? 'text-[#1D4ED8]' : 'text-emerald-500'} shrink-0`} />
             <span>
               Zero database storage. Entire graph data (nodes, edges, positions &amp; settings) is compressed directly into the URL hash fragment.
             </span>
@@ -358,7 +358,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         {/* Footer */}
         <div
           className={`px-5 py-3 border-t text-xs flex items-center justify-between shrink-0 ${
-            isLight ? 'border-[#E2E8F0] bg-[#FFFFFF] text-[#64748B]' : 'border-neutral-800/80 bg-neutral-950 text-neutral-400'
+            isLight ? 'border-[#8E97A4] bg-[#C5CBD3] text-[#2D3644]' : 'border-neutral-800/80 bg-neutral-950 text-neutral-400'
           }`}
         >
           <span className="text-[11px]">Serverless URL state</span>
@@ -367,7 +367,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             target="_blank"
             rel="noreferrer"
             className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${
-              isLight ? 'text-[#2563EB] hover:text-[#1D4ED8]' : 'text-blue-500 hover:text-blue-400'
+              isLight ? 'text-[#1D4ED8] hover:text-[#1D4ED8]' : 'text-blue-500 hover:text-blue-400'
             }`}
           >
             <GithubIcon size={13} />

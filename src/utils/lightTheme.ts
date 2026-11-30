@@ -1,46 +1,46 @@
 /**
- * Centralized "Paper & Ink Studio" palette and graph-state mappings for the Clean White (light) theme ONLY.
+ * Centralized low-brightness matte "Paper & Ink Studio" palette and graph-state mappings for the Light theme ONLY.
  * Dark ("dark") and Pitch Dark Black ("black") themes remain completely separate and unaffected.
  */
 
 export const LIGHT_PAPER_INK_PALETTE = {
-  // UI Surfaces & Chrome
-  canvasBg: '#F8F9FA',
-  dotGrid: '#CBD5E1',
-  surfaceElevated: '#FFFFFF',
-  surfaceSecondary: '#F1F5F9',
-  surfaceSecondaryHover: '#E2E8F0',
-  border: '#E2E8F0',
-  borderMuted: '#CBD5E1',
-  inkPrimary: '#18181B',
-  inkSecondary: '#64748B',
-  inkMutedStrong: '#475569',
-  inkDisabled: '#94A3B8',
+  // UI Surfaces & Chrome (Calm dimmed dusk-paper tones cutting ~50% luminance vs pure white)
+  canvasBg: '#B8BEC7',
+  dotGrid: '#9199A6',
+  surfaceElevated: '#C5CBD3',
+  surfaceSecondary: '#AAB1BC',
+  surfaceSecondaryHover: '#9DA5B1',
+  border: '#8E97A4',
+  borderMuted: '#828B99',
+  inkPrimary: '#111318',
+  inkSecondary: '#2D3644',
+  inkMutedStrong: '#1F2633',
+  inkDisabled: '#4B5563',
 
-  // Single Primary Interaction Accent (Electric Blue)
-  primaryBlue: '#2563EB',
-  primaryBlueHover: '#1D4ED8',
-  primarySoftBg: '#EFF6FF',
-  primarySoftHoverBg: '#DBEAFE',
-  primarySoftBorder: '#BFDBFE',
+  // Single Primary Interaction Accent (Deep Cobalt Blue for >4.5:1 AA contrast on dimmed light surfaces)
+  primaryBlue: '#1D4ED8',
+  primaryBlueHover: '#1E40AF',
+  primarySoftBg: '#9DBDF0',
+  primarySoftHoverBg: '#8EB2EC',
+  primarySoftBorder: '#5E8FE0',
 
   // Graph Canvas Default & Editing States
-  nodeDefaultFill: '#FFFFFF',
-  nodeDefaultBorder: '#334155',
-  nodeDefaultText: '#18181B',
-  edgeDefault: '#64748B',
-  edgeHover: '#18181B',
-  edgeWeightBg: '#F8F9FA',
-  edgeWeightBorder: '#E2E8F0',
-  edgeWeightText: '#18181B',
+  nodeDefaultFill: '#D1D6DD',
+  nodeDefaultBorder: '#18181B',
+  nodeDefaultText: '#111318',
+  edgeDefault: '#2D3644',
+  edgeHover: '#111318',
+  edgeWeightBg: '#B8BEC7',
+  edgeWeightBorder: '#8E97A4',
+  edgeWeightText: '#111318',
 
   // Lasso Multi-Select Box
-  lassoFill: 'rgba(37, 99, 235, 0.12)',
-  lassoSoftStroke: 'rgba(37, 99, 235, 0.35)',
-  lassoStroke: '#2563EB',
+  lassoFill: 'rgba(29, 78, 216, 0.16)',
+  lassoSoftStroke: 'rgba(29, 78, 216, 0.45)',
+  lassoStroke: '#1D4ED8',
 
   // Subtle Desktop Shadow
-  subtleShadowCss: '0 1px 3px rgba(15, 23, 42, 0.06)',
+  subtleShadowCss: '0 1px 3px rgba(15, 23, 42, 0.12)',
 } as const;
 
 export interface LightStateColorPair {
@@ -50,16 +50,16 @@ export interface LightStateColorPair {
 }
 
 /**
- * High-legibility 600-level strokes/text paired with 50-level soft node fills on #F8F9FA.
+ * Rich 700/800-level strokes/text paired with dimmed matte fills calibrated for #B8BEC7.
  */
 export const LIGHT_GRAPH_STATE_PAIRS = {
-  primary: { fill: '#EFF6FF', stroke: '#2563EB', text: '#2563EB' },
-  visited: { fill: '#ECFDF5', stroke: '#059669', text: '#059669' },
-  frontier: { fill: '#FFFBEB', stroke: '#D97706', text: '#D97706' },
-  critical: { fill: '#FEF2F2', stroke: '#DC2626', text: '#DC2626' },
-  secondary: { fill: '#F5F3FF', stroke: '#7C3AED', text: '#7C3AED' },
-  cluster: { fill: '#F0FDFA', stroke: '#0D9488', text: '#0D9488' },
-  neutral: { fill: '#F1F5F9', stroke: '#475569', text: '#18181B' },
+  primary: { fill: '#9DBDF0', stroke: '#1D4ED8', text: '#172554' },
+  visited: { fill: '#8CD3B0', stroke: '#047857', text: '#064E3B' },
+  frontier: { fill: '#DFBE74', stroke: '#B45309', text: '#78350F' },
+  critical: { fill: '#E39D9D', stroke: '#B91C1C', text: '#7F1D1D' },
+  secondary: { fill: '#BEB0EC', stroke: '#6D28D9', text: '#4C1D95' },
+  cluster: { fill: '#8BD1C7', stroke: '#0F766E', text: '#134E4A' },
+  neutral: { fill: '#AAB1BC', stroke: '#2D3644', text: '#111318' },
 } as const satisfies Record<string, LightStateColorPair>;
 
 const RAW_HEX_TO_LIGHT_STATE: Record<string, LightStateColorPair> = {

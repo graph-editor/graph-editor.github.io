@@ -29,5 +29,5 @@ export function resolveCanvasTextInkColor(color: NoteColor | undefined, isLight:
 }
 
 export function resolveCanvasTextBackdropColor(isLight: boolean): string {
-  return isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(0, 0, 0, 0.80)';
+  return isLight ? 'rgba(197, 203, 211, 0.94)' : 'rgba(0, 0, 0, 0.80)';
 }
