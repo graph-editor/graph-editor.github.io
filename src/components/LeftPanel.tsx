@@ -17,10 +17,12 @@ import {
   Plus,
   X,
   StickyNote,
+  Type,
 } from 'lucide-react';
 import { GraphData, GraphSettings, AlgorithmType, GraphTab } from '../types/graph';
 import { detectMultiTestcases } from '../utils/contestParser';
 import { findEdgeLineIndicesInInput } from '../utils/parser';
+import { copyTextToClipboard } from '../utils/clipboard';
 import type { GeneratorOptions } from '../utils/generators';
 
 interface LeftPanelProps {
@@ -46,6 +48,7 @@ interface LeftPanelProps {
   onSplitMultiTestcases?: (cases: { name: string; text: string }[]) => void;
   onOpenImportModal?: () => void;
   onAddNote?: () => void;
+  onAddText?: () => void;
 }
 
 export const LeftPanel: React.FC<LeftPanelProps> = ({
@@ -71,6 +74,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
   onSplitMultiTestcases,
   onOpenImportModal,
   onAddNote,
+  onAddText,
 }) => {
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'editor' | 'algorithms' | 'presets'>('editor');
@@ -162,9 +166,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
   const [presetWeighted, setPresetWeighted] = useState<boolean>(settings.isWeighted);
 
   const handleCopyInput = () => {
-    navigator.clipboard.writeText(rawText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    void copyTextToClipboard(rawText).then(ok => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }
+    });
   };
 
   const handleRunAlgorithm = () => {
@@ -193,7 +200,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
 
   if (isCollapsed) {
     return (
-      <aside className={`hidden sm:flex w-11 md:w-12 border-r flex-col items-center py-3.5 gap-3.5 z-10 select-none shrink-0 transition-colors ${
+      <aside className={`hidden sm:flex w-11 md:w-12 border-r flex-col items-center py-2.5 gap-2 z-10 select-none shrink-0 h-full overflow-y-auto overflow-x-hidden no-scrollbar transition-colors ${
         isLight ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-black border-neutral-800 text-neutral-300'
       }`}>
         <button
@@ -271,6 +278,18 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
           aria-label="Add Note Textbox on Canvas"
         >
           <StickyNote size={18} />
+        </button>
+        <button
+          onClick={() => onAddText?.()}
+          className={`p-2 rounded-lg transition-colors cursor-pointer touch-target-compact ${
+            isLight
+              ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
+              : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+          }`}
+          title="Add Floating Text on Canvas (T)"
+          aria-label="Add Floating Text on Canvas"
+        >
+          <Type size={18} />
         </button>
       </aside>
     );
@@ -514,48 +533,68 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             </div>
           </div>
 
-          {/* Quick Add Single Node & Add Note Row */}
-          <div className="flex items-center gap-1.5 mb-2">
-            <div className={`flex-1 min-w-0 flex items-center gap-1 p-1.5 rounded-lg border ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-neutral-950 border-neutral-800'
-            }`}>
-              <input
-                type="text"
-                aria-label="Add single node"
-                value={singleNodeInput}
-                onChange={e => setSingleNodeInput(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') {
-                    onAddSingleNode?.(singleNodeInput);
-                    setSingleNodeInput('');
-                  }
-                }}
-                placeholder="Add node (A, A: 10, 42)"
-                className={`flex-1 bg-transparent text-xs font-mono px-1.5 py-0.5 focus:outline-none min-w-0 ${
-                  isLight ? 'text-slate-900 placeholder:text-slate-500' : 'text-neutral-100 placeholder:text-neutral-400'
-                }`}
-              />
-              <button
-                onClick={() => {
+          {/* Quick Add Single Node */}
+          <div className={`flex items-center gap-1 p-1.5 rounded-lg border mb-1.5 ${
+            isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-neutral-950 border-neutral-800'
+          }`}>
+            <input
+              type="text"
+              aria-label="Add single node"
+              value={singleNodeInput}
+              onChange={e => setSingleNodeInput(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
                   onAddSingleNode?.(singleNodeInput);
                   setSingleNodeInput('');
-                }}
-                className="px-2 py-1 text-[11px] font-medium bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors flex items-center gap-1 shrink-0 shadow-sm cursor-pointer"
-                title="Add Single Node (Supports weights e.g. A: 10, A [10])"
-              >
-                <Plus size={12} />
-                <span>Node</span>
-              </button>
-            </div>
+                }
+              }}
+              placeholder="Add node (A, A: 10, 42)"
+              className={`flex-1 bg-transparent text-xs font-mono px-1.5 py-0.5 focus:outline-none min-w-0 ${
+                isLight ? 'text-slate-900 placeholder:text-slate-500' : 'text-neutral-100 placeholder:text-neutral-400'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                onAddSingleNode?.(singleNodeInput);
+                setSingleNodeInput('');
+              }}
+              className="px-2 py-1 text-[11px] font-medium bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors flex items-center gap-1 shrink-0 shadow-sm cursor-pointer"
+              title="Add Single Node (Supports weights e.g. A: 10, A [10])"
+            >
+              <Plus size={12} />
+              <span>Node</span>
+            </button>
+          </div>
 
+          {/* Add Note Card & Add Floating Canvas Text Row */}
+          <div className="grid grid-cols-2 gap-1.5 mb-2">
             <button
               type="button"
               onClick={() => onAddNote?.()}
-              className="px-2.5 py-2 text-[11px] font-medium rounded-lg border border-neutral-800 bg-black hover:bg-neutral-900 hover:border-neutral-700 text-neutral-200 hover:text-white transition-all flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer active:scale-95"
-              title="Add a minimal Dark Black Note textbox on the canvas"
+              className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 ${
+                isLight
+                  ? 'border-slate-200 bg-white hover:bg-slate-100 hover:border-slate-300 text-slate-700 hover:text-slate-900'
+                  : 'border-neutral-800 bg-black hover:bg-neutral-900 hover:border-neutral-700 text-neutral-200 hover:text-white'
+              }`}
+              title="Add a structured Note card on the canvas"
             >
-              <StickyNote size={13} className="text-neutral-400" />
+              <StickyNote size={13} className={isLight ? 'text-slate-500' : 'text-neutral-400'} />
               <span>Note</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onAddText?.()}
+              className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 ${
+                isLight
+                  ? 'border-slate-200 bg-white hover:bg-slate-100 hover:border-slate-300 text-slate-700 hover:text-slate-900'
+                  : 'border-neutral-800 bg-black hover:bg-neutral-900 hover:border-neutral-700 text-neutral-200 hover:text-white'
+              }`}
+              title="Add borderless floating teaching Text on the canvas (T)"
+            >
+              <Type size={13} className={isLight ? 'text-blue-600' : 'text-blue-400'} />
+              <span>Text</span>
             </button>
           </div>
 
@@ -623,7 +662,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             <div
               ref={edgeBackdropRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden p-3 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words select-none"
+              className="pointer-events-none absolute inset-0 edge-backdrop-sync p-3 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words select-none"
             >
               {rawLines.map((line, idx) => {
                 const isHighlighted = highlightedLineSet.has(idx);
@@ -654,7 +693,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               onScroll={syncBackdropScroll}
               placeholder={`# Edges (u v [w]):\n1 2\n2 3 5\n\n# Weighted node:\n1 [10]\n\n# Single node:\nA`}
               spellCheck={false}
-              className={`relative z-10 flex-1 w-full p-3 bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed whitespace-pre-wrap break-words ${
+              className={`relative z-10 flex-1 w-full p-3 edge-editor-sync bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed whitespace-pre-wrap break-words ${
                 isLight ? 'text-slate-900 placeholder:text-slate-500' : 'text-neutral-100 placeholder:text-neutral-400'
               }`}
             />

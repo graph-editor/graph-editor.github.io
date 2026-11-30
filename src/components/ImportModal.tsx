@@ -44,6 +44,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
+        e.stopImmediatePropagation();
         onClose();
       }
     };
@@ -129,7 +130,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
       aria-labelledby="import-modal-title"
     >
       <div
-        className={`border rounded-2xl w-full max-w-xl max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col transition-colors ${
+        className={`border rounded-2xl w-full max-w-xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
           isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
         }`}
         onClick={e => e.stopPropagation()}

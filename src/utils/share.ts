@@ -1,4 +1,4 @@
-import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, NoteColor } from '../types/graph';
+import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, GraphTextItem, NoteColor, CanvasTextAlign } from '../types/graph';
 import { serializeGraphToCPInput, detectNodeType } from './parser';
 
 export interface SerializedGraphPayload {
@@ -34,6 +34,21 @@ export interface SerializedGraphPayload {
     title?: string;
     text: string;
     color?: NoteColor;
+    graphIndex?: number;
+  }[];
+  texts?: {
+    id: string;
+    x: number;
+    y: number;
+    width?: number;
+    fontSize?: number;
+    fontWeight?: 'normal' | 'bold';
+    fontFamily?: 'sans' | 'mono';
+    textAlign?: CanvasTextAlign;
+    color?: NoteColor;
+    backdrop?: 'none' | 'soft';
+    text: string;
+    graphIndex?: number;
   }[];
   settings: {
     isDirected: boolean;
@@ -203,7 +218,8 @@ export async function buildShareUrl(
   data: GraphData,
   settings: GraphSettings,
   theme?: 'dark' | 'light',
-  notes?: GraphNote[]
+  notes?: GraphNote[],
+  texts?: GraphTextItem[]
 ): Promise<string> {
   const payload: SerializedGraphPayload = {
     v: 1,
@@ -239,6 +255,23 @@ export async function buildShareUrl(
           title: nt.title || undefined,
           text: nt.text,
           color: nt.color !== 'amber' ? nt.color : undefined,
+          graphIndex: nt.graphIndex ? nt.graphIndex : undefined,
+        }))
+      : undefined,
+    texts: texts && texts.length > 0
+      ? texts.map(tx => ({
+          id: tx.id,
+          x: Math.round(tx.x),
+          y: Math.round(tx.y),
+          width: tx.width ? Math.round(tx.width) : undefined,
+          fontSize: tx.fontSize && tx.fontSize !== 16 ? tx.fontSize : undefined,
+          fontWeight: tx.fontWeight && tx.fontWeight !== 'normal' ? tx.fontWeight : undefined,
+          fontFamily: tx.fontFamily && tx.fontFamily !== 'sans' ? tx.fontFamily : undefined,
+          textAlign: tx.textAlign && tx.textAlign !== 'left' ? tx.textAlign : undefined,
+          color: tx.color && tx.color !== 'neutral' ? tx.color : undefined,
+          backdrop: tx.backdrop && tx.backdrop !== 'none' ? tx.backdrop : undefined,
+          text: tx.text,
+          graphIndex: tx.graphIndex ? tx.graphIndex : undefined,
         }))
       : undefined,
     settings: {
@@ -269,6 +302,7 @@ export async function parseGraphFromHash(hash: string): Promise<{
   rawText: string;
   theme?: 'dark' | 'light';
   notes?: GraphNote[];
+  texts?: GraphTextItem[];
 } | null> {
   const payload = await decodeGraphPayload(hash);
   if (!payload || !payload.nodes) return null;
@@ -323,6 +357,24 @@ export async function parseGraphFromHash(hash: string): Promise<{
         title: nt.title,
         text: nt.text || '',
         color: nt.color || 'amber',
+        graphIndex: typeof nt.graphIndex === 'number' ? nt.graphIndex : undefined,
+      }))
+    : [];
+
+  const texts: GraphTextItem[] = Array.isArray(payload.texts)
+    ? payload.texts.map(tx => ({
+        id: tx.id,
+        x: tx.x,
+        y: tx.y,
+        width: tx.width,
+        fontSize: tx.fontSize,
+        fontWeight: tx.fontWeight,
+        fontFamily: tx.fontFamily,
+        textAlign: tx.textAlign,
+        color: tx.color || 'neutral',
+        backdrop: tx.backdrop,
+        text: tx.text || '',
+        graphIndex: typeof tx.graphIndex === 'number' ? tx.graphIndex : undefined,
       }))
     : [];
 
@@ -332,5 +384,6 @@ export async function parseGraphFromHash(hash: string): Promise<{
     rawText,
     theme: payload.theme,
     notes,
+    texts,
   };
 }

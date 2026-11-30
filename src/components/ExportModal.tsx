@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Copy, Check, Download, FileCode2, Image as ImageIcon, Terminal, Link2, ExternalLink } from 'lucide-react';
-import { GraphData, GraphSettings, GraphNote } from '../types/graph';
+import { GraphData, GraphSettings, GraphNote, GraphTextItem } from '../types/graph';
 import {
   generateCppAdjacencyList,
   generatePythonAdjacencyList,
@@ -11,23 +11,26 @@ import {
 import { serializeGraphToCPInput } from '../utils/parser';
 import { serializeToLeetCode } from '../utils/contestParser';
 import { buildShareUrl } from '../utils/share';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 interface ExportModalProps {
   data: GraphData;
   settings: GraphSettings;
   notes?: GraphNote[];
+  texts?: GraphTextItem[];
   onClose: () => void;
   theme?: 'dark' | 'light';
   initialTab?: 'cpp' | 'python' | 'text' | 'leetcode' | 'image' | 'share';
 }
 
-export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes, onClose, theme = 'dark', initialTab = 'cpp' }) => {
+export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes, texts, onClose, theme = 'dark', initialTab = 'cpp' }) => {
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'cpp' | 'python' | 'text' | 'leetcode' | 'image' | 'share'>(initialTab);
   const [includeHeader, setIncludeHeader] = useState(true);
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState<string>('');
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // Body scroll lock & Escape listener
   useEffect(() => {
@@ -37,6 +40,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
+        e.stopImmediatePropagation();
         onClose();
       }
     };
@@ -49,8 +53,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
   }, [onClose]);
 
   useEffect(() => {
-    buildShareUrl(data, settings, theme, notes).then(setShareUrl);
-  }, [data, settings, theme, notes]);
+    buildShareUrl(data, settings, theme, notes, texts).then(setShareUrl);
+  }, [data, settings, theme, notes, texts]);
 
   const cppCode = generateCppAdjacencyList(data, settings);
   const pythonCode = generatePythonAdjacencyList(data, settings);
@@ -58,22 +62,31 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
   const leetcodeText = serializeToLeetCode(data, settings);
 
   const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    void copyTextToClipboard(text).then(ok => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }
+    });
   };
 
   const handleDownloadSvg = () => {
-    const svgEl = document.querySelector('svg') as SVGSVGElement | null;
+    setExportError(null);
+    const svgEl = document.getElementById('graph-canvas-svg') as SVGSVGElement | null;
     if (svgEl) {
-      exportSvgToFile(svgEl, 'cp-graph.svg');
+      exportSvgToFile(svgEl, 'cp-graph.svg', { notes, texts, theme }).catch(() => {
+        setExportError('SVG export failed in this browser context.');
+      });
     }
   };
 
   const handleDownloadPng = () => {
-    const svgEl = document.querySelector('svg') as SVGSVGElement | null;
+    setExportError(null);
+    const svgEl = document.getElementById('graph-canvas-svg') as SVGSVGElement | null;
     if (svgEl) {
-      exportPngFromSvg(svgEl, 'cp-graph.png');
+      exportPngFromSvg(svgEl, 'cp-graph.png', { notes, texts, theme }).catch(() => {
+        setExportError('PNG export was blocked by browser canvas protections (e.g., strict fingerprinting shields). Use Download SVG instead.');
+      });
     }
   };
 
@@ -88,7 +101,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
       aria-labelledby="export-modal-title"
     >
       <div
-        className={`border rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-hidden shadow-2xl flex flex-col transition-colors ${
+        className={`border rounded-2xl w-full max-w-2xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
           isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
         }`}
         onClick={e => e.stopPropagation()}
@@ -115,74 +128,80 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
         </div>
 
         {/* Tab Selector */}
-        <div className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-5 pt-2 sm:pt-3 border-b overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 ${
+        <div className={`flex items-center gap-0.5 sm:gap-2 px-2 sm:px-5 pt-2 sm:pt-3 border-b overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 ${
           isLight ? 'border-slate-200 bg-slate-50/50' : 'border-neutral-800 bg-neutral-950/40'
         }`}>
           <button
             onClick={() => setActiveTab('cpp')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'cpp'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            <FileCode2 size={14} />
-            <span>C++ Template</span>
+            <FileCode2 size={14} className="hidden xs:inline" />
+            <span className="sm:hidden">C++</span>
+            <span className="hidden sm:inline">C++ Template</span>
           </button>
           <button
             onClick={() => setActiveTab('python')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'python'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            <FileCode2 size={14} />
-            <span>Python Template</span>
+            <FileCode2 size={14} className="hidden xs:inline" />
+            <span className="sm:hidden">Py</span>
+            <span className="hidden sm:inline">Python Template</span>
           </button>
           <button
             onClick={() => setActiveTab('text')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'text'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            <Terminal size={14} />
-            <span>CP Input Text</span>
+            <Terminal size={14} className="hidden xs:inline" />
+            <span className="sm:hidden">Text</span>
+            <span className="hidden sm:inline">CP Input Text</span>
           </button>
           <button
             onClick={() => setActiveTab('leetcode')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'leetcode'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            <FileCode2 size={14} />
-            <span>LeetCode Array</span>
+            <FileCode2 size={14} className="hidden xs:inline" />
+            <span className="sm:hidden">LC</span>
+            <span className="hidden sm:inline">LeetCode Array</span>
           </button>
           <button
             onClick={() => setActiveTab('image')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'image'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            <ImageIcon size={14} />
-            <span>Image (PNG / SVG)</span>
+            <ImageIcon size={14} className="hidden xs:inline" />
+            <span className="sm:hidden">PNG/SVG</span>
+            <span className="hidden sm:inline">Image (PNG / SVG)</span>
           </button>
           <button
             onClick={() => setActiveTab('share')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'share'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            <Link2 size={14} />
-            <span>Share Link</span>
+            <Link2 size={14} className="hidden xs:inline" />
+            <span className="sm:hidden">Share</span>
+            <span className="hidden sm:inline">Share Link</span>
           </button>
         </div>
 
@@ -301,36 +320,50 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           )}
 
           {activeTab === 'image' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 py-4">
-              <button
-                onClick={handleDownloadPng}
-                className={`flex flex-col items-center justify-center p-6 border rounded-xl transition-all group cursor-pointer ${
-                  isLight
-                    ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-blue-400'
-                    : 'bg-neutral-950 hover:bg-neutral-900 border-neutral-800 hover:border-blue-500/50'
-                }`}
-              >
-                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 mb-3 group-hover:scale-110 transition-transform">
-                  <ImageIcon size={24} />
+            <div className="space-y-3 py-4">
+              {exportError && (
+                <div
+                  role="alert"
+                  className={`px-3.5 py-2.5 rounded-xl border text-xs leading-relaxed ${
+                    isLight
+                      ? 'bg-amber-50 border-amber-300 text-amber-900'
+                      : 'bg-amber-950/50 border-amber-500/40 text-amber-200'
+                  }`}
+                >
+                  {exportError}
                 </div>
-                <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>Download 2x PNG</span>
-                <span className={`text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>High-resolution raster for blogs/Discord</span>
-              </button>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <button
+                  onClick={handleDownloadPng}
+                  className={`flex flex-col items-center justify-center p-6 border rounded-xl transition-all group cursor-pointer ${
+                    isLight
+                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-blue-400'
+                      : 'bg-neutral-950 hover:bg-neutral-900 border-neutral-800 hover:border-blue-500/50'
+                  }`}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 mb-3 group-hover:scale-110 transition-transform">
+                    <ImageIcon size={24} />
+                  </div>
+                  <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>Download 2x PNG</span>
+                  <span className={`text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>High-resolution raster for blogs/Discord</span>
+                </button>
 
-              <button
-                onClick={handleDownloadSvg}
-                className={`flex flex-col items-center justify-center p-6 border rounded-xl transition-all group cursor-pointer ${
-                  isLight
-                    ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-indigo-400'
-                    : 'bg-neutral-950 hover:bg-neutral-900 border-neutral-800 hover:border-indigo-500/50'
-                }`}
-              >
-                <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 mb-3 group-hover:scale-110 transition-transform">
-                  <Download size={24} />
-                </div>
-                <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>Download SVG</span>
-                <span className={`text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>Scalable vector graphics</span>
-              </button>
+                <button
+                  onClick={handleDownloadSvg}
+                  className={`flex flex-col items-center justify-center p-6 border rounded-xl transition-all group cursor-pointer ${
+                    isLight
+                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-indigo-400'
+                      : 'bg-neutral-950 hover:bg-neutral-900 border-neutral-800 hover:border-indigo-500/50'
+                  }`}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 mb-3 group-hover:scale-110 transition-transform">
+                    <Download size={24} />
+                  </div>
+                  <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>Download SVG</span>
+                  <span className={`text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>Scalable vector graphics</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -372,9 +405,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
               <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 pt-2">
                 <button
                   onClick={() => {
-                    navigator.clipboard.writeText(`[View Graph on CP Graph Editor](${shareUrl})`);
-                    setCopiedMarkdown(true);
-                    setTimeout(() => setCopiedMarkdown(false), 2000);
+                    void copyTextToClipboard(`[View Graph on CP Graph Editor](${shareUrl})`).then(ok => {
+                      if (ok) {
+                        setCopiedMarkdown(true);
+                        setTimeout(() => setCopiedMarkdown(false), 2000);
+                      }
+                    });
                   }}
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                     isLight

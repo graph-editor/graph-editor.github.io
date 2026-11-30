@@ -1,9 +1,10 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback, useImperativeHandle, forwardRef, lazy, Suspense } from 'react';
-import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, GraphNote } from '../types/graph';
+import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, GraphNote, GraphTextItem } from '../types/graph';
 import { applyForceLayoutStep } from '../utils/layout';
 import { CP_PALETTE } from '../utils/parser';
 
 const CanvasNoteCard = lazy(() => import('./CanvasNoteCard').then(m => ({ default: m.CanvasNoteCard })));
+const CanvasTextItem = lazy(() => import('./CanvasTextItem').then(m => ({ default: m.CanvasTextItem })));
 
 // ---------------------------------------------------------------------
 // Geometry helpers for Lasso polygon testing & edge intersection
@@ -334,6 +335,7 @@ interface CanvasProps {
   onZoomChange?: (scale: number) => void;
   theme?: 'dark' | 'light';
   activeGraphIndex?: number;
+  tabsCount?: number;
   onSelectGraphTab?: (graphIndex: number) => void;
   notes?: GraphNote[];
   newlyAddedNoteId?: string | null;
@@ -341,6 +343,15 @@ interface CanvasProps {
   onCommitNoteHistory?: () => void;
   onDeleteNote?: (id: string) => void;
   onBringNoteToFront?: (id: string) => void;
+  texts?: GraphTextItem[];
+  newlyAddedTextId?: string | null;
+  selectedTextId?: string | null;
+  onSelectText?: (id: string | null) => void;
+  onUpdateText?: (id: string, updates: Partial<GraphTextItem>) => void;
+  onCommitTextHistory?: () => void;
+  onDeleteText?: (id: string) => void;
+  onDuplicateText?: (id: string) => void;
+  onBringTextToFront?: (id: string) => void;
 }
 
 const CANVAS_MONO_FONT = "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace";
@@ -368,6 +379,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   onZoomChange,
   theme = 'dark',
   activeGraphIndex = 0,
+  tabsCount = 1,
   onSelectGraphTab,
   notes = [],
   newlyAddedNoteId = null,
@@ -375,10 +387,38 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   onCommitNoteHistory,
   onDeleteNote,
   onBringNoteToFront,
+  texts = [],
+  newlyAddedTextId = null,
+  selectedTextId = null,
+  onSelectText,
+  onUpdateText,
+  onCommitTextHistory,
+  onDeleteText,
+  onDuplicateText,
+  onBringTextToFront,
 }, ref) => {
   const isLight = theme === 'light';
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [a11yStatusMessage, setA11yStatusMessage] = useState('');
+  const a11yStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const announceA11yStatus = useCallback((message: string) => {
+    setA11yStatusMessage(message);
+    if (a11yStatusTimerRef.current) clearTimeout(a11yStatusTimerRef.current);
+    a11yStatusTimerRef.current = setTimeout(() => setA11yStatusMessage(''), 1200);
+  }, []);
+
+  // Option 3 rule: scope notes and canvas text per active test-case tab when multiple tabs exist
+  const visibleNotes = useMemo(
+    () => (tabsCount > 1 ? notes.filter(n => (n.graphIndex ?? 0) === activeGraphIndex) : notes),
+    [notes, tabsCount, activeGraphIndex]
+  );
+
+  const visibleTexts = useMemo(
+    () => (tabsCount > 1 ? texts.filter(t => (t.graphIndex ?? 0) === activeGraphIndex) : texts),
+    [texts, tabsCount, activeGraphIndex]
+  );
 
   // Pan and Zoom
   const [viewTransform, setViewTransform] = useState({ x: 0, y: 0, scale: 1 });
@@ -746,6 +786,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       if (!e.shiftKey && !e.ctrlKey && !e.metaKey) {
         onSelectNode(null);
         onSelectEdge(null);
+        onSelectText?.(null);
         onBatchSelect?.([], []);
         setIsLassoSelected(false);
       }
@@ -2328,6 +2369,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
             panStartRef.current = { x: touch.clientX - viewTransform.x, y: touch.clientY - viewTransform.y };
             onSelectNode(null);
             onSelectEdge(null);
+            onSelectText?.(null);
             onBatchSelect?.([], []);
             setIsLassoSelected(false);
             setConnectSourceId(null);
@@ -2336,7 +2378,11 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       }}
     >
       <svg
+        id="graph-canvas-svg"
         ref={svgRef}
+        data-view-x={viewTransform.x}
+        data-view-y={viewTransform.y}
+        data-view-scale={viewTransform.scale}
         className="w-full h-full block"
         style={{ backgroundColor: isLight ? '#ffffff' : '#000000', contain: 'strict' }}
       >
@@ -2555,8 +2601,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         </g>
       </svg>
 
-      {/* World-Space Canvas Notes Overlay (Zooms & Pans smoothly with the SVG canvas) */}
-      {notes.length > 0 && (
+      {/* World-Space Canvas Notes & Borderless Floating Texts Overlay (Zooms & Pans smoothly with the SVG canvas) */}
+      {(visibleNotes.length > 0 || visibleTexts.length > 0) && (
         <div
           className="absolute top-0 left-0 origin-top-left pointer-events-none z-20"
           style={{
@@ -2564,7 +2610,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           }}
         >
           <Suspense fallback={null}>
-            {notes.map(note => (
+            {visibleNotes.map(note => (
               <CanvasNoteCard
                 key={note.id}
                 note={note}
@@ -2577,9 +2623,31 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                 onBringToFront={onBringNoteToFront}
               />
             ))}
+            {visibleTexts.map(textItem => (
+              <CanvasTextItem
+                key={textItem.id}
+                item={textItem}
+                viewScale={viewTransform.scale}
+                theme={theme}
+                isSelected={textItem.id === selectedTextId}
+                autoFocus={textItem.id === newlyAddedTextId}
+                onSelect={onSelectText}
+                onUpdateText={(id, updates) => onUpdateText?.(id, updates)}
+                onCommitHistory={onCommitTextHistory}
+                onDeleteText={id => onDeleteText?.(id)}
+                onDuplicateText={onDuplicateText}
+                onBringToFront={onBringTextToFront}
+                onAnnounceStatus={announceA11yStatus}
+              />
+            ))}
           </Suspense>
         </div>
       )}
+
+      {/* Polite screen reader announcements for keyboard text movements */}
+      <div className="sr-only" aria-live="polite">
+        {a11yStatusMessage}
+      </div>
 
       {/* Interactive Toast Notification (cleanly centered top banner that fades) */}
       {toastMessage && (

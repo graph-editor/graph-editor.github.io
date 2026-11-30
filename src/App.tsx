@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
-import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, AlgorithmType, LayoutMode, GraphTab, GraphNote } from './types/graph';
+import { GraphData, GraphNode, GraphEdge, GraphSettings, AlgorithmStep, AlgorithmType, LayoutMode, GraphTab, GraphNote, GraphTextItem } from './types/graph';
 import { parseGraphInput, serializeGraphToCPInput, toggleGraphIndexing, detectNodeType, parseAndMergeTabs } from './utils/parser';
 import { computeGraphStats } from './utils/graphStats';
 import { applyLayout, positionNewNodesPreservingExisting, resolveNodeOverlaps, findClearNodePosition } from './utils/layout';
@@ -153,6 +153,12 @@ export function App() {
   });
   const [newlyAddedNoteId, setNewlyAddedNoteId] = useState<string | null>(null);
 
+  const [texts, setTexts] = useState<GraphTextItem[]>(() => {
+    return savedInitial?.texts || [];
+  });
+  const [newlyAddedTextId, setNewlyAddedTextId] = useState<string | null>(null);
+  const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
+
   // Track auto-save status: 'saved' | 'saving'
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
 
@@ -160,6 +166,7 @@ export function App() {
   const { canUndo, canRedo, pushState, undo, redo, initHistory } = useGraphHistory();
   const rawTextDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noteDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (isElectron) return;
@@ -171,13 +178,14 @@ export function App() {
         setCurrentView('editor');
         if (hash.startsWith('#graph=') || hash.startsWith('#data=')) {
           const shared = await parseGraphFromHash(hash);
-          if (shared && (shared.data.nodes.length > 0 || (shared.notes && shared.notes.length > 0))) {
+          if (shared && (shared.data.nodes.length > 0 || (shared.notes && shared.notes.length > 0) || (shared.texts && shared.texts.length > 0))) {
             setData(shared.data);
             setSettings(shared.settings);
             setRawText(shared.rawText);
             setNotes(shared.notes || []);
+            setTexts(shared.texts || []);
             if (shared.theme) setTheme(shared.theme);
-            initHistory({ data: shared.data, settings: shared.settings, rawText: shared.rawText, notes: shared.notes || [] });
+            initHistory({ data: shared.data, settings: shared.settings, rawText: shared.rawText, notes: shared.notes || [], texts: shared.texts || [] });
             setToastMessage(`Loaded shared graph (${shared.data.nodes.length} nodes, ${shared.data.edges.length} edges)`);
             setTimeout(() => setToastMessage(null), 3500);
           }
@@ -239,6 +247,8 @@ export function App() {
   const handleSelectNode = useCallback((nodeId: string | null) => {
     setSelectedNodeId(nodeId);
     if (nodeId) {
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setIsInspectorOpen(true);
       if (typeof window !== 'undefined' && window.innerWidth < 1024 && tracerPosition === 'right') {
         setIsLeftPanelCollapsed(true);
@@ -260,6 +270,8 @@ export function App() {
   const handleSelectEdge = useCallback((edgeId: string | null) => {
     setSelectedEdgeId(edgeId);
     if (edgeId) {
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setIsInspectorOpen(true);
       if (typeof window !== 'undefined' && window.innerWidth < 1024 && tracerPosition === 'right') {
         setIsLeftPanelCollapsed(true);
@@ -277,6 +289,19 @@ export function App() {
       }
     }
   }, [tabs, activeTabId, data.edges]);
+
+  const handleSelectText = useCallback((textId: string | null) => {
+    setSelectedTextId(textId);
+    if (!textId || textId !== newlyAddedTextId) {
+      setNewlyAddedTextId(null);
+    }
+    if (textId) {
+      setSelectedNodeId(null);
+      setSelectedEdgeId(null);
+      setSelectedNodeIds([]);
+      setSelectedEdgeIds([]);
+    }
+  }, [newlyAddedTextId]);
 
   // Zoom scale reported by Canvas
   const [zoomScale, setZoomScale] = useState<number>(1);
@@ -324,8 +349,11 @@ export function App() {
       if (prevState.tabs) setTabs(prevState.tabs);
       if (prevState.activeTabId) setActiveTabId(prevState.activeTabId);
       if (prevState.notes !== undefined) setNotes(prevState.notes);
+      if (prevState.texts !== undefined) setTexts(prevState.texts);
       setSelectedNodeId(null);
       setSelectedEdgeId(null);
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setSelectedNodeIds([]);
       setSelectedEdgeIds([]);
       setAlgorithmSteps(null);
@@ -341,8 +369,11 @@ export function App() {
       if (nextState.tabs) setTabs(nextState.tabs);
       if (nextState.activeTabId) setActiveTabId(nextState.activeTabId);
       if (nextState.notes !== undefined) setNotes(nextState.notes);
+      if (nextState.texts !== undefined) setTexts(nextState.texts);
       setSelectedNodeId(null);
       setSelectedEdgeId(null);
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setSelectedNodeIds([]);
       setSelectedEdgeIds([]);
       setAlgorithmSteps(null);
@@ -358,20 +389,22 @@ export function App() {
       const hash = typeof window !== 'undefined' ? window.location.hash : '';
       if (hash && (hash.startsWith('#graph=') || hash.startsWith('#data='))) {
         const shared = await parseGraphFromHash(hash);
-        if (shared && (shared.data.nodes.length > 0 || (shared.notes && shared.notes.length > 0))) {
+        if (shared && (shared.data.nodes.length > 0 || (shared.notes && shared.notes.length > 0) || (shared.texts && shared.texts.length > 0))) {
           setData(shared.data);
           setSettings(shared.settings);
           setRawText(shared.rawText);
           const sharedNotes = shared.notes || [];
+          const sharedTexts = shared.texts || [];
           setNotes(sharedNotes);
+          setTexts(sharedTexts);
           const initialTabs: GraphTab[] = [{ id: 'g1', name: 'Graph 1', text: shared.rawText }];
           setTabs(initialTabs);
           setActiveTabId('g1');
           if (shared.theme) {
             setTheme(shared.theme);
           }
-          initHistory({ data: shared.data, settings: shared.settings, rawText: shared.rawText, tabs: initialTabs, activeTabId: 'g1', notes: sharedNotes });
-          saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: shared.rawText, data: shared.data, settings: shared.settings, notes: sharedNotes });
+          initHistory({ data: shared.data, settings: shared.settings, rawText: shared.rawText, tabs: initialTabs, activeTabId: 'g1', notes: sharedNotes, texts: sharedTexts });
+          saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: shared.rawText, data: shared.data, settings: shared.settings, notes: sharedNotes, texts: sharedTexts });
           setToastMessage(`Loaded shared graph (${shared.data.nodes.length} nodes, ${shared.data.edges.length} edges)`);
           setTimeout(() => setToastMessage(null), 3500);
           isInitialLoadDoneRef.current = true;
@@ -388,6 +421,7 @@ export function App() {
           tabs: savedInitial.tabs,
           activeTabId: savedInitial.activeTabId,
           notes: savedInitial.notes || [],
+          texts: savedInitial.texts || [],
         });
         isInitialLoadDoneRef.current = true;
         return;
@@ -406,8 +440,8 @@ export function App() {
         setRawText(preset.text);
         setTabs(initialTabs);
         setActiveTabId('g1');
-        initHistory({ data: positioned, settings: mergedSettings, rawText: preset.text, tabs: initialTabs, activeTabId: 'g1', notes: [] });
-        saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: preset.text, data: positioned, settings: mergedSettings, notes: [] });
+        initHistory({ data: positioned, settings: mergedSettings, rawText: preset.text, tabs: initialTabs, activeTabId: 'g1', notes: [], texts: [] });
+        saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: preset.text, data: positioned, settings: mergedSettings, notes: [], texts: [] });
         setToastMessage(`Loaded ${preset.title}`);
         setTimeout(() => setToastMessage(null), 3500);
         isInitialLoadDoneRef.current = true;
@@ -421,8 +455,8 @@ export function App() {
       const initialTabs: GraphTab[] = [{ id: 'g1', name: 'Graph 1', text: INITIAL_CP_TEXT }];
       setTabs(initialTabs);
       setActiveTabId('g1');
-      initHistory({ data: positioned, settings, rawText: INITIAL_CP_TEXT, tabs: initialTabs, activeTabId: 'g1', notes: [] });
-      saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: INITIAL_CP_TEXT, data: positioned, settings, notes: [] });
+      initHistory({ data: positioned, settings, rawText: INITIAL_CP_TEXT, tabs: initialTabs, activeTabId: 'g1', notes: [], texts: [] });
+      saveStateToStorage({ tabs: initialTabs, activeTabId: 'g1', rawText: INITIAL_CP_TEXT, data: positioned, settings, notes: [], texts: [] });
       isInitialLoadDoneRef.current = true;
     };
 
@@ -430,8 +464,8 @@ export function App() {
   }, []);
 
   // Ref tracking latest state for synchronous saving
-  const stateRef = useRef({ tabs, activeTabId, rawText, data, settings, notes });
-  stateRef.current = { tabs, activeTabId, rawText, data, settings, notes };
+  const stateRef = useRef({ tabs, activeTabId, rawText, data, settings, notes, texts });
+  stateRef.current = { tabs, activeTabId, rawText, data, settings, notes, texts };
 
   // Debounced auto-save to localStorage
   useEffect(() => {
@@ -442,7 +476,7 @@ export function App() {
       setSaveStatus('saved');
     }, 350);
     return () => clearTimeout(timer);
-  }, [tabs, activeTabId, rawText, data, settings, notes]);
+  }, [tabs, activeTabId, rawText, data, settings, notes, texts]);
 
   // Synchronous auto-save on page refresh/close (beforeunload / pagehide)
   useEffect(() => {
@@ -510,9 +544,11 @@ export function App() {
     if (tab) {
       setRawText(tab.text);
     }
-    // Clear selection so nodes from other tabs/graphs are not carried over
+    // Clear selection so nodes/text from other tabs/graphs are not carried over
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
+    setSelectedTextId(null);
+    setNewlyAddedTextId(null);
     setSelectedNodeIds([]);
     setSelectedEdgeIds([]);
   };
@@ -549,8 +585,18 @@ export function App() {
     setTimeout(() => setToastMessage(null), 2500);
   };
 
+  const pruneAndShiftTabAnnotations = <T extends { graphIndex?: number }>(items: T[], closedIdx: number): T[] => {
+    return items
+      .filter(item => (item.graphIndex ?? 0) !== closedIdx)
+      .map(item => {
+        const idx = item.graphIndex ?? 0;
+        return idx > closedIdx ? { ...item, graphIndex: idx - 1 } : item;
+      });
+  };
+
   const handleCloseTab = (tabId: string) => {
     if (tabs.length <= 1) return;
+    const closedIdx = tabs.findIndex(t => t.id === tabId);
     const nextTabs = tabs.filter(t => t.id !== tabId);
     const nextActiveId = activeTabId === tabId ? nextTabs[0].id : activeTabId;
     setTabs(nextTabs);
@@ -565,7 +611,23 @@ export function App() {
 
     const { data: mergedData } = parseAndMergeTabs(nextTabs, settings, existingNodeMap);
     setData(mergedData);
-    pushState({ data: mergedData, settings, rawText: activeTab?.text || '', tabs: nextTabs, activeTabId: nextActiveId });
+
+    const nextNotes = closedIdx >= 0 ? pruneAndShiftTabAnnotations(notes, closedIdx) : notes;
+    const nextTexts = closedIdx >= 0 ? pruneAndShiftTabAnnotations(texts, closedIdx) : texts;
+    setNotes(nextNotes);
+    setTexts(nextTexts);
+    setSelectedTextId(null);
+    setNewlyAddedTextId(null);
+
+    pushState({
+      data: mergedData,
+      settings,
+      rawText: activeTab?.text || '',
+      tabs: nextTabs,
+      activeTabId: nextActiveId,
+      notes: nextNotes,
+      texts: nextTexts,
+    });
     setToastMessage('Removed graph');
     setTimeout(() => setToastMessage(null), 2500);
   };
@@ -586,11 +648,18 @@ export function App() {
     const center = canvasRef.current?.getVisibleCenter();
     const finalData = positionNewNodesPreservingExisting(mergedData, existingNodeMap, settings, center);
 
+    const nextNotes = notes.filter(n => (n.graphIndex ?? 0) < cases.length);
+    const nextTexts = texts.filter(t => (t.graphIndex ?? 0) < cases.length);
+    if (nextNotes.length !== notes.length) setNotes(nextNotes);
+    if (nextTexts.length !== texts.length) setTexts(nextTexts);
+    setSelectedTextId(null);
+    setNewlyAddedTextId(null);
+
     setData(finalData);
-    pushState({ data: finalData, settings, rawText: newTabs[0].text, tabs: newTabs, activeTabId: newTabs[0].id });
+    pushState({ data: finalData, settings, rawText: newTabs[0].text, tabs: newTabs, activeTabId: newTabs[0].id, notes: nextNotes, texts: nextTexts });
     setToastMessage(`Split into ${cases.length} graph tabs`);
     setTimeout(() => setToastMessage(null), 3000);
-  }, [settings, pushState]);
+  }, [settings, notes, texts, pushState]);
 
   // Toggle explicit N M Header mode
   const handleToggleHeaderMode = (hasHeader: boolean) => {
@@ -1073,6 +1142,8 @@ export function App() {
     setSelectedNodeIds(nodeIds);
     setSelectedEdgeIds(edgeIds);
     if (nodeIds.length > 0 || edgeIds.length > 0) {
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setIsInspectorOpen(true);
     }
   }, []);
@@ -1215,14 +1286,17 @@ export function App() {
       setRawText('');
       setData(empty);
       setNotes([]);
+      setTexts([]);
       setSelectedNodeId(null);
       setSelectedEdgeId(null);
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setSelectedNodeIds([]);
       setSelectedEdgeIds([]);
       setAlgorithmSteps(null);
-      pushState({ data: empty, settings: nextSettings, rawText: '', tabs: resetTabs, activeTabId: 'g1', notes: [] });
+      pushState({ data: empty, settings: nextSettings, rawText: '', tabs: resetTabs, activeTabId: 'g1', notes: [], texts: [] });
     } else {
-      // Multiple tabs: clear the active tab's edges
+      // Multiple tabs: clear the active tab's edges & scoped annotations
       const nextTabs = tabs.map((t, idx) => idx === activeIdx ? { ...t, text: '' } : t);
       setTabs(nextTabs);
       setRawText('');
@@ -1230,33 +1304,68 @@ export function App() {
       data.nodes.filter(n => (n.graphIndex ?? 0) !== activeIdx).forEach(n => existingNodeMap.set(n.id, n));
       const { data: mergedData } = parseAndMergeTabs(nextTabs, nextSettings, existingNodeMap);
       setData(mergedData);
+      const nextNotes = notes.filter(n => (n.graphIndex ?? 0) !== activeIdx);
+      const nextTexts = texts.filter(t => (t.graphIndex ?? 0) !== activeIdx);
+      setNotes(nextNotes);
+      setTexts(nextTexts);
       setSelectedNodeId(null);
       setSelectedEdgeId(null);
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
       setSelectedNodeIds([]);
       setSelectedEdgeIds([]);
       setAlgorithmSteps(null);
-      pushState({ data: mergedData, settings: nextSettings, rawText: '', tabs: nextTabs, activeTabId });
+      pushState({ data: mergedData, settings: nextSettings, rawText: '', tabs: nextTabs, activeTabId, notes: nextNotes, texts: nextTexts });
     }
     setToastMessage('Cleared graph');
     setTimeout(() => setToastMessage(null), 2000);
   };
 
-  // Canvas Notes CRUD Handlers
-  const handleAddNote = useCallback(() => {
-    const center = canvasRef.current?.getVisibleCenter() ?? { x: 400, y: 300 };
-    let targetX = center.x - 120;
-    let targetY = center.y - 65;
+  // Shared smart placement helper for both Notes and Borderless Canvas Text (respects Option 3 multi-tab clusters)
+  const computeTabAnnotationSpawn = useCallback(
+    (existing: { x: number; y: number; graphIndex?: number }[], offsetX: number, offsetY: number) => {
+      const center = canvasRef.current?.getVisibleCenter() ?? { x: 400, y: 300 };
+      let targetX = center.x + offsetX;
+      let targetY = center.y + offsetY;
 
-    // Stagger if another note already sits right at this position
-    let attempts = 0;
-    while (
-      attempts < 12 &&
-      notes.some(n => Math.abs(n.x - targetX) < 30 && Math.abs(n.y - targetY) < 30)
-    ) {
-      targetX += 26;
-      targetY += 26;
-      attempts++;
-    }
+      if (tabs.length > 1) {
+        const tabNodes = data.nodes.filter(n => (n.graphIndex ?? 0) === activeGraphIndex);
+        if (tabNodes.length > 0) {
+          const avgX = tabNodes.reduce((acc, n) => acc + n.x, 0) / tabNodes.length;
+          const minY = Math.min(...tabNodes.map(n => n.y));
+          const bounds = canvasRef.current?.getVisibleBounds();
+          const isClusterOutOfCenter =
+            !bounds ||
+            avgX < bounds.minX ||
+            avgX > bounds.maxX ||
+            Math.abs(center.x - avgX) > 260;
+          if (isClusterOutOfCenter) {
+            targetX = avgX - 80;
+            targetY = minY - 90;
+          }
+        }
+      }
+
+      const tabItems = existing.filter(item => tabs.length <= 1 || (item.graphIndex ?? 0) === activeGraphIndex);
+      let attempts = 0;
+      while (
+        attempts < 12 &&
+        tabItems.some(item => Math.abs(item.x - targetX) < 150 && Math.abs(item.y - targetY) < 70)
+      ) {
+        targetY += 76;
+        if (attempts % 3 === 2) {
+          targetX += 36;
+        }
+        attempts++;
+      }
+      return { x: targetX, y: targetY };
+    },
+    [tabs.length, data.nodes, activeGraphIndex]
+  );
+
+  // Canvas Notes CRUD Handlers (Structured Boxed Notes — distinct from Floating Text)
+  const handleAddNote = useCallback(() => {
+    const { x: targetX, y: targetY } = computeTabAnnotationSpawn([...notes, ...texts], -120, -65);
 
     const newNote: GraphNote = {
       id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1266,13 +1375,14 @@ export function App() {
       title: 'Note',
       text: '',
       color: 'neutral',
+      graphIndex: tabs.length > 1 ? activeGraphIndex : 0,
     };
 
     const nextNotes = [...notes, newNote];
     setNotes(nextNotes);
     setNewlyAddedNoteId(newNote.id);
-    pushState({ data, settings, rawText, notes: nextNotes });
-  }, [notes, data, settings, rawText, pushState]);
+    pushState({ data, settings, rawText, notes: nextNotes, texts });
+  }, [computeTabAnnotationSpawn, notes, texts, tabs.length, activeGraphIndex, data, settings, rawText, pushState]);
 
   const handleUpdateNote = useCallback((noteId: string, updates: Partial<GraphNote>) => {
     setNotes(prev => {
@@ -1282,7 +1392,7 @@ export function App() {
       }
       noteDebounceTimerRef.current = setTimeout(() => {
         const s = stateRef.current;
-        pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes });
+        pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts });
       }, 450);
       return nextNotes;
     });
@@ -1294,7 +1404,7 @@ export function App() {
       noteDebounceTimerRef.current = null;
     }
     const s = stateRef.current;
-    pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes });
+    pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts });
   }, [pushState]);
 
   const handleDeleteNote = useCallback((noteId: string) => {
@@ -1307,8 +1417,8 @@ export function App() {
     if (newlyAddedNoteId === noteId) {
       setNewlyAddedNoteId(null);
     }
-    pushState({ data, settings, rawText, notes: nextNotes });
-  }, [notes, newlyAddedNoteId, data, settings, rawText, pushState]);
+    pushState({ data, settings, rawText, notes: nextNotes, texts });
+  }, [notes, newlyAddedNoteId, data, settings, rawText, texts, pushState]);
 
   const handleBringNoteToFront = useCallback((noteId: string) => {
     setNotes(prev => {
@@ -1316,6 +1426,100 @@ export function App() {
       const target = prev.find(n => n.id === noteId);
       if (!target) return prev;
       return [...prev.filter(n => n.id !== noteId), target];
+    });
+  }, []);
+
+  // Borderless Canvas Text CRUD Handlers (Teaching / Explanatory Typography)
+  const handleAddText = useCallback(() => {
+    const { x: targetX, y: targetY } = computeTabAnnotationSpawn([...notes, ...texts], -75, -24);
+
+    const newText: GraphTextItem = {
+      id: `text-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      x: targetX,
+      y: targetY,
+      fontSize: 16,
+      fontWeight: 'normal',
+      fontFamily: 'sans',
+      textAlign: 'left',
+      color: 'neutral',
+      backdrop: 'none',
+      text: '',
+      graphIndex: tabs.length > 1 ? activeGraphIndex : 0,
+    };
+
+    const nextTexts = [...texts, newText];
+    setTexts(nextTexts);
+    setSelectedTextId(newText.id);
+    setNewlyAddedTextId(newText.id);
+    setSelectedNodeId(null);
+    setSelectedEdgeId(null);
+    setSelectedNodeIds([]);
+    setSelectedEdgeIds([]);
+    pushState({ data, settings, rawText, notes, texts: nextTexts });
+  }, [computeTabAnnotationSpawn, texts, tabs.length, activeGraphIndex, data, settings, rawText, notes, pushState]);
+
+  const handleUpdateText = useCallback((textId: string, updates: Partial<GraphTextItem>) => {
+    setTexts(prev => {
+      const nextTexts = prev.map(t => (t.id === textId ? { ...t, ...updates } : t));
+      if (textDebounceTimerRef.current) {
+        clearTimeout(textDebounceTimerRef.current);
+      }
+      textDebounceTimerRef.current = setTimeout(() => {
+        const s = stateRef.current;
+        pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts });
+      }, 450);
+      return nextTexts;
+    });
+  }, [pushState]);
+
+  const handleCommitTextHistory = useCallback(() => {
+    if (textDebounceTimerRef.current) {
+      clearTimeout(textDebounceTimerRef.current);
+      textDebounceTimerRef.current = null;
+    }
+    const s = stateRef.current;
+    pushState({ data: s.data, settings: s.settings, rawText: s.rawText, notes: s.notes, texts: s.texts });
+  }, [pushState]);
+
+  const handleDeleteText = useCallback((textId: string) => {
+    if (textDebounceTimerRef.current) {
+      clearTimeout(textDebounceTimerRef.current);
+      textDebounceTimerRef.current = null;
+    }
+    const nextTexts = texts.filter(t => t.id !== textId);
+    setTexts(nextTexts);
+    if (selectedTextId === textId) {
+      setSelectedTextId(null);
+    }
+    if (newlyAddedTextId === textId) {
+      setNewlyAddedTextId(null);
+    }
+    pushState({ data, settings, rawText, notes, texts: nextTexts });
+  }, [texts, selectedTextId, newlyAddedTextId, data, settings, rawText, notes, pushState]);
+
+  const handleDuplicateText = useCallback((textId: string) => {
+    const source = texts.find(t => t.id === textId);
+    if (!source) return;
+    const duplicate: GraphTextItem = {
+      ...source,
+      id: `text-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      x: source.x + 24,
+      y: source.y + 24,
+      graphIndex: tabs.length > 1 ? activeGraphIndex : source.graphIndex,
+    };
+    const nextTexts = [...texts, duplicate];
+    setTexts(nextTexts);
+    setSelectedTextId(duplicate.id);
+    setNewlyAddedTextId(null);
+    pushState({ data, settings, rawText, notes, texts: nextTexts });
+  }, [texts, tabs.length, activeGraphIndex, data, settings, rawText, notes, pushState]);
+
+  const handleBringTextToFront = useCallback((textId: string) => {
+    setTexts(prev => {
+      if (prev.length <= 1 || prev[prev.length - 1].id === textId) return prev;
+      const target = prev.find(t => t.id === textId);
+      if (!target) return prev;
+      return [...prev.filter(t => t.id !== textId), target];
     });
   }, []);
 
@@ -1394,6 +1598,8 @@ export function App() {
     // 2. Clear selections (both node, edge and batch)
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
+    setSelectedTextId(null);
+    setNewlyAddedTextId(null);
     setSelectedNodeIds([]);
     setSelectedEdgeIds([]);
 
@@ -1473,6 +1679,9 @@ export function App() {
         setActiveTool('node');
       } else if (key === 'e') {
         setActiveTool('edge');
+      } else if (key === 't') {
+        e.preventDefault();
+        handleAddText();
       } else if (key === 'd') {
         setSettings(s => {
           const nextDirected = !s.isDirected;
@@ -1510,13 +1719,15 @@ export function App() {
           handleDeleteNode(selectedNodeId);
         } else if (selectedEdgeId) {
           handleDeleteEdge(selectedEdgeId);
+        } else if (selectedTextId) {
+          handleDeleteText(selectedTextId);
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCancelAllActions, handleUndo, handleRedo, selectedNodeId, selectedEdgeId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, data, settings, syncGraphToText, pushState]);
+  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, syncGraphToText, pushState]);
 
   const selectedNode = useMemo(() => {
     if (selectedNodeId) return data.nodes.find(n => n.id === selectedNodeId) || null;
@@ -1541,7 +1752,7 @@ export function App() {
 
   if (currentView === 'landing') {
     return (
-      <Suspense fallback={<div className="min-h-dvh w-full bg-black text-neutral-400 flex items-center justify-center font-mono text-xs">Loading CP Graph...</div>}>
+      <Suspense fallback={<div className="min-h-viewport-full w-full bg-black text-neutral-400 flex items-center justify-center font-mono text-xs">Loading CP Graph...</div>}>
         <LandingPage
           onOpenEditor={() => {
             setCurrentView('editor');
@@ -1559,7 +1770,7 @@ export function App() {
   }
 
   return (
-    <div className={`flex flex-col w-full h-dvh max-h-dvh max-w-full overflow-hidden font-sans transition-colors duration-150 ${
+    <div className={`flex flex-col w-full h-viewport-full max-w-full overflow-hidden font-sans transition-colors duration-150 ${
       theme === 'light' ? 'bg-white text-slate-900' : 'bg-black text-white'
     }`}>
       {/* Top Navigation Bar */}
@@ -1666,6 +1877,7 @@ export function App() {
           onSplitMultiTestcases={handleSplitMultiTestcases}
           onOpenImportModal={() => openModal('import')}
           onAddNote={handleAddNote}
+          onAddText={handleAddText}
         />
 
         {/* Center Workspace (Canvas + Bottom Docked Inspector + Floating Algorithm Controls) */}
@@ -1696,6 +1908,7 @@ export function App() {
               onZoomChange={setZoomScale}
               theme={theme}
               activeGraphIndex={activeGraphIndex}
+              tabsCount={tabs.length}
               onSelectGraphTab={handleSelectGraphTab}
               notes={notes}
               newlyAddedNoteId={newlyAddedNoteId}
@@ -1703,11 +1916,20 @@ export function App() {
               onCommitNoteHistory={handleCommitNoteHistory}
               onDeleteNote={handleDeleteNote}
               onBringNoteToFront={handleBringNoteToFront}
+              texts={texts}
+              newlyAddedTextId={newlyAddedTextId}
+              selectedTextId={selectedTextId}
+              onSelectText={handleSelectText}
+              onUpdateText={handleUpdateText}
+              onCommitTextHistory={handleCommitTextHistory}
+              onDeleteText={handleDeleteText}
+              onDuplicateText={handleDuplicateText}
+              onBringTextToFront={handleBringTextToFront}
             />
 
             {/* Algorithm Controls Card: Floating at BOTTOM CENTER, scales cleanly above bottom dock */}
             {algorithmSteps && (
-              <div className="absolute bottom-2.5 sm:bottom-4 lg:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1rem)] sm:w-[92%] max-w-lg sm:max-w-xl 2xl:max-w-2xl max-h-[min(42dvh,calc(100%-1rem))] z-30 pointer-events-none flex flex-col">
+              <div className="absolute bottom-2.5 sm:bottom-4 lg:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1rem)] sm:w-[92%] max-w-lg sm:max-w-xl 2xl:max-w-2xl max-h-algo-viewport z-30 pointer-events-none flex flex-col">
                 <div className="pointer-events-auto min-h-0 flex flex-col max-h-full">
                   <Suspense fallback={null}>
                     <AlgorithmControls
@@ -1814,7 +2036,8 @@ export function App() {
           <ExportModal
             data={data}
             settings={settings}
-            notes={notes}
+            notes={tabs.length > 1 ? notes.filter(n => (n.graphIndex ?? 0) === activeGraphIndex) : notes}
+            texts={tabs.length > 1 ? texts.filter(t => (t.graphIndex ?? 0) === activeGraphIndex) : texts}
             onClose={closeModal}
             theme={theme}
           />
@@ -1825,6 +2048,7 @@ export function App() {
             data={data}
             settings={settings}
             notes={notes}
+            texts={texts}
             theme={theme}
             onClose={closeModal}
           />

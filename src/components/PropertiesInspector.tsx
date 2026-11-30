@@ -245,7 +245,9 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         setIsSettingsOpen(false);
       }
     };
@@ -561,7 +563,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                 }}
                 className={`${
                   supportsNativePopover ? 'tracer-settings-popover ' : ''
-                }w-64 max-w-[calc(100vw-1rem)] max-h-[min(320px,calc(100dvh-1rem))] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5 border ${
+                }w-64 max-w-[calc(100vw-1rem)] max-h-popover-viewport overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5 border ${
                   isLight ? 'bg-white border-slate-300 text-slate-800 shadow-xl' : 'bg-slate-950 border-slate-800 text-slate-200'
                 }`}
               >
@@ -918,7 +920,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           style={isBottom ? { height: `${bottomHeight}px` } : undefined}
           className={`${
             isBottom
-              ? `w-full max-h-[48dvh] sm:max-h-[55dvh] short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden shadow-2xl animate-slide-up ${
+              ? `w-full max-h-dock-viewport short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden shadow-2xl animate-slide-up ${
                   isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
                 }`
               : `fixed inset-y-0 right-0 z-40 w-[92vw] max-w-sm sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[308px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-l flex flex-col select-none shrink-0 h-full overflow-hidden shadow-2xl lg:shadow-none animate-slide-left lg:animate-none ${
@@ -961,7 +963,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     return (
       <aside
         style={{ height: `${bottomHeight}px` }}
-        className={`w-full max-h-[48dvh] sm:max-h-[55dvh] short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden shadow-2xl animate-slide-up ${
+        className={`w-full max-h-dock-viewport short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden shadow-2xl animate-slide-up ${
           isLight ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
         }`}
       >

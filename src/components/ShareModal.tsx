@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Copy, Check, ExternalLink, Link2, FileCode, ShieldCheck, Share2 } from 'lucide-react';
-import { GraphData, GraphSettings, GraphNote } from '../types/graph';
+import { GraphData, GraphSettings, GraphNote, GraphTextItem } from '../types/graph';
 import { buildShareUrl } from '../utils/share';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 // Authentic, pixel-aligned brand SVG icons (zero emoji characters)
 const TelegramIcon: React.FC<{ size?: number; className?: string }> = ({ size = 14, className }) => (
@@ -33,6 +34,7 @@ interface ShareModalProps {
   data: GraphData;
   settings: GraphSettings;
   notes?: GraphNote[];
+  texts?: GraphTextItem[];
   theme?: 'dark' | 'light';
   onClose: () => void;
 }
@@ -41,6 +43,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   data,
   settings,
   notes,
+  texts,
   theme = 'dark',
   onClose,
 }) => {
@@ -58,6 +61,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
+        e.stopImmediatePropagation();
         onClose();
       }
     };
@@ -71,7 +75,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-    buildShareUrl(data, settings, theme, notes).then(url => {
+    buildShareUrl(data, settings, theme, notes, texts).then(url => {
       if (isMounted) {
         setShareUrl(url);
         setIsGenerating(false);
@@ -80,21 +84,27 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [data, settings, theme, notes]);
+  }, [data, settings, theme, notes, texts]);
 
   const handleCopyLink = () => {
     if (!shareUrl) return;
-    navigator.clipboard.writeText(shareUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    void copyTextToClipboard(shareUrl).then(ok => {
+      if (ok) {
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      }
+    });
   };
 
   const markdownLink = `[View Graph on CP Graph Editor](${shareUrl})`;
   const handleCopyMarkdown = () => {
     if (!shareUrl) return;
-    navigator.clipboard.writeText(markdownLink);
-    setCopiedMarkdown(true);
-    setTimeout(() => setCopiedMarkdown(false), 2000);
+    void copyTextToClipboard(markdownLink).then(ok => {
+      if (ok) {
+        setCopiedMarkdown(true);
+        setTimeout(() => setCopiedMarkdown(false), 2000);
+      }
+    });
   };
 
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -129,7 +139,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       aria-labelledby="share-modal-title"
     >
       <div
-        className={`w-full max-w-lg max-h-[90dvh] rounded-2xl overflow-hidden flex flex-col transition-colors border shadow-2xl ${
+        className={`w-full max-w-lg max-h-modal-viewport rounded-2xl overflow-hidden flex flex-col transition-colors border shadow-2xl ${
           isLight
             ? 'bg-white/95 border-slate-200/90 shadow-slate-300/40 text-slate-900'
             : 'bg-neutral-950/95 border-neutral-800/90 shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-neutral-100 ring-1 ring-white/5'

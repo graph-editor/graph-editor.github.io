@@ -18,6 +18,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
+        e.stopImmediatePropagation();
         onClose();
       }
     };
@@ -41,7 +42,8 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
     { key: 'Drag Canvas', desc: 'Pan graph view' },
     { key: 'N', desc: 'Add Node tool' },
     { key: 'E', desc: 'Connect / Add Edge tool' },
-    { key: 'Del / Backspace', desc: 'Delete selected node or edge' },
+    { key: 'T', desc: 'Add floating canvas Text label' },
+    { key: 'Del / Backspace', desc: 'Delete selected node, edge, or canvas text' },
     { key: 'Space', desc: 'Toggle force physics play/pause' },
     { key: 'F', desc: 'Fit graph to view / center' },
     { key: 'D', desc: 'Toggle Directed / Undirected' },
@@ -62,7 +64,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
       aria-labelledby="shortcuts-modal-title"
     >
       <div
-        className={`border rounded-2xl w-full max-w-md max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl transition-colors ${
+        className={`border rounded-2xl w-full max-w-md max-h-shortcuts-viewport flex flex-col overflow-hidden shadow-2xl transition-colors ${
           isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
         }`}
         onClick={e => e.stopPropagation()}

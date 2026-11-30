@@ -1,4 +1,10 @@
-import { GraphData, GraphSettings } from '../types/graph';
+import { GraphData, GraphNote, GraphSettings, GraphTextItem } from '../types/graph';
+import {
+  CANVAS_TEXT_MONO_STACK,
+  CANVAS_TEXT_SANS_STACK,
+  resolveCanvasTextBackdropColor,
+  resolveCanvasTextInkColor,
+} from './canvasTextTheme';
 
 export function generateCppAdjacencyList(data: GraphData, settings: GraphSettings): string {
   const isZero = settings.isZeroIndexed;
@@ -206,11 +212,176 @@ async function getEmbeddedJetBrainsFontCss(): Promise<string> {
   return cachedEmbeddedFontCss;
 }
 
-async function serializeSvgWithFonts(svgElement: SVGSVGElement): Promise<string> {
+export interface ExportDiagramOptions {
+  notes?: GraphNote[];
+  texts?: GraphTextItem[];
+  theme?: 'dark' | 'light';
+}
+
+function wrapTextForSvg(text: string, maxWidthPx: number, fontSize: number, isMono: boolean): string[] {
+  const avgCharWidth = fontSize * (isMono ? 0.62 : 0.56);
+  const maxChars = Math.max(8, Math.floor(maxWidthPx / Math.max(1, avgCharWidth)));
+  const rawLines = text.split('\n');
+  const wrapped: string[] = [];
+
+  for (const rawLine of rawLines) {
+    if (rawLine.length === 0) {
+      wrapped.push('');
+      continue;
+    }
+    const words = rawLine.split(/(\s+)/);
+    let current = '';
+    for (const part of words) {
+      if ((current + part).length <= maxChars) {
+        current += part;
+      } else {
+        if (current.trim().length > 0) {
+          wrapped.push(current.trimEnd());
+        }
+        let rest = part.trimStart();
+        while (rest.length > maxChars) {
+          wrapped.push(rest.slice(0, maxChars));
+          rest = rest.slice(maxChars);
+        }
+        current = rest;
+      }
+    }
+    wrapped.push(current);
+  }
+  return wrapped;
+}
+
+function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagramOptions) {
+  const notes = options?.notes || [];
+  const texts = options?.texts || [];
+  if (notes.length === 0 && texts.length === 0) return;
+
+  const isLight = options?.theme === 'light';
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const vx = Number(clone.getAttribute('data-view-x') ?? 0) || 0;
+  const vy = Number(clone.getAttribute('data-view-y') ?? 0) || 0;
+  const vs = Number(clone.getAttribute('data-view-scale') ?? 1) || 1;
+
+  const layer = document.createElementNS(svgNs, 'g');
+  layer.setAttribute('class', 'exported-annotations');
+  layer.setAttribute('transform', `translate(${vx}, ${vy}) scale(${vs})`);
+
+  // Render Note cards
+  for (const note of notes) {
+    const w = note.width ?? 236;
+    const fontSize = note.fontSize ?? 13;
+    const lineHeight = fontSize * 1.45;
+    const bodyLines = note.isMinimized ? [] : wrapTextForSvg(note.text || '', w - 24, fontSize, false);
+    const h = note.isMinimized
+      ? 34
+      : Math.max(note.height ?? 96, 44 + bodyLines.length * lineHeight + 14);
+
+    const card = document.createElementNS(svgNs, 'rect');
+    card.setAttribute('x', String(note.x));
+    card.setAttribute('y', String(note.y));
+    card.setAttribute('width', String(w));
+    card.setAttribute('height', String(h));
+    card.setAttribute('rx', '10');
+    card.setAttribute('fill', isLight ? 'rgba(248, 250, 252, 0.94)' : 'rgba(10, 10, 12, 0.84)');
+    card.setAttribute('stroke', isLight ? '#cbd5e1' : '#262626');
+    card.setAttribute('stroke-width', '1');
+    layer.appendChild(card);
+
+    const titleEl = document.createElementNS(svgNs, 'text');
+    titleEl.setAttribute('x', String(note.x + 12));
+    titleEl.setAttribute('y', String(note.y + 21));
+    titleEl.setAttribute('font-size', '11');
+    titleEl.setAttribute('font-weight', '600');
+    titleEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
+    titleEl.setAttribute('fill', isLight ? '#475569' : '#a3a3a3');
+    titleEl.textContent = note.title || 'Note';
+    layer.appendChild(titleEl);
+
+    if (!note.isMinimized && bodyLines.length > 0) {
+      const bodyEl = document.createElementNS(svgNs, 'text');
+      bodyEl.setAttribute('font-size', String(fontSize));
+      bodyEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
+      bodyEl.setAttribute('fill', isLight ? '#0f172a' : '#f5f5f5');
+      bodyLines.forEach((line, idx) => {
+        const tspan = document.createElementNS(svgNs, 'tspan');
+        tspan.setAttribute('x', String(note.x + 12));
+        tspan.setAttribute('y', String(note.y + 44 + idx * lineHeight));
+        tspan.textContent = line || ' ';
+        bodyEl.appendChild(tspan);
+      });
+      layer.appendChild(bodyEl);
+    }
+  }
+
+  // Render Borderless Floating Teaching Text
+  for (const item of texts) {
+    if (!item.text || !item.text.trim()) continue;
+    const fontSize = item.fontSize ?? 16;
+    const isMono = item.fontFamily === 'mono';
+    const isBold = item.fontWeight === 'bold';
+    const isSoftBg = item.backdrop === 'soft';
+    const padX = isSoftBg ? 10 : 4;
+    const padY = isSoftBg ? 4 : 2;
+    const maxWrapW = (item.width ?? 420) - padX * 2;
+    const lines = wrapTextForSvg(item.text, maxWrapW, fontSize, isMono);
+    const lineHeight = fontSize * 1.35;
+    const avgCharW = fontSize * (isMono ? 0.62 : 0.56);
+    const longestLineChars = Math.max(1, ...lines.map(l => l.length));
+    const boxWidth = item.width ?? Math.min(420, Math.max(80, Math.ceil(longestLineChars * avgCharW + padX * 2 + 8)));
+    const boxHeight = Math.ceil(lines.length * lineHeight + padY * 2);
+
+    if (isSoftBg) {
+      const halo = document.createElementNS(svgNs, 'rect');
+      halo.setAttribute('x', String(item.x));
+      halo.setAttribute('y', String(item.y));
+      halo.setAttribute('width', String(boxWidth));
+      halo.setAttribute('height', String(boxHeight));
+      halo.setAttribute('rx', '6');
+      halo.setAttribute('fill', resolveCanvasTextBackdropColor(isLight));
+      layer.appendChild(halo);
+    }
+
+    const align = item.textAlign ?? 'left';
+    const anchor = align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
+    const anchorX =
+      align === 'center'
+        ? item.x + boxWidth / 2
+        : align === 'right'
+        ? item.x + boxWidth - padX
+        : item.x + padX;
+
+    const textEl = document.createElementNS(svgNs, 'text');
+    textEl.setAttribute('font-family', isMono ? CANVAS_TEXT_MONO_STACK : CANVAS_TEXT_SANS_STACK);
+    textEl.setAttribute('font-size', String(fontSize));
+    textEl.setAttribute('font-weight', isBold ? '700' : '400');
+    textEl.setAttribute('text-anchor', anchor);
+    textEl.setAttribute('fill', resolveCanvasTextInkColor(item.color, isLight));
+
+    lines.forEach((line, idx) => {
+      const tspan = document.createElementNS(svgNs, 'tspan');
+      tspan.setAttribute('x', String(anchorX));
+      tspan.setAttribute('y', String(item.y + padY + fontSize * 0.92 + idx * lineHeight));
+      tspan.textContent = line || ' ';
+      textEl.appendChild(tspan);
+    });
+    layer.appendChild(textEl);
+  }
+
+  clone.appendChild(layer);
+}
+
+async function serializeSvgWithFonts(svgElement: SVGSVGElement, options?: ExportDiagramOptions): Promise<string> {
   const clone = svgElement.cloneNode(true) as SVGSVGElement;
   if (!clone.getAttribute('xmlns')) {
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   }
+  const w = svgElement.clientWidth || 1200;
+  const h = svgElement.clientHeight || 800;
+  clone.setAttribute('width', String(w));
+  clone.setAttribute('height', String(h));
+  clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+  appendAnnotationsLayerToSvg(clone, options);
 
   const fontCss = await getEmbeddedJetBrainsFontCss();
   if (fontCss) {
@@ -228,8 +399,12 @@ async function serializeSvgWithFonts(svgElement: SVGSVGElement): Promise<string>
   return new XMLSerializer().serializeToString(clone);
 }
 
-export async function exportSvgToFile(svgElement: SVGSVGElement, filename: string = 'graph.svg') {
-  const source = await serializeSvgWithFonts(svgElement);
+export async function exportSvgToFile(
+  svgElement: SVGSVGElement,
+  filename: string = 'graph.svg',
+  options?: ExportDiagramOptions
+) {
+  const source = await serializeSvgWithFonts(svgElement, options);
   const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -241,36 +416,53 @@ export async function exportSvgToFile(svgElement: SVGSVGElement, filename: strin
   URL.revokeObjectURL(url);
 }
 
-export async function exportPngFromSvg(svgElement: SVGSVGElement, filename: string = 'graph.png') {
-  const svgString = await serializeSvgWithFonts(svgElement);
+export async function exportPngFromSvg(
+  svgElement: SVGSVGElement,
+  filename: string = 'graph.png',
+  options?: ExportDiagramOptions
+): Promise<void> {
+  const svgString = await serializeSvgWithFonts(svgElement, options);
   const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
   const URLObj = window.URL || window.webkitURL || window;
   const blobURL = URLObj.createObjectURL(svgBlob);
 
-  const image = new Image();
-  image.onload = () => {
-    const canvas = document.createElement('canvas');
-    const scale = 2; // High-res 2x
-    canvas.width = svgElement.clientWidth * scale || 1600;
-    canvas.height = svgElement.clientHeight * scale || 1200;
-    const context = canvas.getContext('2d');
-    if (!context) {
+  return new Promise<void>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const scale = 2; // High-res 2x
+        canvas.width = svgElement.clientWidth * scale || 1600;
+        canvas.height = svgElement.clientHeight * scale || 1200;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          URLObj.revokeObjectURL(blobURL);
+          reject(new Error('2D Canvas context unavailable'));
+          return;
+        }
+
+        context.fillStyle = options?.theme === 'light' ? '#ffffff' : '#000000';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const png = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = png;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URLObj.revokeObjectURL(blobURL);
+        resolve();
+      } catch (err) {
+        URLObj.revokeObjectURL(blobURL);
+        reject(err instanceof Error ? err : new Error('PNG export failed'));
+      }
+    };
+    image.onerror = () => {
       URLObj.revokeObjectURL(blobURL);
-      return;
-    }
-
-    context.fillStyle = '#000000';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    const png = canvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = png;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URLObj.revokeObjectURL(blobURL);
-  };
-  image.src = blobURL;
+      reject(new Error('Failed to decode serialized SVG for PNG export'));
+    };
+    image.src = blobURL;
+  });
 }

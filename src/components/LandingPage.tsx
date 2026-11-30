@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandMark } from './BrandLogo';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -178,9 +179,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
   const [copiedCmd, setCopiedCmd] = useState(false);
 
   const handleCopyInstall = () => {
-    navigator.clipboard.writeText(INSTALL_CMD);
-    setCopiedCmd(true);
-    setTimeout(() => setCopiedCmd(false), 1600);
+    void copyTextToClipboard(INSTALL_CMD).then(ok => {
+      if (ok) {
+        setCopiedCmd(true);
+        setTimeout(() => setCopiedCmd(false), 1600);
+      }
+    });
   };
 
   return (

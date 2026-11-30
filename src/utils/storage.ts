@@ -1,6 +1,12 @@
-import { GraphData, GraphSettings, GraphTab, GraphNote } from '../types/graph';
+import { GraphData, GraphSettings, GraphTab, GraphNote, GraphTextItem, NoteColor } from '../types/graph';
 
 export const STORAGE_KEY = 'cp_graph_saved_state_v1';
+
+const VALID_COLORS = new Set<NoteColor>(['amber', 'blue', 'emerald', 'purple', 'rose', 'neutral']);
+
+function sanitizeColor(raw: unknown, fallback: NoteColor): NoteColor {
+  return typeof raw === 'string' && VALID_COLORS.has(raw as NoteColor) ? (raw as NoteColor) : fallback;
+}
 
 export interface SavedGraphState {
   tabs: GraphTab[];
@@ -9,6 +15,7 @@ export interface SavedGraphState {
   data: GraphData;
   settings: GraphSettings;
   notes?: GraphNote[];
+  texts?: GraphTextItem[];
   timestamp: number;
 }
 
@@ -87,8 +94,28 @@ export function loadSavedState(): SavedGraphState | null {
             isMinimized: typeof nt.isMinimized === 'boolean' ? nt.isMinimized : undefined,
             title: typeof nt.title === 'string' ? nt.title : undefined,
             text: typeof nt.text === 'string' ? nt.text : '',
-            color: typeof nt.color === 'string' ? nt.color : 'amber',
+            color: sanitizeColor(nt.color, 'amber'),
             graphIndex: typeof nt.graphIndex === 'number' ? nt.graphIndex : undefined,
+          }))
+      : [];
+
+    // Validate borderless floating canvas texts
+    const texts: GraphTextItem[] = Array.isArray(parsed.texts)
+      ? parsed.texts
+          .filter((tx: any) => tx && typeof tx === 'object' && typeof tx.id === 'string')
+          .map((tx: any) => ({
+            id: tx.id,
+            x: typeof tx.x === 'number' && Number.isFinite(tx.x) ? tx.x : 300,
+            y: typeof tx.y === 'number' && Number.isFinite(tx.y) ? tx.y : 200,
+            width: typeof tx.width === 'number' && Number.isFinite(tx.width) ? tx.width : undefined,
+            fontSize: typeof tx.fontSize === 'number' && Number.isFinite(tx.fontSize) ? tx.fontSize : undefined,
+            fontWeight: tx.fontWeight === 'bold' || tx.fontWeight === 'normal' ? tx.fontWeight : undefined,
+            fontFamily: tx.fontFamily === 'mono' || tx.fontFamily === 'sans' ? tx.fontFamily : undefined,
+            textAlign: tx.textAlign === 'center' || tx.textAlign === 'right' || tx.textAlign === 'left' ? tx.textAlign : undefined,
+            color: sanitizeColor(tx.color, 'neutral'),
+            backdrop: tx.backdrop === 'soft' || tx.backdrop === 'none' ? tx.backdrop : undefined,
+            text: typeof tx.text === 'string' ? tx.text : '',
+            graphIndex: typeof tx.graphIndex === 'number' ? tx.graphIndex : undefined,
           }))
       : [];
 
@@ -99,6 +126,7 @@ export function loadSavedState(): SavedGraphState | null {
       data,
       settings,
       notes,
+      texts,
       timestamp: typeof parsed.timestamp === 'number' ? parsed.timestamp : Date.now(),
     };
   } catch (err) {
@@ -117,6 +145,7 @@ export function saveStateToStorage(state: {
   data: GraphData;
   settings: GraphSettings;
   notes?: GraphNote[];
+  texts?: GraphTextItem[];
 }): void {
   if (typeof window === 'undefined') return;
   try {

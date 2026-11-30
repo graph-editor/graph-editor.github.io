@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import {
   MousePointer,
@@ -93,12 +93,37 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleLeftPanel,
 }) => {
   const isLight = theme === 'light';
+  const layoutUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const layoutTriggerId = `layout-trigger-${layoutUid}`;
+  const layoutMenuId = `layout-menu-${layoutUid}`;
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
   const [dropdownPos, setDropdownPos] = useState<{ top?: number; bottom?: number; left: number; maxHeight: number } | null>(null);
+  const [scrollCue, setScrollCue] = useState<{ left: boolean; right: boolean }>({ left: false, right: false });
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const focusFirstMenuItemRef = useRef(false);
+
+  const updateScrollCue = useCallback(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setScrollCue(prev => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  useEffect(() => {
+    updateScrollCue();
+    const el = headerRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', updateScrollCue, { passive: true });
+    window.addEventListener('resize', updateScrollCue);
+    return () => {
+      el.removeEventListener('scroll', updateScrollCue);
+      window.removeEventListener('resize', updateScrollCue);
+    };
+  }, [updateScrollCue]);
 
   const updateDropdownPos = useCallback(() => {
     if (triggerButtonRef.current) {
@@ -136,12 +161,27 @@ export const TopBar: React.FC<TopBarProps> = ({
       updateDropdownPos();
       setIsLayoutDropdownOpen(true);
     } else {
+      focusFirstMenuItemRef.current = false;
       setIsLayoutDropdownOpen(false);
     }
   };
 
   useEffect(() => {
     if (!isLayoutDropdownOpen) return;
+    const menuEl = dropdownMenuRef.current;
+
+    if (focusFirstMenuItemRef.current && menuEl) {
+      focusFirstMenuItemRef.current = false;
+      const firstBtn = menuEl.querySelector<HTMLButtonElement>('button');
+      firstBtn?.focus();
+    }
+
+    const supportsNativeFocusGroup =
+      typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype;
+    if (menuEl && !supportsNativeFocusGroup) {
+      menuEl.setAttribute('role', 'menu');
+    }
+
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
       if (
@@ -169,8 +209,28 @@ export const TopBar: React.FC<TopBarProps> = ({
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         setIsLayoutDropdownOpen(false);
+        triggerButtonRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab') {
+        setIsLayoutDropdownOpen(false);
+        return;
+      }
+      if (!supportsNativeFocusGroup && menuEl && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+        const items = Array.from(menuEl.querySelectorAll<HTMLButtonElement>('button'));
+        if (items.length === 0) return;
+        const curr = items.indexOf(document.activeElement as HTMLButtonElement);
+        let next = 0;
+        if (e.key === 'End') next = items.length - 1;
+        else if (e.key === 'ArrowDown') next = curr >= 0 ? (curr + 1) % items.length : 0;
+        else if (e.key === 'ArrowUp') next = curr >= 0 ? (curr - 1 + items.length) % items.length : items.length - 1;
+        e.preventDefault();
+        e.stopPropagation();
+        items[next]?.focus();
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -178,6 +238,9 @@ export const TopBar: React.FC<TopBarProps> = ({
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('keydown', handleKeyDown, { capture: true });
     return () => {
+      if (menuEl && !supportsNativeFocusGroup) {
+        menuEl.removeAttribute('role');
+      }
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll, true);
@@ -246,16 +309,17 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   const activeLayout = LAYOUT_OPTIONS.find(l => l.id === settings.layout) || LAYOUT_OPTIONS[0];
   return (
+    <div className="relative shrink-0 z-30">
     <header
       ref={headerRef}
-      className={`min-h-13 border-b safe-x safe-top flex items-center justify-between z-30 select-none shrink-0 gap-2 relative transition-colors overflow-x-auto no-scrollbar scroll-smooth ${
+      className={`min-h-13 border-b safe-x safe-top flex items-center justify-between select-none shrink-0 gap-1.5 sm:gap-2 relative transition-colors overflow-x-auto no-scrollbar scroll-smooth ${
         isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
       }`}
     >
       <h1 className="sr-only">Graph Editor — Online Node &amp; Edge Graph Visualizer</h1>
 
       {/* Brand anchor + Primary Workspace Toolbar */}
-      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {onToggleLeftPanel && (
           <button
             type="button"
@@ -284,14 +348,14 @@ export const TopBar: React.FC<TopBarProps> = ({
               onGoHome?.();
             }
           }}
-          className={`flex items-center gap-2 min-h-8 toolbar-focus rounded-lg shrink-0 ${onGoHome ? 'cursor-pointer hover:opacity-85 transition-opacity' : ''}`}
+          className={`flex items-center gap-1.5 sm:gap-2 min-h-8 toolbar-focus rounded-lg shrink-0 ${onGoHome ? 'cursor-pointer hover:opacity-85 transition-opacity' : ''}`}
           title={onGoHome ? 'About CP Graph & Desktop Downloads' : 'CP Graph Editor'}
         >
           <span className="sr-only">About CP Graph Visualizer &amp; Editor</span>
           <BrandMark size={32} className="shadow-md shadow-blue-500/20 rounded-lg" />
           <div className="flex items-center gap-1.5">
             <span className={`font-bold text-sm tracking-tight font-sans hidden sm:inline leading-none ${isLight ? 'text-slate-900' : 'text-white'}`}>CP Graph</span>
-            <span className="text-[9.5px] leading-none bg-blue-500/10 text-blue-500 border border-blue-500/20 font-mono font-medium px-1.5 py-1 rounded hidden xs:inline">
+            <span className="text-[9.5px] leading-none bg-blue-500/10 text-blue-500 border border-blue-500/20 font-mono font-medium px-1.5 py-1 rounded hidden md:inline">
               PRO
             </span>
           </div>
@@ -310,10 +374,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         role="toolbar"
         {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
         aria-label="Graph editor toolbar"
-        className="flex-1 flex items-center justify-between gap-2 min-w-max"
+        className="flex-1 flex items-center justify-between gap-1.5 sm:gap-2 min-w-max"
       >
         {/* Left Tools & History */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* Canvas Tool Segmented Pill (Move, Lasso) */}
           <div
             role="group"
@@ -408,14 +472,14 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {/* Right: CP Configuration Toggles, Theme Switcher & Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div role="group" aria-label="Graph configuration" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div role="group" aria-label="Graph configuration" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* 1-indexed vs 0-indexed toggle */}
             <button
               type="button"
               aria-pressed={settings.isZeroIndexed}
               onClick={onToggleIndexMode}
-              className={`min-h-8 flex items-center justify-center gap-1.5 px-2.5 rounded-lg text-xs leading-none font-mono font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-mono font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                 settings.isZeroIndexed
                   ? isLight
                     ? 'bg-purple-100 border-purple-300 text-purple-800 font-bold'
@@ -436,7 +500,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={settings.isDirected}
               onClick={() => onUpdateSettings({ isDirected: !settings.isDirected })}
-              className={`min-h-8 flex items-center justify-center gap-1.5 px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                 settings.isDirected
                   ? isLight
                     ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold'
@@ -448,8 +512,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               title="Toggle Directed / Undirected (D)"
             >
               {settings.isDirected ? <ArrowRight size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}
-              <span className="hidden xl:inline">{settings.isDirected ? 'Directed' : 'Undirected'}</span>
-              <span className="xl:hidden">{settings.isDirected ? 'Dir' : 'Undir'}</span>
+              <span className="hidden 2xl:inline">{settings.isDirected ? 'Directed' : 'Undirected'}</span>
+              <span className="2xl:hidden">{settings.isDirected ? 'Dir' : 'Undir'}</span>
             </button>
 
             {/* Weighted vs Unweighted toggle */}
@@ -457,7 +521,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={settings.isWeighted}
               onClick={() => onUpdateSettings({ isWeighted: !settings.isWeighted })}
-              className={`min-h-8 flex items-center justify-center gap-1.5 px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                 settings.isWeighted
                   ? isLight
                     ? 'bg-emerald-100 border-emerald-300 text-emerald-800 font-bold'
@@ -469,18 +533,33 @@ export const TopBar: React.FC<TopBarProps> = ({
               title="Toggle Edge Weights (W)"
             >
               <span className="font-mono text-xs font-bold leading-none" aria-hidden="true">W</span>
-              <span className="hidden xl:inline">{settings.isWeighted ? 'Weighted' : 'Unweighted'}</span>
-              <span className="xl:hidden">{settings.isWeighted ? 'W' : 'Unw'}</span>
+              <span className="hidden 2xl:inline">{settings.isWeighted ? 'Weighted' : 'Unweighted'}</span>
+              <span className="2xl:hidden">{settings.isWeighted ? 'W' : 'Unw'}</span>
             </button>
 
             {/* Custom Sleek Layout Dropdown Popover */}
             <div className="relative flex items-center">
               <button
                 ref={triggerButtonRef}
+                id={layoutTriggerId}
                 type="button"
                 onClick={toggleDropdown}
+                onKeyDown={e => {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    focusFirstMenuItemRef.current = true;
+                    if (!isLayoutDropdownOpen) {
+                      updateDropdownPos();
+                      setIsLayoutDropdownOpen(true);
+                    } else {
+                      dropdownMenuRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+                    }
+                  }
+                }}
+                aria-haspopup="menu"
                 aria-expanded={isLayoutDropdownOpen}
-                className={`min-h-8 flex items-center justify-center gap-1.5 text-xs leading-none font-medium rounded-lg border px-2.5 transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+                aria-controls={isLayoutDropdownOpen ? layoutMenuId : undefined}
+                className={`min-h-8 flex items-center justify-center gap-1 text-xs leading-none font-medium rounded-lg border px-2 sm:px-2.5 transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                   isLight
                     ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
                     : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-800 hover:border-neutral-700'
@@ -488,7 +567,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 title="Auto-organize graph layout"
               >
                 <span aria-hidden="true" className="flex items-center">{activeLayout.icon}</span>
-                <span className="max-w-[78px] sm:max-w-[100px] xl:max-w-none truncate">{activeLayout.label}</span>
+                <span className="max-w-[70px] sm:max-w-[88px] 2xl:max-w-none truncate">{activeLayout.label}</span>
                 <ChevronDown
                   size={11}
                   aria-hidden="true"
@@ -499,6 +578,9 @@ export const TopBar: React.FC<TopBarProps> = ({
               {isLayoutDropdownOpen && dropdownPos && createPortal(
                 <div
                   ref={dropdownMenuRef}
+                  id={layoutMenuId}
+                  aria-labelledby={layoutTriggerId}
+                  {...({ focusgroup: 'menu nomemory' } as Record<string, string>)}
                   style={{
                     position: 'fixed',
                     ...(dropdownPos.top !== undefined ? { top: `${dropdownPos.top}px` } : {}),
@@ -518,37 +600,42 @@ export const TopBar: React.FC<TopBarProps> = ({
                     <span>Graph Layouts</span>
                     <span className={`text-[9px] font-normal ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>Auto-arrange</span>
                   </div>
-                  {LAYOUT_OPTIONS.map(opt => {
-                    const isSelected = settings.layout === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          onApplyLayout(opt.id);
-                          setIsLayoutDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                          isSelected
-                            ? isLight
-                              ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200'
-                              : 'bg-blue-600/20 text-blue-300 font-semibold border border-blue-500/30'
-                            : isLight
-                            ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
-                            : 'text-neutral-300 hover:text-white hover:bg-neutral-900 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          {opt.icon}
-                          <div className="text-left">
-                            <div className="leading-tight">{opt.label}</div>
-                            <div className={`text-[9.5px] ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>{opt.desc}</div>
+                  <div role="group" aria-label="Graph layout options" className="space-y-0.5">
+                    {LAYOUT_OPTIONS.map(opt => {
+                      const isSelected = settings.layout === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            onApplyLayout(opt.id);
+                            setIsLayoutDropdownOpen(false);
+                            triggerButtonRef.current?.focus();
+                          }}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer toolbar-focus ${
+                            isSelected
+                              ? isLight
+                                ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200'
+                                : 'bg-blue-600/20 text-blue-300 font-semibold border border-blue-500/30'
+                              : isLight
+                              ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
+                              : 'text-neutral-300 hover:text-white hover:bg-neutral-900 border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            {opt.icon}
+                            <div className="text-left">
+                              <div className="leading-tight">{opt.label}</div>
+                              <div className={`text-[9.5px] ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>{opt.desc}</div>
+                            </div>
                           </div>
-                        </div>
-                        {isSelected && <Check size={13} className="text-blue-500 shrink-0 ml-1" />}
-                      </button>
-                    );
-                  })}
+                          {isSelected && <Check size={13} aria-hidden="true" className="text-blue-500 shrink-0 ml-1" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>,
                 document.body
               )}
@@ -561,7 +648,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 aria-pressed={isLight}
                 onClick={onToggleTheme}
                 aria-label={isLight ? 'Dark Black theme' : 'Clean White theme'}
-                className={`min-h-8 min-w-8 flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+                className={`min-h-8 min-w-8 flex items-center justify-center gap-1.5 px-2 2xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                   isLight
                     ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800 shadow-2xs'
                     : 'bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-neutral-200 shadow-2xs'
@@ -571,12 +658,12 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {isLight ? (
                   <>
                     <Moon size={13} className="text-indigo-600 shrink-0" aria-hidden="true" />
-                    <span className="hidden xl:inline font-medium">Dark Black</span>
+                    <span className="hidden 2xl:inline font-medium">Dark Black</span>
                   </>
                 ) : (
                   <>
                     <Sun size={13} className="text-amber-400 shrink-0" aria-hidden="true" />
-                    <span className="hidden xl:inline font-medium">Clean White</span>
+                    <span className="hidden 2xl:inline font-medium">Clean White</span>
                   </>
                 )}
               </button>
@@ -589,14 +676,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-slate-200' : 'bg-neutral-800'}`}
           />
 
-          <div role="group" aria-label="Share, export, and inspector controls" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div role="group" aria-label="Share, export, and inspector controls" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Share Link Button */}
             {onOpenShareModal && (
               <button
                 type="button"
                 onClick={onOpenShareModal}
                 aria-label="Share graph link"
-                className={`min-h-8 flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-lg text-xs leading-none font-medium transition-all border shadow-xs cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+                className={`min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border shadow-xs cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                   isLight
                     ? 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700'
                     : 'bg-blue-950/40 hover:bg-blue-900/50 border-blue-500/30 text-blue-300'
@@ -613,7 +700,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               onClick={onOpenExportModal}
               aria-label="Export graph and code"
-              className="min-h-8 flex items-center justify-center gap-1.5 px-2.5 sm:px-3 bg-blue-600 hover:bg-blue-500 border border-blue-500/70 text-white text-xs leading-none font-medium rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 toolbar-focus"
+              className="min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 bg-blue-600 hover:bg-blue-500 border border-blue-500/70 text-white text-xs leading-none font-medium rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 toolbar-focus"
               title="Export C++, Python, Text, Image"
             >
               <Download size={13} aria-hidden="true" />
@@ -695,5 +782,22 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
     </header>
+    {scrollCue.left && (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r to-transparent ${
+          isLight ? 'from-white/95' : 'from-black/95'
+        }`}
+      />
+    )}
+    {scrollCue.right && (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l to-transparent ${
+          isLight ? 'from-white/95' : 'from-black/95'
+        }`}
+      />
+    )}
+    </div>
   );
 };

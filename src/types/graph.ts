@@ -51,6 +51,23 @@ export interface GraphNote {
   graphIndex?: number;
 }
 
+export type CanvasTextAlign = 'left' | 'center' | 'right';
+
+export interface GraphTextItem {
+  id: string;
+  x: number;
+  y: number;
+  width?: number;
+  fontSize?: number;
+  fontWeight?: 'normal' | 'bold';
+  fontFamily?: 'sans' | 'mono';
+  textAlign?: CanvasTextAlign;
+  color?: NoteColor;
+  backdrop?: 'none' | 'soft';
+  text: string;
+  graphIndex?: number;
+}
+
 export interface GraphTab {
   id: string;
   name: string;
