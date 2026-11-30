@@ -287,7 +287,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
           <span role="separator" aria-orientation="vertical" className={sepCls} />
 
           <span className={`hidden sm:inline text-[11px] font-medium px-1 ${isLight ? 'text-[#2D3644]' : 'text-neutral-300'}`}>
-            Draw like a pen · vanishes 3s after release
+            Draw like a pen · fades gradually on release
           </span>
 
           <button

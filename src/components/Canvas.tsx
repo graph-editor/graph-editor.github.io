@@ -609,6 +609,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const laserStrokeIdRef = useRef(0);
   const laserTrailRef = useRef<{ x: number; y: number; strokeId: number }[]>([]);
   const laserLastDetachedAtRef = useRef<number | null>(null);
+  const laserVanishProgressRef = useRef(0);
   const laserClickPulseRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const laserHoverPosRef = useRef<{ x: number; y: number } | null>(null);
   const laserRafRef = useRef<number | null>(null);
@@ -694,6 +695,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       isLaseringRef.current = false;
       if (laserTrailRef.current.length > 0) {
         laserLastDetachedAtRef.current = performance.now();
+        laserVanishProgressRef.current = 0;
       }
     }
     if (activeTool !== 'laser') {
@@ -703,6 +705,20 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
   const scheduleLaserRender = useCallback(() => {
     if (laserRafRef.current !== null) return;
+
+    const getPointLife = (globalIdx: number, totalPts: number, progress: number) => {
+      if (progress <= 0) return 1;
+      if (progress >= 1) return 0;
+      if (totalPts <= 1) {
+        const t = 1 - progress;
+        return t * t * (3 - 2 * t);
+      }
+      const u = globalIdx / (totalPts - 1);
+      const vanishEnd = 0.25 + 0.75 * u;
+      const vanishStart = Math.max(0, vanishEnd - 0.35);
+      const raw = Math.max(0, Math.min(1, 1 - (progress - vanishStart) / Math.max(0.05, vanishEnd - vanishStart)));
+      return raw * raw * (3 - 2 * raw);
+    };
 
     const renderFrame = () => {
       const canvas = laserCanvasRef.current;
@@ -728,23 +744,21 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const vanishDelayMs = 3000;
-      const fadeDurationMs = reducedMotion ? 200 : 480;
       const pulseLife = 460;
 
-      // Stay completely solid while pen/finger touches canvas (behaves as pen);
-      // start 3s countdown only after user detaches from canvas.
-      let strokeAlpha = 1;
+      // Behave 100% as a pen while touching/holding canvas; when detached (no touch),
+      // progressively vanish tail-to-head bit by bit across 3 seconds instead of all at once.
+      let detachProgress = 0;
       if (!isLaseringRef.current && laserTrailRef.current.length > 0 && laserLastDetachedAtRef.current !== null) {
-        const elapsedSinceDetach = now - laserLastDetachedAtRef.current;
+        const elapsedSinceDetach = Math.max(0, now - laserLastDetachedAtRef.current);
         if (elapsedSinceDetach >= vanishDelayMs) {
           laserTrailRef.current = [];
           laserLastDetachedAtRef.current = null;
-          strokeAlpha = 0;
-        } else if (elapsedSinceDetach > vanishDelayMs - fadeDurationMs) {
-          strokeAlpha = Math.max(
-            0,
-            1 - (elapsedSinceDetach - (vanishDelayMs - fadeDurationMs)) / fadeDurationMs
-          );
+          laserVanishProgressRef.current = 0;
+          detachProgress = 1;
+        } else {
+          detachProgress = elapsedSinceDetach / vanishDelayMs;
+          laserVanishProgressRef.current = detachProgress;
         }
       }
 
@@ -754,17 +768,20 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
       const vt = viewTransformRef.current;
       const pal = resolveLaserPalette(laserColorRef.current);
+      const totalPts = laserTrailRef.current.length;
 
       // Draw smooth continuous pen-style laser strokes grouped by strokeId
-      if (laserTrailRef.current.length > 0 && strokeAlpha > 0) {
-        const strokeGroups = new Map<number, { x: number; y: number }[]>();
-        for (const pt of laserTrailRef.current) {
+      if (totalPts > 0 && detachProgress < 1) {
+        const strokeGroups = new Map<number, { x: number; y: number; life: number }[]>();
+        for (let idx = 0; idx < totalPts; idx++) {
+          const pt = laserTrailRef.current[idx];
+          const life = isLaseringRef.current ? 1 : getPointLife(idx, totalPts, detachProgress);
           let group = strokeGroups.get(pt.strokeId);
           if (!group) {
             group = [];
             strokeGroups.set(pt.strokeId, group);
           }
-          group.push({ x: pt.x * vt.scale + vt.x, y: pt.y * vt.scale + vt.y });
+          group.push({ x: pt.x * vt.scale + vt.x, y: pt.y * vt.scale + vt.y, life });
         }
 
         ctx.save();
@@ -772,65 +789,163 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         ctx.lineJoin = 'round';
 
         strokeGroups.forEach(pts => {
+          const traceStrokeSegmentList = (subPts: { x: number; y: number }[]) => {
+            ctx.beginPath();
+            ctx.moveTo(subPts[0].x, subPts[0].y);
+            if (subPts.length === 2) {
+              ctx.lineTo(subPts[1].x, subPts[1].y);
+            } else {
+              for (let i = 1; i < subPts.length - 1; i++) {
+                const midX = (subPts[i].x + subPts[i + 1].x) / 2;
+                const midY = (subPts[i].y + subPts[i + 1].y) / 2;
+                ctx.quadraticCurveTo(subPts[i].x, subPts[i].y, midX, midY);
+              }
+              const lastPt = subPts[subPts.length - 1];
+              ctx.lineTo(lastPt.x, lastPt.y);
+            }
+          };
+
           if (pts.length === 1) {
             const p = pts[0];
+            if (p.life <= 0.005) return;
+            const rScale = 0.45 + 0.55 * p.life;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${pal.rgb}, ${(0.38 * strokeAlpha).toFixed(3)})`;
+            ctx.arc(p.x, p.y, 6 * rScale, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${pal.rgb}, ${(0.38 * p.life).toFixed(3)})`;
             ctx.fill();
 
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, 2.8 * rScale, 0, Math.PI * 2);
             ctx.fillStyle = pal.swatch;
-            ctx.globalAlpha = 0.94 * strokeAlpha;
+            ctx.globalAlpha = 0.94 * p.life;
             ctx.fill();
 
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, 1.2 * rScale, 0, Math.PI * 2);
             ctx.fillStyle = pal.core;
-            ctx.globalAlpha = 0.92 * strokeAlpha;
+            ctx.globalAlpha = 0.92 * p.life;
             ctx.fill();
             ctx.globalAlpha = 1;
             return;
           }
 
-          const traceSmoothPath = () => {
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y);
-            if (pts.length === 2) {
-              ctx.lineTo(pts[1].x, pts[1].y);
-            } else {
-              for (let i = 1; i < pts.length - 1; i++) {
-                const midX = (pts[i].x + pts[i + 1].x) / 2;
-                const midY = (pts[i].y + pts[i + 1].y) / 2;
-                ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+          // If all points in this stroke are still completely solid (e.g. while touching/holding),
+          // draw one unified multi-layer pen path with zero sub-segment joints.
+          if (pts.every(p => p.life >= 0.995)) {
+            traceStrokeSegmentList(pts);
+            ctx.strokeStyle = `rgba(${pal.rgb}, 0.36)`;
+            ctx.lineWidth = 10.5;
+            ctx.globalAlpha = 1;
+            ctx.stroke();
+
+            traceStrokeSegmentList(pts);
+            ctx.strokeStyle = pal.swatch;
+            ctx.lineWidth = 4.4;
+            ctx.globalAlpha = 0.94;
+            ctx.stroke();
+
+            traceStrokeSegmentList(pts);
+            ctx.strokeStyle = pal.core;
+            ctx.lineWidth = 1.6;
+            ctx.globalAlpha = 0.9;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          // Progressive gradual vanish: collect solid head + non-overlapping fading spline pieces
+          const solidPts: { x: number; y: number }[] = [];
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            const segLife = p.life;
+            if (segLife <= 0.005) continue;
+
+            if (segLife >= 0.995) {
+              if (solidPts.length === 0 && i > 0) {
+                solidPts.push({ x: (pts[i - 1].x + p.x) / 2, y: (pts[i - 1].y + p.y) / 2 });
               }
-              const lastPt = pts[pts.length - 1];
-              ctx.lineTo(lastPt.x, lastPt.y);
+              solidPts.push(p);
+              continue;
             }
-          };
 
-          // Outer neon halo
-          traceSmoothPath();
-          ctx.strokeStyle = `rgba(${pal.rgb}, ${(0.36 * strokeAlpha).toFixed(3)})`;
-          ctx.lineWidth = 10.5;
-          ctx.globalAlpha = 1;
-          ctx.stroke();
+            if (pts.length === 2) {
+              if (i === 1) continue;
+              const p1 = pts[1];
+              const avgLife = Math.min(1, (p.life + p1.life) * 0.5);
+              if (avgLife <= 0.005) continue;
+              const widthScale = 0.28 + 0.72 * avgLife;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.strokeStyle = `rgba(${pal.rgb}, ${(0.34 * avgLife).toFixed(3)})`;
+              ctx.lineWidth = Math.max(1.2, 10.5 * widthScale);
+              ctx.globalAlpha = 1;
+              ctx.stroke();
+              ctx.strokeStyle = pal.swatch;
+              ctx.lineWidth = Math.max(0.8, 4.4 * widthScale);
+              ctx.globalAlpha = 0.94 * avgLife;
+              ctx.stroke();
+              ctx.strokeStyle = pal.core;
+              ctx.lineWidth = Math.max(0.5, 1.6 * widthScale);
+              ctx.globalAlpha = 0.9 * avgLife;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+              continue;
+            }
 
-          // Saturated vivid presenter pen stroke
-          traceSmoothPath();
-          ctx.strokeStyle = pal.swatch;
-          ctx.lineWidth = 4.4;
-          ctx.globalAlpha = 0.94 * strokeAlpha;
-          ctx.stroke();
+            const widthScale = 0.28 + 0.72 * segLife;
+            ctx.beginPath();
+            if (i === 0) {
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo((p.x + pts[1].x) / 2, (p.y + pts[1].y) / 2);
+            } else if (i === pts.length - 1) {
+              ctx.moveTo((pts[i - 1].x + p.x) / 2, (pts[i - 1].y + p.y) / 2);
+              ctx.lineTo(p.x, p.y);
+            } else {
+              const startPt = { x: (pts[i - 1].x + p.x) / 2, y: (pts[i - 1].y + p.y) / 2 };
+              const endPt = { x: (p.x + pts[i + 1].x) / 2, y: (p.y + pts[i + 1].y) / 2 };
+              ctx.moveTo(startPt.x, startPt.y);
+              ctx.quadraticCurveTo(p.x, p.y, endPt.x, endPt.y);
+            }
+            ctx.lineCap = i === 0 || i === pts.length - 1 ? 'round' : 'butt';
+            ctx.strokeStyle = `rgba(${pal.rgb}, ${(0.34 * segLife).toFixed(3)})`;
+            ctx.lineWidth = Math.max(1.2, 10.5 * widthScale);
+            ctx.globalAlpha = 1;
+            ctx.stroke();
 
-          // Crisp laser center core
-          traceSmoothPath();
-          ctx.strokeStyle = pal.core;
-          ctx.lineWidth = 1.6;
-          ctx.globalAlpha = 0.9 * strokeAlpha;
-          ctx.stroke();
-          ctx.globalAlpha = 1;
+            ctx.strokeStyle = pal.swatch;
+            ctx.lineWidth = Math.max(0.8, 4.4 * widthScale);
+            ctx.globalAlpha = 0.94 * segLife;
+            ctx.stroke();
+
+            ctx.strokeStyle = pal.core;
+            ctx.lineWidth = Math.max(0.5, 1.6 * widthScale);
+            ctx.globalAlpha = 0.9 * segLife;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          ctx.lineCap = 'round';
+
+          if (solidPts.length >= 2) {
+            traceStrokeSegmentList(solidPts);
+            ctx.strokeStyle = `rgba(${pal.rgb}, 0.36)`;
+            ctx.lineWidth = 10.5;
+            ctx.globalAlpha = 1;
+            ctx.stroke();
+
+            traceStrokeSegmentList(solidPts);
+            ctx.strokeStyle = pal.swatch;
+            ctx.lineWidth = 4.4;
+            ctx.globalAlpha = 0.94;
+            ctx.stroke();
+
+            traceStrokeSegmentList(solidPts);
+            ctx.strokeStyle = pal.core;
+            ctx.lineWidth = 1.6;
+            ctx.globalAlpha = 0.9;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
         });
 
         ctx.restore();
@@ -946,6 +1061,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       isLaseringRef.current = false;
       if (laserTrailRef.current.length > 0) {
         laserLastDetachedAtRef.current = performance.now();
+        laserVanishProgressRef.current = 0;
         scheduleLaserRender();
       }
     }
@@ -1051,6 +1167,19 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   }, []);
 
   const startLaserPoint = useCallback((world: InkPoint) => {
+    // Discard any tail points that already finished vanishing during previous release
+    const prevProgress = laserVanishProgressRef.current;
+    if (prevProgress > 0 && laserTrailRef.current.length > 0) {
+      const total = laserTrailRef.current.length;
+      if (total <= 1 || prevProgress >= 1) {
+        laserTrailRef.current = [];
+      } else {
+        laserTrailRef.current = laserTrailRef.current.filter(
+          (_, idx) => 0.25 + 0.75 * (idx / (total - 1)) > prevProgress
+        );
+      }
+    }
+    laserVanishProgressRef.current = 0;
     isLaseringRef.current = true;
     laserLastDetachedAtRef.current = null;
     const strokeId = ++laserStrokeIdRef.current;
@@ -1065,6 +1194,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     laserHoverPosRef.current = world;
     if (isLaseringRef.current) {
       laserLastDetachedAtRef.current = null;
+      laserVanishProgressRef.current = 0;
       const pts = laserTrailRef.current;
       const last = pts.length > 0 ? pts[pts.length - 1] : null;
       const minStep = Math.max(1, 1.5 / viewTransformRef.current.scale);
@@ -1080,6 +1210,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       isLaseringRef.current = false;
       if (laserTrailRef.current.length > 0) {
         laserLastDetachedAtRef.current = performance.now();
+        laserVanishProgressRef.current = 0;
         scheduleLaserRender();
       }
     }
