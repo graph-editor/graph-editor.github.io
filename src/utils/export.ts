@@ -5,6 +5,7 @@ import {
   resolveCanvasTextBackdropColor,
   resolveCanvasTextInkColor,
 } from './canvasTextTheme';
+import { LIGHT_PAPER_INK_PALETTE } from './lightTheme';
 
 export function generateCppAdjacencyList(data: GraphData, settings: GraphSettings): string {
   const isZero = settings.isZeroIndexed;
@@ -285,9 +286,9 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
     card.setAttribute('rx', '10');
     card.setAttribute(
       'fill',
-      isLight ? 'rgba(249, 250, 251, 0.96)' : isBlack ? 'rgba(10, 10, 12, 0.88)' : 'rgba(37, 37, 35, 0.92)'
+      isLight ? 'rgba(255, 255, 255, 0.96)' : isBlack ? 'rgba(10, 10, 12, 0.88)' : 'rgba(37, 37, 35, 0.92)'
     );
-    card.setAttribute('stroke', isLight ? '#cdd5df' : isBlack ? '#27272a' : '#3f3f39');
+    card.setAttribute('stroke', isLight ? LIGHT_PAPER_INK_PALETTE.border : isBlack ? '#27272a' : '#3f3f39');
     card.setAttribute('stroke-width', '1');
     layer.appendChild(card);
 
@@ -297,7 +298,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
     titleEl.setAttribute('font-size', '11');
     titleEl.setAttribute('font-weight', '600');
     titleEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
-    titleEl.setAttribute('fill', isLight ? '#5b6470' : isBlack ? '#a1a1aa' : '#c79d63');
+    titleEl.setAttribute('fill', isLight ? LIGHT_PAPER_INK_PALETTE.inkSecondary : isBlack ? '#a1a1aa' : '#c79d63');
     titleEl.textContent = note.title || 'Note';
     layer.appendChild(titleEl);
 
@@ -305,7 +306,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
       const bodyEl = document.createElementNS(svgNs, 'text');
       bodyEl.setAttribute('font-size', String(fontSize));
       bodyEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
-      bodyEl.setAttribute('fill', isLight ? '#1f2328' : isBlack ? '#f5f5f5' : '#f0eee9');
+      bodyEl.setAttribute('fill', isLight ? LIGHT_PAPER_INK_PALETTE.inkPrimary : isBlack ? '#f5f5f5' : '#f0eee9');
       bodyLines.forEach((line, idx) => {
         const tspan = document.createElementNS(svgNs, 'tspan');
         tspan.setAttribute('x', String(note.x + 12));
@@ -386,6 +387,31 @@ async function serializeSvgWithFonts(svgElement: SVGSVGElement, options?: Export
   clone.setAttribute('height', String(h));
   clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
+  // Guarantee solid canvas background in standalone SVG exports (prevents transparent paste issues)
+  const exportBgColor =
+    options?.theme === 'light'
+      ? LIGHT_PAPER_INK_PALETTE.canvasBg
+      : options?.theme === 'black'
+      ? '#000000'
+      : options?.theme === 'dark'
+      ? '#1e1e1d'
+      : null;
+  if (exportBgColor) {
+    clone.style.backgroundColor = exportBgColor;
+    const svgNs = 'http://www.w3.org/2000/svg';
+    let bgRect = clone.querySelector('rect[data-canvas-bg="true"]');
+    if (!bgRect) {
+      bgRect = document.createElementNS(svgNs, 'rect');
+      bgRect.setAttribute('data-canvas-bg', 'true');
+      clone.insertBefore(bgRect, clone.firstChild);
+    }
+    bgRect.setAttribute('x', '0');
+    bgRect.setAttribute('y', '0');
+    bgRect.setAttribute('width', String(w));
+    bgRect.setAttribute('height', String(h));
+    bgRect.setAttribute('fill', exportBgColor);
+  }
+
   appendAnnotationsLayerToSvg(clone, options);
 
   const fontCss = await getEmbeddedJetBrainsFontCss();
@@ -448,7 +474,7 @@ export async function exportPngFromSvg(
 
         context.fillStyle =
           options?.theme === 'light'
-            ? '#f4f5f7'
+            ? LIGHT_PAPER_INK_PALETTE.canvasBg
             : options?.theme === 'black'
             ? '#000000'
             : '#1e1e1d';

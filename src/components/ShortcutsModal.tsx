@@ -69,20 +69,20 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
       aria-labelledby="shortcuts-modal-title"
     >
       <div
-        className={`border rounded-2xl w-full max-w-md max-h-shortcuts-viewport flex flex-col overflow-hidden shadow-2xl transition-colors ${
-          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
+        className={`border rounded-2xl w-full max-w-md max-h-shortcuts-viewport flex flex-col overflow-hidden transition-colors ${
+          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className={`flex items-center justify-between px-5 py-3.5 border-b shrink-0 ${
-            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
+            isLight ? 'border-[#E2E8F0] bg-[#FFFFFF]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
           }`}
         >
           <div className="flex items-center gap-2">
-            <Keyboard size={18} className={isLight ? 'text-blue-600' : 'text-[var(--color-accent)]'} />
-            <h3 id="shortcuts-modal-title" className={`text-sm font-semibold ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>
+            <Keyboard size={18} className={isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} />
+            <h3 id="shortcuts-modal-title" className={`text-sm font-semibold ${isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'}`}>
               Keyboard &amp; Mouse Shortcuts
             </h3>
           </div>
@@ -91,7 +91,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
             onClick={onClose}
             aria-label="Close shortcuts modal"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              isLight ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
             title="Close shortcuts"
           >
@@ -105,13 +105,13 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
             <div
               key={s.key}
               className={`flex items-center justify-between py-1.5 border-b text-xs ${
-                isLight ? 'border-[#dfe4ec]' : 'border-[var(--border-subtle)]'
+                isLight ? 'border-[#E2E8F0]' : 'border-[var(--border-subtle)]'
               }`}
             >
-              <span className={isLight ? 'text-[#3f4752]' : 'text-[var(--text-secondary)]'}>{s.desc}</span>
+              <span className={isLight ? 'text-[#18181B]' : 'text-[var(--text-secondary)]'}>{s.desc}</span>
               <kbd
                 className={`px-2 py-1 border rounded-md font-mono text-[11px] font-semibold shrink-0 ml-2 ${
-                  isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-blue-700' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--color-accent-strong)]'
+                  isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#2563EB]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--color-accent-strong)]'
                 }`}
               >
                 {s.key}
@@ -123,7 +123,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
         {/* Footer */}
         <div
           className={`px-5 py-3 border-t text-xs flex items-center justify-between shrink-0 ${
-            isLight ? 'border-[#cdd5df] bg-[#eaedf1] text-[#5b6470]' : 'border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-muted)]'
+            isLight ? 'border-[#E2E8F0] bg-[#FFFFFF] text-[#64748B]' : 'border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-muted)]'
           }`}
         >
           <span className="font-medium">CP Graph Editor v2.2</span>
@@ -136,7 +136,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
                   onReplayTour();
                 }}
                 className={`inline-flex items-center gap-1 font-semibold cursor-pointer hover:underline ${
-                  isLight ? 'text-blue-600' : 'text-[var(--color-accent)]'
+                  isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'
                 }`}
               >
                 <Compass size={12} aria-hidden="true" />

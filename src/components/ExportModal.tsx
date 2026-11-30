@@ -125,18 +125,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
       aria-labelledby="export-modal-title"
     >
       <div
-        className={`border rounded-2xl w-full max-w-2xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
-          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
+        className={`border rounded-2xl w-full max-w-2xl max-h-modal-viewport overflow-hidden flex flex-col transition-colors ${
+          isLight ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b shrink-0 ${
-          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
+          isLight ? 'border-[#E2E8F0] bg-[#FFFFFF]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
         }`}>
           <div className="flex items-center gap-2 min-w-0">
-            <Download size={18} className={`${isLight ? 'text-blue-600' : 'text-[var(--color-accent)]'} shrink-0`} />
-            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>Export Graph &amp; Code</h3>
+            <Download size={18} className={`${isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} shrink-0`} />
+            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'}`}>Export Graph &amp; Code</h3>
           </div>
           <button
             type="button"
@@ -144,7 +144,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             aria-label="Close export modal"
             title="Close modal (Esc)"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              isLight ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
             <X size={16} />
@@ -153,14 +153,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
 
         {/* Tab Selector */}
         <div className={`flex items-center gap-0.5 sm:gap-2 px-2 sm:px-5 pt-2 sm:pt-3 border-b overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 ${
-          isLight ? 'border-[#cdd5df] bg-[#f4f5f7]' : 'border-[var(--border-color)] bg-[var(--bg-main)]/70'
+          isLight ? 'border-[#E2E8F0] bg-[#FFFFFF]' : 'border-[var(--border-color)] bg-[var(--bg-main)]/70'
         }`}>
           <button
             onClick={() => setActiveTab('cpp')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'cpp'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <FileCode2 size={14} className="hidden xs:inline" />
@@ -170,8 +170,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             onClick={() => setActiveTab('python')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'python'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <FileCode2 size={14} className="hidden xs:inline" />
@@ -182,8 +182,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             onClick={() => setActiveTab('text')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'text'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <Terminal size={14} className="hidden xs:inline" />
@@ -194,8 +194,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             onClick={() => setActiveTab('matrix')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'matrix'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <Grid3X3 size={14} className="hidden xs:inline" />
@@ -205,8 +205,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             onClick={() => setActiveTab('leetcode')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'leetcode'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <FileCode2 size={14} className="hidden xs:inline" />
@@ -217,8 +217,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             onClick={() => setActiveTab('image')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'image'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <ImageIcon size={14} className="hidden xs:inline" />
@@ -228,8 +228,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             onClick={() => setActiveTab('share')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'share'
-                ? 'border-blue-500 text-blue-500 font-semibold'
-                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? isLight ? 'border-[#2563EB] text-[#2563EB] font-semibold' : 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-[#64748B] hover:text-[#18181B]' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <Link2 size={14} className="hidden xs:inline" />
@@ -242,7 +242,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           {activeTab === 'cpp' && (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className={`text-[11px] font-mono ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                <span className={`text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
                   C++ Adjacency List ({data.nodes.length} nodes)
                 </span>
                 <button
@@ -250,16 +250,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   onClick={() => handleCopy(cppCode)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
                     isLight
-                      ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B] border-[#E2E8F0]'
                       : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
                   }`}
                 >
-                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  {copied ? <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={12} />}
                   <span>{copied ? 'Copied!' : 'Copy Code'}</span>
                 </button>
               </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
-                isLight ? 'bg-slate-50 border-slate-200 text-emerald-700' : 'bg-neutral-950 border-neutral-800 text-emerald-400'
+                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-neutral-950 border-neutral-800 text-emerald-400'
               }`}>
                 {cppCode}
               </pre>
@@ -269,7 +269,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           {activeTab === 'python' && (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className={`text-[11px] font-mono ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                <span className={`text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
                   Python Adjacency List ({data.nodes.length} nodes)
                 </span>
                 <button
@@ -277,16 +277,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   onClick={() => handleCopy(pythonCode)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
                     isLight
-                      ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B] border-[#E2E8F0]'
                       : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
                   }`}
                 >
-                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  {copied ? <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={12} />}
                   <span>{copied ? 'Copied!' : 'Copy Code'}</span>
                 </button>
               </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
-                isLight ? 'bg-slate-50 border-slate-200 text-cyan-700' : 'bg-neutral-950 border-neutral-800 text-cyan-400'
+                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-neutral-950 border-neutral-800 text-cyan-400'
               }`}>
                 {pythonCode}
               </pre>
@@ -296,29 +296,29 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           {activeTab === 'text' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
-                <label className={`flex items-center gap-2 cursor-pointer text-xs select-none ${isLight ? 'text-slate-700' : 'text-neutral-300'}`}>
+                <label className={`flex items-center gap-2 cursor-pointer text-xs select-none ${isLight ? 'text-[#18181B]' : 'text-neutral-300'}`}>
                   <input
                     type="checkbox"
                     checked={includeHeader}
                     onChange={e => setIncludeHeader(e.target.checked)}
-                    className="rounded text-blue-600 focus:ring-0 focus:outline-none"
+                    className={`rounded focus:ring-0 focus:outline-none ${isLight ? 'accent-[#2563EB]' : 'text-blue-600'}`}
                   />
-                  <span>Include <span className="font-mono text-blue-500 font-semibold">N M</span> header line ({data.nodes.length} {data.edges.length})</span>
+                  <span>Include <span className="font-mono text-[#2563EB] font-semibold">N M</span> header line ({data.nodes.length} {data.edges.length})</span>
                 </label>
                 <button
                   onClick={() => handleCopy(cpText)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer ${
                     isLight
-                      ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B] border-[#E2E8F0]'
                       : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
                   }`}
                 >
-                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  {copied ? <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={12} />}
                   <span>{copied ? 'Copied!' : 'Copy Text'}</span>
                 </button>
               </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
-                isLight ? 'bg-slate-50 border-slate-200 text-blue-700' : 'bg-neutral-950 border-neutral-800 text-blue-300'
+                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-neutral-950 border-neutral-800 text-blue-300'
               }`}>
                 {cpText}
               </pre>
@@ -328,7 +328,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           {activeTab === 'matrix' && (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className={`text-[11px] font-mono ${isLight ? 'text-[#5b6470]' : 'text-[var(--text-muted)]'}`}>
+                <span className={`text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-[var(--text-muted)]'}`}>
                   Adjacency Matrix ({data.nodes.length} &times; {data.nodes.length})
                   {data.nodes.length > 0 && ` · Order: [${data.nodes.slice(0, 6).map(n => n.label).join(', ')}${data.nodes.length > 6 ? ', …' : ''}]`}
                 </span>
@@ -337,16 +337,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   onClick={() => handleCopy(matrixText)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
                     isLight
-                      ? 'bg-[#ffffff] hover:bg-[#eaedf1] text-[#1f2328] border-[#cdd5df] shadow-2xs'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B] border-[#E2E8F0]'
                       : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border-[var(--border-color)]'
                   }`}
                 >
-                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  {copied ? <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={12} />}
                   <span>{copied ? 'Copied!' : 'Copy Matrix'}</span>
                 </button>
               </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
-                isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--accent-soft-text)]'
+                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--accent-soft-text)]'
               }`}>
                 {matrixText}
               </pre>
@@ -356,23 +356,23 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           {activeTab === 'leetcode' && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className={`text-[11px] font-mono ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                <span className={`text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
                   LeetCode 2D Edge List ({data.edges.length} edges)
                 </span>
                 <button
                   onClick={() => handleCopy(leetcodeText)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     isLight
-                      ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 shadow-2xs'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#18181B] border-[#E2E8F0]'
                       : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-700'
                   }`}
                 >
-                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  {copied ? <Check size={12} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={12} />}
                   <span>{copied ? 'Copied!' : 'Copy LeetCode Array'}</span>
                 </button>
               </div>
               <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 break-all whitespace-pre-wrap ${
-                isLight ? 'bg-slate-50 border-slate-200 text-emerald-700' : 'bg-neutral-950 border-neutral-800 text-emerald-400'
+                isLight ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]' : 'bg-neutral-950 border-neutral-800 text-emerald-400'
               }`}>
                 {leetcodeText}
               </pre>
@@ -386,7 +386,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   role="alert"
                   className={`px-3.5 py-2.5 rounded-xl border text-xs leading-relaxed ${
                     isLight
-                      ? 'bg-amber-50 border-amber-300 text-amber-900'
+                      ? 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
                       : 'bg-amber-950/50 border-amber-500/40 text-amber-200'
                   }`}
                 >
@@ -398,30 +398,34 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   onClick={handleDownloadPng}
                   className={`flex flex-col items-center justify-center p-6 border rounded-xl transition-all group cursor-pointer ${
                     isLight
-                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-blue-400'
+                      ? 'bg-[#F1F5F9] hover:bg-[#EFF6FF] border-[#E2E8F0] hover:border-[#2563EB]'
                       : 'bg-neutral-950 hover:bg-neutral-900 border-neutral-800 hover:border-blue-500/50'
                   }`}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 mb-3 group-hover:scale-110 transition-transform">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-105 ${
+                    isLight ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]' : 'bg-blue-500/10 text-blue-500'
+                  }`}>
                     <ImageIcon size={24} />
                   </div>
-                  <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>Download 2x PNG</span>
-                  <span className={`text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>High-resolution raster for blogs/Discord</span>
+                  <span className={`text-sm font-semibold ${isLight ? 'text-[#18181B]' : 'text-white'}`}>Download 2x PNG</span>
+                  <span className={`text-xs mt-1 ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>High-resolution raster (#F8F9FA paper bg)</span>
                 </button>
 
                 <button
                   onClick={handleDownloadSvg}
                   className={`flex flex-col items-center justify-center p-6 border rounded-xl transition-all group cursor-pointer ${
                     isLight
-                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-indigo-400'
+                      ? 'bg-[#F1F5F9] hover:bg-[#EFF6FF] border-[#E2E8F0] hover:border-[#2563EB]'
                       : 'bg-neutral-950 hover:bg-neutral-900 border-neutral-800 hover:border-indigo-500/50'
                   }`}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 mb-3 group-hover:scale-110 transition-transform">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-105 ${
+                    isLight ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]' : 'bg-indigo-500/10 text-indigo-500'
+                  }`}>
                     <Download size={24} />
                   </div>
-                  <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>Download SVG</span>
-                  <span className={`text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>Scalable vector graphics</span>
+                  <span className={`text-sm font-semibold ${isLight ? 'text-[#18181B]' : 'text-white'}`}>Download SVG</span>
+                  <span className={`text-xs mt-1 ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>Scalable vector graphics</span>
                 </button>
               </div>
             </div>
@@ -431,16 +435,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             <div className="space-y-4 py-2">
               <div>
                 <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className={`font-medium ${isLight ? 'text-slate-700' : 'text-neutral-300'}`}>
+                  <span className={`font-medium ${isLight ? 'text-[#18181B]' : 'text-neutral-300'}`}>
                     Compressed Shareable URL
                   </span>
-                  <span className={`text-[11px] font-mono ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                  <span className={`text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-neutral-400'}`}>
                     {shareUrl.length} characters • Deflate compressed
                   </span>
                 </div>
                 <div
                   className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-mono ${
-                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-neutral-900 border-neutral-800'
+                    isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-neutral-900 border-neutral-800'
                   }`}
                 >
                   <input
@@ -448,13 +452,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                     readOnly
                     value={shareUrl || 'Generating URL...'}
                     className={`flex-1 bg-transparent border-none outline-none truncate select-all ${
-                      isLight ? 'text-slate-800' : 'text-neutral-200'
+                      isLight ? 'text-[#18181B]' : 'text-neutral-200'
                     }`}
                     onClick={e => (e.target as HTMLInputElement).select()}
                   />
                   <button
                     onClick={() => handleCopy(shareUrl)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium text-white flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                      isLight ? 'bg-[#2563EB] hover:bg-[#1D4ED8]' : 'bg-blue-600 hover:bg-blue-500 shadow-sm'
+                    }`}
                   >
                     {copied ? <Check size={13} /> : <Copy size={13} />}
                     <span>{copied ? 'Copied!' : 'Copy Link'}</span>
@@ -474,11 +480,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   }}
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                     isLight
-                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
                       : 'bg-neutral-900/60 hover:bg-neutral-800 border-neutral-800 text-neutral-300'
                   }`}
                 >
-                  {copiedMarkdown ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                  {copiedMarkdown ? <Check size={14} className={isLight ? 'text-[#2563EB]' : 'text-emerald-500'} /> : <Copy size={14} />}
                   <span>{copiedMarkdown ? 'Copied Markdown!' : 'Copy as Markdown Link'}</span>
                 </button>
 
@@ -488,7 +494,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                   rel="noreferrer"
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                     isLight
-                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                      ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] border-[#E2E8F0] text-[#18181B]'
                       : 'bg-neutral-900/60 hover:bg-neutral-800 border-neutral-800 text-neutral-300'
                   }`}
                 >

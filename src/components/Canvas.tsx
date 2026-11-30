@@ -26,6 +26,13 @@ import {
   resolveLaserPalette,
   simplifyInkPoints,
 } from '../utils/ink';
+import {
+  LIGHT_ARROWHEAD_HEXES,
+  LIGHT_GRAPH_STATE_PAIRS,
+  LIGHT_PAPER_INK_PALETTE,
+  resolveLightEdgeStroke,
+  resolveLightNodeStatePair,
+} from '../utils/lightTheme';
 
 const CanvasNoteCard = lazy(() => import('./CanvasNoteCard').then(m => ({ default: m.CanvasNoteCard })));
 const CanvasTextItem = lazy(() => import('./CanvasTextItem').then(m => ({ default: m.CanvasTextItem })));
@@ -368,33 +375,33 @@ interface CanvasPalette {
 
 const CANVAS_THEME_PALETTES: Record<ThemeMode, CanvasPalette> = {
   light: {
-    bg: '#f4f5f7',
-    gridDot: '#94a3b8',
-    gridRadius: 1.1,
-    gridOpacity: 0.36,
-    edgeDefault: '#3f4752',
-    edgeHover: '#0f172a',
-    edgeSelect: '#2563eb',
-    badgeFill: '#ffffff',
-    badgeStrokeDefault: '#475569',
-    badgeStrokeSelect: '#2563eb',
-    badgeTextDefault: '#1f2328',
-    badgeTextSelect: '#2563eb',
-    annotStroke: '#2563eb',
-    annotText: '#1d4ed8',
-    nodeDefaultFill: '#ffffff',
-    nodeDefaultStroke: '#1f2328',
-    nodeColoredStroke: '#1f2328',
-    nodeSelectStroke: '#2563eb',
-    nodeDefaultText: '#1f2328',
-    haloAccent: '#2563eb',
-    lassoFill: 'rgba(37, 99, 235, 0.09)',
-    lassoSoftStroke: 'rgba(37, 99, 235, 0.35)',
-    lassoAccent: '#2563eb',
-    lassoBadgeFill: '#2563eb',
-    lassoBadgeStroke: '#ffffff',
-    lassoDotStroke: '#ffffff',
-    toastClass: 'bg-white/95 text-slate-800 border-slate-200 shadow-xl',
+    bg: LIGHT_PAPER_INK_PALETTE.canvasBg,
+    gridDot: LIGHT_PAPER_INK_PALETTE.dotGrid,
+    gridRadius: 1,
+    gridOpacity: 0.45,
+    edgeDefault: LIGHT_PAPER_INK_PALETTE.edgeDefault,
+    edgeHover: LIGHT_PAPER_INK_PALETTE.edgeHover,
+    edgeSelect: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    badgeFill: LIGHT_PAPER_INK_PALETTE.edgeWeightBg,
+    badgeStrokeDefault: LIGHT_PAPER_INK_PALETTE.edgeWeightBorder,
+    badgeStrokeSelect: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    badgeTextDefault: LIGHT_PAPER_INK_PALETTE.edgeWeightText,
+    badgeTextSelect: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    annotStroke: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    annotText: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    nodeDefaultFill: LIGHT_PAPER_INK_PALETTE.nodeDefaultFill,
+    nodeDefaultStroke: LIGHT_PAPER_INK_PALETTE.nodeDefaultBorder,
+    nodeColoredStroke: LIGHT_PAPER_INK_PALETTE.nodeDefaultBorder,
+    nodeSelectStroke: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    nodeDefaultText: LIGHT_PAPER_INK_PALETTE.nodeDefaultText,
+    haloAccent: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    lassoFill: LIGHT_PAPER_INK_PALETTE.lassoFill,
+    lassoSoftStroke: LIGHT_PAPER_INK_PALETTE.lassoSoftStroke,
+    lassoAccent: LIGHT_PAPER_INK_PALETTE.lassoStroke,
+    lassoBadgeFill: LIGHT_PAPER_INK_PALETTE.primaryBlue,
+    lassoBadgeStroke: LIGHT_PAPER_INK_PALETTE.surfaceElevated,
+    lassoDotStroke: LIGHT_PAPER_INK_PALETTE.surfaceElevated,
+    toastClass: 'bg-[#FFFFFF] text-[#18181B] border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.06)]',
   },
   dark: {
     bg: '#1e1e1d',
@@ -2681,8 +2688,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     const algoEdgeHighlight = currentStep?.highlightedEdges.find(h => h.edgeId === edge.id);
     const defaultColor = canvasPalette.edgeDefault;
     const hoveredColor = canvasPalette.edgeHover;
-    const edgeActualColor = edge.color && edge.color !== '#64748b' ? edge.color : defaultColor;
-    const effectiveEdgeColor = algoEdgeHighlight?.color || (isHovered && !isSelected ? hoveredColor : edgeActualColor);
+    const rawEdgeColor = edge.color && edge.color !== '#64748b' ? edge.color : null;
+    const edgeActualColor = rawEdgeColor ? (isLight ? resolveLightEdgeStroke(rawEdgeColor) : rawEdgeColor) : defaultColor;
+    const rawHighlightColor = algoEdgeHighlight?.color ? (isLight ? resolveLightEdgeStroke(algoEdgeHighlight.color) : algoEdgeHighlight.color) : null;
+    const effectiveEdgeColor = rawHighlightColor || (isHovered && !isSelected ? hoveredColor : edgeActualColor);
     const strokeWidth = isSelected || algoEdgeHighlight ? 5 : isHovered ? 4 : 3.2;
     const markerId = getMarkerId(effectiveEdgeColor);
     const handlers = getEdgeInteractionHandlers(edge, oppEdge, isSharedOppositeLine, sourceNode, targetNode);
@@ -2744,8 +2753,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           rx="6"
           fill={canvasPalette.badgeFill}
           stroke={isSelected ? canvasPalette.badgeStrokeSelect : isHovered ? hoveredColor : canvasPalette.badgeStrokeDefault}
-          strokeWidth="1.8"
-          filter="url(#badge-shadow)"
+          strokeWidth={isLight ? '1' : '1.8'}
+          filter={isLight ? undefined : 'url(#badge-shadow)'}
         />
         <text
           textAnchor="middle"
@@ -2772,20 +2781,46 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
     // Algorithm state overrides
     const isActiveAlgo = currentStep?.activeNodes.includes(node.id);
+    const isVisitedAlgo = currentStep?.visitedNodes.includes(node.id);
     const isFrontierAlgo = currentStep?.frontierNodes.includes(node.id);
     const algoNodeColor = currentStep?.nodeColors?.[node.id];
     const annotation = currentStep?.nodeAnnotations[node.id] || node.annotation;
 
     const baseColor = algoNodeColor || node.color;
     const isThemeDefaultNode = !algoNodeColor && (!node.color || node.color.toLowerCase() === DEFAULT_NODE_COLOR);
-    const nodeFill = isThemeDefaultNode ? canvasPalette.nodeDefaultFill : baseColor;
+    const lightStatePair = isLight
+      ? algoNodeColor
+        ? resolveLightNodeStatePair(algoNodeColor)
+        : isActiveAlgo
+        ? LIGHT_GRAPH_STATE_PAIRS.primary
+        : isFrontierAlgo
+        ? LIGHT_GRAPH_STATE_PAIRS.frontier
+        : isVisitedAlgo
+        ? LIGHT_GRAPH_STATE_PAIRS.visited
+        : !isThemeDefaultNode
+        ? resolveLightNodeStatePair(baseColor)
+        : null
+      : null;
+    const nodeFill = lightStatePair
+      ? lightStatePair.fill
+      : isThemeDefaultNode
+      ? isSelected && isLight
+        ? LIGHT_PAPER_INK_PALETTE.primarySoftBg
+        : canvasPalette.nodeDefaultFill
+      : baseColor;
     const nodeStroke = isSelected
       ? canvasPalette.nodeSelectStroke
+      : lightStatePair
+      ? lightStatePair.stroke
       : isThemeDefaultNode
       ? canvasPalette.nodeDefaultStroke
       : canvasPalette.nodeColoredStroke;
-    const nodeTextColor = isThemeDefaultNode
-      ? canvasPalette.nodeDefaultText
+    const nodeTextColor = lightStatePair
+      ? lightStatePair.text
+      : isThemeDefaultNode
+      ? isSelected && isLight
+        ? LIGHT_PAPER_INK_PALETTE.primaryBlue
+        : canvasPalette.nodeDefaultText
       : getContrastTextColor(baseColor, isLight);
     const r = getNodeRadius(node);
     const fontSize = getNodeFontSize(node);
@@ -2809,7 +2844,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           <circle
             r={r + 7}
             fill="none"
-            stroke={isActiveAlgo ? '#f59e0b' : canvasPalette.haloAccent}
+            stroke={
+              isActiveAlgo
+                ? isLight
+                  ? LIGHT_PAPER_INK_PALETTE.primaryBlue
+                  : '#f59e0b'
+                : canvasPalette.haloAccent
+            }
             strokeWidth="2.5"
             strokeDasharray={isActiveAlgo ? '4,4' : undefined}
           />
@@ -2817,7 +2858,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
         {/* Frontier (Queue/Stack) Ring */}
         {isFrontierAlgo && !isActiveAlgo && (
-          <circle r={r + 5} fill="none" stroke="#f59e0b" strokeWidth="2" opacity="0.8" />
+          <circle
+            r={r + 5}
+            fill="none"
+            stroke={isLight ? LIGHT_GRAPH_STATE_PAIRS.frontier.stroke : '#f59e0b'}
+            strokeWidth="2"
+            opacity="0.85"
+          />
         )}
 
         {/* Main Node Circle */}
@@ -2825,8 +2872,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           r={r}
           fill={nodeFill}
           stroke={nodeStroke}
-          strokeWidth={isSelected ? '3.4' : isThemeDefaultNode ? '2.5' : '2.4'}
-          filter={isLight ? 'url(#node-shadow)' : undefined}
+          strokeWidth={isSelected ? (isLight ? '2.4' : '3.4') : isLight ? '2' : isThemeDefaultNode ? '2.5' : '2.4'}
+          filter={undefined}
         />
 
         {/* Node Index / Label with high-contrast luminance text and fat font */}
@@ -2846,8 +2893,24 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         {/* Badge (e.g. Root, Hub, Cut) */}
         {node.badge && (
           <g transform={`translate(0, ${-r - 8})`}>
-            <rect x="-18" y="-7" width="36" height="14" rx="4" fill={canvasPalette.badgeFill} stroke="#ef4444" strokeWidth="1" filter={isLight ? 'url(#badge-shadow)' : undefined} />
-            <text textAnchor="middle" dy="3.5" fill="#ef4444" fontSize="9" fontWeight="700">
+            <rect
+              x="-18"
+              y="-7"
+              width="36"
+              height="14"
+              rx="4"
+              fill={isLight ? LIGHT_GRAPH_STATE_PAIRS.critical.fill : canvasPalette.badgeFill}
+              stroke={isLight ? LIGHT_GRAPH_STATE_PAIRS.critical.stroke : '#ef4444'}
+              strokeWidth="1"
+              filter={isLight ? undefined : 'url(#badge-shadow)'}
+            />
+            <text
+              textAnchor="middle"
+              dy="3.5"
+              fill={isLight ? LIGHT_GRAPH_STATE_PAIRS.critical.text : '#ef4444'}
+              fontSize="9"
+              fontWeight="700"
+            >
               {node.badge}
             </text>
           </g>
@@ -2867,8 +2930,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                 rx="9"
                 fill={canvasPalette.badgeFill}
                 stroke={isSelected ? canvasPalette.badgeStrokeSelect : canvasPalette.badgeStrokeDefault}
-                strokeWidth="2"
-                filter={isLight ? 'url(#badge-shadow)' : undefined}
+                strokeWidth={isLight ? '1' : '2'}
+                filter={isLight ? undefined : 'url(#badge-shadow)'}
               />
               <text
                 textAnchor="middle"
@@ -2897,10 +2960,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                 width={Math.max(48, annotation.length * 9)}
                 height="18"
                 rx="5"
-                fill={canvasPalette.badgeFill}
+                fill={isLight ? LIGHT_PAPER_INK_PALETTE.primarySoftBg : canvasPalette.badgeFill}
                 stroke={canvasPalette.annotStroke}
-                strokeWidth="2"
-                filter={isLight ? 'url(#badge-shadow)' : undefined}
+                strokeWidth={isLight ? '1.2' : '2'}
+                filter={isLight ? undefined : 'url(#badge-shadow)'}
               />
               <text
                 textAnchor="middle"
@@ -2945,6 +3008,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     colors.add('#f59e0b'); // active / relax
     colors.add('#8b5cf6'); // purple
     colors.add('#ec4899'); // pink
+    LIGHT_ARROWHEAD_HEXES.forEach(c => colors.add(c.toLowerCase()));
 
     CP_PALETTE.forEach(p => {
       if (p.color) colors.add(p.color.toLowerCase());
@@ -3061,7 +3125,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         style={{ backgroundColor: canvasPalette.bg, contain: 'strict' }}
       >
         {/* Solid Canvas Background rect to guarantee clean frame clears without WebKit/Chromium dirty-rect trails */}
-        <rect width="100%" height="100%" fill={canvasPalette.bg} />
+        <rect data-canvas-bg="true" width="100%" height="100%" fill={canvasPalette.bg} />
 
         <defs>
           {/* Subtle Grid Dot Pattern for Canvas Orientation */}
@@ -3166,7 +3230,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                 strokeWidth="2"
                 strokeDasharray="6,4"
                 strokeLinejoin="round"
-                filter={isLight ? "drop-shadow(0 0 4px rgba(37, 99, 235, 0.3))" : "drop-shadow(0 0 6px rgba(56, 189, 248, 0.35))"}
+                filter={isLight ? undefined : 'drop-shadow(0 0 6px rgba(56, 189, 248, 0.35))'}
                 className="pointer-events-none"
               />
 
@@ -3185,7 +3249,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                     fill={canvasPalette.lassoBadgeFill}
                     stroke={canvasPalette.lassoBadgeStroke}
                     strokeWidth="1.5"
-                    filter="drop-shadow(0 2px 4px rgba(0,0,0,0.3))"
+                    filter={isLight ? undefined : 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'}
                   />
                   <text
                     textAnchor="middle"
@@ -3279,7 +3343,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
               cy={0}
               r={14}
               fill="rgba(244, 63, 94, 0.1)"
-              stroke={isLight ? '#e11d48' : '#fb7185'}
+              stroke={isLight ? LIGHT_GRAPH_STATE_PAIRS.critical.stroke : '#fb7185'}
               strokeWidth={Math.max(1, 1.5 / viewTransform.scale)}
               strokeDasharray="3,2"
               opacity={0}

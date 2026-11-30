@@ -536,23 +536,23 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
       className="m-auto p-0 bg-transparent border-0 max-w-md w-[calc(100vw-24px)] backdrop:bg-black/65 backdrop:backdrop-blur-sm open:animate-fade-in"
     >
       <div
-        className={`rounded-2xl border overflow-y-auto max-h-[90vh] shadow-2xl transition-colors ${
+        className={`rounded-2xl border overflow-y-auto max-h-[90vh] transition-colors ${
           isLight
-            ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]'
-            : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
+            ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
+            : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
         }`}
       >
         <div
           className={`px-6 pt-6 pb-4 border-b flex items-start justify-between gap-4 ${
-            isLight ? 'bg-[#eaedf1] border-[#cdd5df]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           <div className="flex items-center gap-3">
-            <BrandMark size={40} className="rounded-xl shadow-md shadow-black/25" />
+            <BrandMark size={40} className={`rounded-xl ${isLight ? '' : 'shadow-md shadow-black/25'}`} />
             <div>
               <div
                 className={`text-[10px] font-mono uppercase tracking-[0.16em] font-semibold ${
-                  isLight ? 'text-blue-700' : 'text-[var(--color-accent)]'
+                  isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'
                 }`}
               >
                 First-Time Guided Overview
@@ -560,7 +560,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               <h1
                 id="welcome-tour-title"
                 className={`text-lg font-bold tracking-tight mt-0.5 ${
-                  isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'
+                  isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'
                 }`}
               >
                 Welcome to CP Graph
@@ -573,7 +573,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             aria-label="Skip welcome banner"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isLight
-                ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]'
+                ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
             }`}
           >
@@ -582,21 +582,21 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          <p className={`text-xs sm:text-[13px] leading-relaxed ${isLight ? 'text-[#3f4752]' : 'text-[var(--text-secondary)]'}`}>
+          <p className={`text-xs sm:text-[13px] leading-relaxed ${isLight ? 'text-[#334155]' : 'text-[var(--text-secondary)]'}`}>
             Visualizes graphs and trees from text/edge lists with drag-and-drop nodes, physics force layout,
             step-by-step shortest path &amp; MST algorithms, and built-in whiteboard drawing tools.
           </p>
 
           <div
             className={`rounded-xl border p-3.5 space-y-2 text-xs ${
-              isLight ? 'bg-[#ffffff] border-[#cdd5df]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#F1F5F9] border-[#E2E8F0]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}
           >
-            <div className={`flex items-center gap-2 font-semibold ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>
-              <Compass size={14} className={isLight ? 'text-blue-600' : 'text-[var(--color-accent)]'} aria-hidden="true" />
+            <div className={`flex items-center gap-2 font-semibold ${isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'}`}>
+              <Compass size={14} className={isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'} aria-hidden="true" />
               <span>6 Interactive Hands-On Stops (~45 sec)</span>
             </div>
-            <ul className={`space-y-1 text-[11.5px] pl-5 list-disc ${isLight ? 'text-[#5b6470]' : 'text-[var(--text-muted)]'}`}>
+            <ul className={`space-y-1 text-[11.5px] pl-5 list-disc ${isLight ? 'text-[#64748B]' : 'text-[var(--text-muted)]'}`}>
               <li>Parse live edge lists &amp; load weighted templates</li>
               <li>Switch Directed, Tree/DAG layouts &amp; Physics force</li>
               <li>Trace Dijkstra Shortest Path, use Laser Pointer &amp; export</li>
@@ -606,7 +606,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
 
         <div
           className={`px-6 py-4 border-t flex flex-wrap items-center justify-between gap-2.5 ${
-            isLight ? 'bg-[#eaedf1] border-[#cdd5df]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           <button
@@ -614,7 +614,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             onClick={() => onDismissTour(false)}
             className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
               isLight
-                ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-white hover:text-[#1f2328]'
+                ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B] hover:bg-[#E2E8F0]'
                 : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -625,10 +625,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             type="button"
             autoFocus
             onClick={onStartTour}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-md transition-all cursor-pointer active:scale-95 ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
               isLight
-                ? 'bg-blue-600 hover:bg-blue-500 text-white'
-                : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)]'
+                ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)] shadow-md'
             }`}
           >
             <Sparkles size={14} aria-hidden="true" />
@@ -721,22 +721,22 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
           transition: 'left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1)',
           ...cardPosStyle,
         }}
-        className={`tour-card-transition pointer-events-auto rounded-2xl border shadow-2xl overflow-y-auto max-h-[calc(100vh-20px)] ${
+        className={`tour-card-transition pointer-events-auto rounded-2xl border overflow-y-auto max-h-[calc(100vh-20px)] ${
           isLight
-            ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328] shadow-[0_22px_60px_rgba(15,23,42,0.22)]'
+            ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
             : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-[0_24px_64px_rgba(0,0,0,0.82)]'
         }`}
       >
         {/* Top Classical Step Header */}
         <div
           className={`px-4 py-3 border-b flex items-center justify-between gap-2 ${
-            isLight ? 'bg-[#eaedf1] border-[#cdd5df]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`text-[10px] font-mono uppercase tracking-[0.14em] font-bold truncate ${
-                isLight ? 'text-blue-700' : 'text-[var(--color-accent)]'
+                isLight ? 'text-[#2563EB]' : 'text-[var(--color-accent)]'
               }`}
             >
               {currentStep.eyebrow}
@@ -747,7 +747,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             <span
               className={`text-[10.5px] font-mono px-2 py-0.5 rounded border ${
                 isLight
-                  ? 'bg-[#ffffff] border-[#cdd5df] text-[#3f4752]'
+                  ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B]'
                   : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
               }`}
             >
@@ -760,7 +760,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               title="Exit Tour (Esc)"
               className={`p-1 rounded-md transition-colors cursor-pointer ${
                 isLight
-                  ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]'
+                  ? 'text-[#64748B] hover:text-[#18181B] hover:bg-[#F1F5F9]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
               }`}
             >
@@ -770,10 +770,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         </div>
 
         {/* Fine Hairline Step Progress Bar */}
-        <div className={`h-[2px] w-full ${isLight ? 'bg-[#dfe4ec]' : 'bg-[var(--border-subtle)]'}`}>
+        <div className={`h-[2px] w-full ${isLight ? 'bg-[#E2E8F0]' : 'bg-[var(--border-subtle)]'}`}>
           <div
             className={`h-full transition-all duration-300 ${
-              isLight ? 'bg-blue-600' : 'bg-[var(--color-accent)]'
+              isLight ? 'bg-[#2563EB]' : 'bg-[var(--color-accent)]'
             }`}
             style={{ width: `${((safeIndex + 1) / TOUR_STEPS.length) * 100}%` }}
           />
@@ -782,10 +782,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         {/* Feature Description & Interactive Activity Box */}
         <div className="p-4 space-y-3">
           <div>
-            <h2 className={`text-sm font-bold tracking-tight ${isLight ? 'text-[#1f2328]' : 'text-[var(--text-primary)]'}`}>
+            <h2 className={`text-sm font-bold tracking-tight ${isLight ? 'text-[#18181B]' : 'text-[var(--text-primary)]'}`}>
               {currentStep.title}
             </h2>
-            <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-[#3f4752]' : 'text-[var(--text-secondary)]'}`}>
+            <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-[#334155]' : 'text-[var(--text-secondary)]'}`}>
               {currentStep.description}
             </p>
           </div>
@@ -794,10 +794,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             className={`rounded-xl border p-3 space-y-2.5 ${
               isCompleted
                 ? isLight
-                  ? 'bg-emerald-50/70 border-emerald-200'
+                  ? 'bg-[#EFF6FF]/60 border-[#BFDBFE]'
                   : 'bg-[var(--badge-ok-bg)]/60 border-[var(--badge-ok-border)]'
                 : isLight
-                ? 'bg-[#ffffff] border-[#cdd5df]'
+                ? 'bg-[#F1F5F9] border-[#E2E8F0]'
                 : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}
           >
@@ -806,10 +806,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                 className={`text-[11px] leading-snug ${
                   isCompleted
                     ? isLight
-                      ? 'text-emerald-800 font-medium'
+                      ? 'text-[#2563EB] font-medium'
                       : 'text-[var(--badge-ok-text)] font-medium'
                     : isLight
-                    ? 'text-[#5b6470]'
+                    ? 'text-[#64748B]'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
@@ -818,7 +818,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               {isCompleted && (
                 <CheckCircle2
                   size={15}
-                  className={`${isLight ? 'text-emerald-600' : 'text-[#34d399]'} shrink-0 mt-0.5`}
+                  className={`${isLight ? 'text-[#2563EB]' : 'text-[#34d399]'} shrink-0 mt-0.5`}
                   aria-hidden="true"
                 />
               )}
@@ -830,10 +830,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               className={`w-full py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
                 isCompleted
                   ? isLight
-                    ? 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                    ? 'bg-[#FFFFFF] border-[#2563EB] text-[#2563EB] hover:bg-[#EFF6FF]'
                     : 'bg-[var(--action-primary)] border-[var(--action-primary-border)] text-[var(--text-primary)] hover:bg-[var(--action-primary-hover)]'
                   : isLight
-                  ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'
+                  ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB] hover:bg-[#DBEAFE]'
                   : 'bg-[var(--accent-soft-bg)] border-[var(--color-accent)]/50 text-[var(--accent-soft-text)] hover:brightness-115'
               }`}
             >
@@ -846,7 +846,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         {/* Footer Controls */}
         <div
           className={`px-4 py-2.5 border-t flex items-center justify-between gap-2 ${
-            isLight ? 'bg-[#eaedf1] border-[#cdd5df]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#FFFFFF] border-[#E2E8F0]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           {/* Step dots */}
@@ -859,14 +859,14 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${
                   idx === safeIndex
                     ? isLight
-                      ? 'w-5 bg-blue-600'
+                      ? 'w-5 bg-[#2563EB]'
                       : 'w-5 bg-[var(--color-accent)]'
                     : completedSteps[st.id]
                     ? isLight
-                      ? 'w-1.5 bg-emerald-500'
+                      ? 'w-1.5 bg-[#93C5FD]'
                       : 'w-1.5 bg-[#34d399]'
                     : isLight
-                    ? 'w-1.5 bg-[#cbd5e1] hover:bg-[#94a3b8]'
+                    ? 'w-1.5 bg-[#CBD5E1] hover:bg-[#94A3B8]'
                     : 'w-1.5 bg-[var(--border-color)] hover:bg-[var(--text-disabled)]'
                 }`}
                 title={`Jump to Step ${idx + 1}: ${st.title}`}
@@ -881,7 +881,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                 onClick={() => onStepChange(safeIndex - 1)}
                 className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
                   isLight
-                    ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-white'
+                    ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#18181B] hover:bg-[#E2E8F0]'
                     : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
@@ -896,10 +896,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                 if (isLastStep) onDismissTour(true);
                 else onStepChange(safeIndex + 1);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
                 isLight
-                  ? 'bg-blue-600 hover:bg-blue-500 text-white'
-                  : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)]'
+                  ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                  : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)] shadow-sm'
               }`}
             >
               <span>{isLastStep ? 'Finish Tour' : 'Next'}</span>

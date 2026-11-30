@@ -1,4 +1,5 @@
 import { NoteColor } from '../types/graph';
+import { LIGHT_GRAPH_STATE_PAIRS, LIGHT_PAPER_INK_PALETTE } from './lightTheme';
 
 export interface CanvasTextColorSpec {
   id: NoteColor;
@@ -9,16 +10,16 @@ export interface CanvasTextColorSpec {
 }
 
 export const CANVAS_TEXT_COLORS: CanvasTextColorSpec[] = [
-  { id: 'neutral', label: 'Default', swatch: '#94a3b8', darkInk: '#f8fafc', lightInk: '#0f172a' },
-  { id: 'blue', label: 'Blue', swatch: '#3b82f6', darkInk: '#60a5fa', lightInk: '#1d4ed8' },
-  { id: 'emerald', label: 'Green', swatch: '#10b981', darkInk: '#34d399', lightInk: '#047857' },
-  { id: 'amber', label: 'Amber', swatch: '#f59e0b', darkInk: '#fbbf24', lightInk: '#b45309' },
-  { id: 'purple', label: 'Purple', swatch: '#a855f7', darkInk: '#c084fc', lightInk: '#7e22ce' },
-  { id: 'rose', label: 'Rose', swatch: '#f43f5e', darkInk: '#fb7185', lightInk: '#be123c' },
+  { id: 'neutral', label: 'Default', swatch: LIGHT_PAPER_INK_PALETTE.inkSecondary, darkInk: '#f8fafc', lightInk: LIGHT_PAPER_INK_PALETTE.inkPrimary },
+  { id: 'blue', label: 'Blue', swatch: '#3b82f6', darkInk: '#60a5fa', lightInk: LIGHT_GRAPH_STATE_PAIRS.primary.stroke },
+  { id: 'emerald', label: 'Green', swatch: '#10b981', darkInk: '#34d399', lightInk: LIGHT_GRAPH_STATE_PAIRS.visited.stroke },
+  { id: 'amber', label: 'Amber', swatch: '#f59e0b', darkInk: '#fbbf24', lightInk: LIGHT_GRAPH_STATE_PAIRS.frontier.stroke },
+  { id: 'purple', label: 'Purple', swatch: '#a855f7', darkInk: '#c084fc', lightInk: LIGHT_GRAPH_STATE_PAIRS.secondary.stroke },
+  { id: 'rose', label: 'Rose', swatch: '#f43f5e', darkInk: '#fb7185', lightInk: LIGHT_GRAPH_STATE_PAIRS.critical.stroke },
 ];
 
 export const CANVAS_TEXT_SANS_STACK =
-  "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 export const CANVAS_TEXT_MONO_STACK =
   "'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace";
 
@@ -28,5 +29,5 @@ export function resolveCanvasTextInkColor(color: NoteColor | undefined, isLight:
 }
 
 export function resolveCanvasTextBackdropColor(isLight: boolean): string {
-  return isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(0, 0, 0, 0.80)';
+  return isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(0, 0, 0, 0.80)';
 }

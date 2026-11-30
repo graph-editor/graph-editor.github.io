@@ -1,4 +1,5 @@
 import { GraphStroke, InkColor, InkMode, InkPoint, InkSizePreset, LaserColor, NoteColor, ThemeMode } from '../types/graph';
+import { LIGHT_GRAPH_STATE_PAIRS, LIGHT_PAPER_INK_PALETTE } from './lightTheme';
 
 const VALID_INK_COLORS = new Set<InkColor>([
   'ink',
@@ -30,20 +31,20 @@ export function resolveInkStrokeColor(color: InkColor, theme: ThemeMode): string
   const isBlack = theme === 'black';
   switch (color) {
     case 'ink':
-      return isLight ? '#1f2328' : isBlack ? '#f8fafc' : '#f0eee9';
+      return isLight ? LIGHT_PAPER_INK_PALETTE.inkPrimary : isBlack ? '#f8fafc' : '#f0eee9';
     case 'blue':
-      return isLight ? '#2563eb' : isBlack ? '#38bdf8' : '#60a5fa';
+      return isLight ? LIGHT_GRAPH_STATE_PAIRS.primary.stroke : isBlack ? '#38bdf8' : '#60a5fa';
     case 'emerald':
-      return isLight ? '#059669' : '#34d399';
+      return isLight ? LIGHT_GRAPH_STATE_PAIRS.visited.stroke : '#34d399';
     case 'amber':
-      return isLight ? '#b45309' : isBlack ? '#fbbf24' : '#d6ad74';
+      return isLight ? LIGHT_GRAPH_STATE_PAIRS.frontier.stroke : isBlack ? '#fbbf24' : '#d6ad74';
     case 'rose':
-      return isLight ? '#e11d48' : '#fb7185';
+      return isLight ? LIGHT_GRAPH_STATE_PAIRS.critical.stroke : '#fb7185';
     case 'purple':
-      return isLight ? '#7c3aed' : '#a78bfa';
+      return isLight ? LIGHT_GRAPH_STATE_PAIRS.secondary.stroke : '#a78bfa';
     case 'neutral':
     default:
-      return isLight ? '#475569' : isBlack ? '#cbd5e1' : '#cfc9bc';
+      return isLight ? LIGHT_PAPER_INK_PALETTE.inkSecondary : isBlack ? '#cbd5e1' : '#cfc9bc';
   }
 }
 

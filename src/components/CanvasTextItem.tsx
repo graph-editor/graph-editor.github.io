@@ -484,10 +484,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
           }}
           className={`absolute ${toolbarPlacement.below ? 'top-full mt-2' : 'bottom-full mb-2'} ${
             toolbarPlacement.alignRight ? 'right-0' : 'left-0'
-          } flex flex-wrap items-center gap-0.5 p-1 rounded-lg border shadow-xl backdrop-blur-md whitespace-nowrap z-40 ${
+          } flex flex-wrap items-center gap-0.5 p-1 rounded-lg border whitespace-nowrap z-40 ${
             isLight
-              ? 'bg-white/95 border-slate-200 text-slate-700'
-              : 'bg-neutral-950/95 border-neutral-800 text-neutral-200'
+              ? 'bg-[#FFFFFF] border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
+              : 'bg-neutral-950/95 border-neutral-800 text-neutral-200 shadow-xl backdrop-blur-md'
           }`}
         >
           {/* Accessible Drag & Arrow-Key Reposition Handle */}
@@ -531,9 +531,11 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 onClick={() => applyImmediateStyle({ fontSize: preset.size })}
                 className={`min-h-[24px] min-w-[24px] px-1.5 rounded text-[11px] font-semibold transition-colors cursor-pointer toolbar-focus ${
                   fontSize === preset.size
-                    ? 'bg-blue-600 text-white'
+                    ? isLight
+                      ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                      : 'bg-blue-600 text-white'
                     : isLight
-                    ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
                     : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
                 }`}
                 title={`${preset.label} (${preset.size}px)`}
@@ -591,9 +593,11 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               onClick={() => applyImmediateStyle({ fontWeight: isBold ? 'normal' : 'bold' })}
               className={`min-h-[24px] min-w-[24px] flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
                 isBold
-                  ? 'bg-blue-600 text-white'
+                  ? isLight
+                    ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                    : 'bg-blue-600 text-white'
                   : isLight
-                  ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
                   : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
               }`}
               title="Toggle Bold"
@@ -608,9 +612,11 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               onClick={() => applyImmediateStyle({ fontFamily: isMono ? 'sans' : 'mono' })}
               className={`min-h-[24px] min-w-[24px] px-1 flex items-center justify-center gap-1 rounded text-[11px] font-medium transition-colors cursor-pointer toolbar-focus ${
                 isMono
-                  ? 'bg-blue-600 text-white'
+                  ? isLight
+                    ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                    : 'bg-blue-600 text-white'
                   : isLight
-                  ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
                   : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
               }`}
               title="Toggle Sans / Monospace font (great for recurrences & O(n) notation)"
@@ -625,9 +631,11 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
               onClick={() => applyImmediateStyle({ backdrop: isSoftBackdrop ? 'none' : 'soft' })}
               className={`min-h-[24px] min-w-[24px] px-1 flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
                 isSoftBackdrop
-                  ? 'bg-blue-600 text-white'
+                  ? isLight
+                    ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                    : 'bg-blue-600 text-white'
                   : isLight
-                  ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
                   : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
               }`}
               title="Toggle soft translucent backdrop over edges"
@@ -659,9 +667,11 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
                 onClick={() => applyImmediateStyle({ textAlign: value })}
                 className={`min-h-[24px] min-w-[24px] flex items-center justify-center rounded transition-colors cursor-pointer toolbar-focus ${
                   textAlign === value
-                    ? 'bg-blue-600 text-white'
+                    ? isLight
+                      ? 'bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                      : 'bg-blue-600 text-white'
                     : isLight
-                    ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#18181B]'
                     : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
                 }`}
                 title={label}

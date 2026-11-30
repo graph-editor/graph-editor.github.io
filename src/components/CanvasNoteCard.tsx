@@ -178,12 +178,12 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
       onTouchStart={e => e.stopPropagation()}
       className={`group pointer-events-auto absolute rounded-lg border backdrop-blur-md transition-shadow flex flex-col overflow-hidden ${
         isLight
-          ? 'bg-[#f8f9fb]/95 border-[#cdd5df] text-[#1f2328] shadow-[0_14px_34px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/5 focus-within:border-blue-500 focus-within:ring-blue-500/20'
+          ? 'bg-[#FFFFFF]/96 border-[#E2E8F0] text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.06)] focus-within:border-[#2563EB] focus-within:ring-1 focus-within:ring-[#2563EB]/20'
           : 'bg-[var(--bg-surface)]/94 border-[var(--border-color)] text-[var(--text-primary)] shadow-[0_14px_38px_rgba(0,0,0,0.75)] ring-1 ring-white/5 focus-within:border-[var(--color-accent)]/70 focus-within:ring-[var(--color-accent)]/30'
       } ${
         isDragging || isResizing
           ? isLight
-            ? 'shadow-[0_20px_48px_rgba(15,23,42,0.20)] border-blue-400 z-30'
+            ? 'shadow-[0_4px_12px_rgba(15,23,42,0.08)] border-[#2563EB] z-30'
             : 'shadow-[0_20px_50px_rgba(0,0,0,0.9)] border-[var(--color-accent)] z-30'
           : 'z-10'
       }`}
@@ -201,9 +201,9 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           handleStartDrag(e.touches[0].clientX, e.touches[0].clientY);
         }}
         className={`flex items-center justify-between px-2.5 py-1.5 select-none cursor-grab active:cursor-grabbing ${
-          isLight ? 'bg-[#eaedf1]/95' : 'bg-[var(--bg-surface-elevated)]/95'
+          isLight ? 'bg-[#F1F5F9]/95' : 'bg-[var(--bg-surface-elevated)]/95'
         } ${
-          isMinimized ? '' : isLight ? 'border-b border-[#dfe4ec]' : 'border-b border-[var(--border-subtle)]'
+          isMinimized ? '' : isLight ? 'border-b border-[#E2E8F0]' : 'border-b border-[var(--border-subtle)]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
