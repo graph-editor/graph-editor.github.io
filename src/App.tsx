@@ -39,6 +39,10 @@ const LandingPage = lazy(() => import('./components/LandingPage').then(m => ({ d
 const DownloadModal = lazy(() => import('./components/DownloadModal').then(m => ({ default: m.DownloadModal })));
 const ImportModal = lazy(() => import('./components/ImportModal').then(m => ({ default: m.ImportModal })));
 const ShareModal = lazy(() => import('./components/ShareModal').then(m => ({ default: m.ShareModal })));
+const GuidedTour = lazy(() => import('./components/GuidedTour').then(m => ({ default: m.GuidedTour })));
+type TourPhase = import('./components/GuidedTour').TourPhase;
+
+const TOUR_STORAGE_KEY = 'cp_graph_tour_seen_v1';
 
 // Initial CP Graph (Tree edges without manual N M header)
 const INITIAL_CP_TEXT = `1 2
@@ -126,6 +130,47 @@ export function App() {
 
   const closeModal = useCallback(() => {
     setActiveModal(null);
+  }, []);
+
+  const [tourPhase, setTourPhase] = useState<TourPhase>('idle');
+  const [tourStepIndex, setTourStepIndex] = useState<number>(0);
+
+  // Trigger classical welcome banner once for first-time newcomers entering the editor directly
+  useEffect(() => {
+    if (typeof window === 'undefined' || currentView !== 'editor') return;
+    const hash = window.location.hash;
+    if ((hash && (hash.startsWith('#graph=') || hash.startsWith('#data='))) || getRequestedDemoKey()) {
+      return;
+    }
+    try {
+      if (localStorage.getItem(TOUR_STORAGE_KEY)) return;
+    } catch {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setTourPhase(prev => (prev === 'idle' ? 'welcome' : prev));
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [currentView]);
+
+  const handleOpenTourWelcomeOrStart = useCallback((skipWelcome = true) => {
+    setActiveModal(null);
+    setTourStepIndex(0);
+    setTourPhase(skipWelcome ? 'active' : 'welcome');
+  }, []);
+
+  const handleDismissTour = useCallback((completed = false) => {
+    setTourPhase('idle');
+    setActiveTool('select');
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(TOUR_STORAGE_KEY, '1');
+      } catch {}
+    }
+    if (completed) {
+      setToastMessage('Virtual tour complete — replay anytime via TopBar → Tour');
+      setTimeout(() => setToastMessage(null), 3500);
+    }
   }, []);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -1856,8 +1901,8 @@ export function App() {
   }
 
   return (
-    <div className={`flex flex-col w-full h-viewport-full max-w-full overflow-hidden font-sans transition-colors duration-150 ${
-      theme === 'light' ? 'bg-white text-slate-900' : 'bg-black text-white'
+    <div className={`cp-editor-shell flex flex-col w-full h-viewport-full max-w-full overflow-hidden font-sans transition-colors duration-150 ${
+      theme === 'light' ? 'bg-[#f4f5f7] text-[#1f2328]' : 'bg-[#1e1e1d] text-[#f0eee9]'
     }`}>
       {/* Top Navigation Bar */}
       <TopBar
@@ -1927,6 +1972,7 @@ export function App() {
             return nextCollapsed;
           });
         }}
+        onStartTour={() => handleOpenTourWelcomeOrStart(true)}
       />
 
       {/* Main Workspace: Left Panel, Center Canvas Area, Bottom/Right Docked Inspector */}
@@ -1968,8 +2014,8 @@ export function App() {
 
         {/* Center Workspace (Canvas + Bottom Docked Inspector + Floating Algorithm Controls) */}
         <main id="main-content" aria-label="Interactive graph editor workspace" className="flex-1 flex flex-col overflow-hidden relative min-w-0">
-          {/* Unobstructed Canvas with Solid Background (Dark Black or Clean White) */}
-          <div className={`flex-1 relative overflow-hidden transition-colors ${theme === 'light' ? 'bg-white' : 'bg-black'}`}>
+          {/* Unobstructed Canvas with Solid Background (Charcoal Studio or Soft Off-White) */}
+          <div className={`flex-1 relative overflow-hidden transition-colors ${theme === 'light' ? 'bg-[#f4f5f7]' : 'bg-[#1e1e1d]'}`}>
             <WhiteboardToolbar
               activeTool={activeTool}
               penMode={penMode}
@@ -2182,6 +2228,7 @@ export function App() {
           <ShortcutsModal
             onClose={closeModal}
             theme={theme}
+            onReplayTour={() => handleOpenTourWelcomeOrStart(false)}
           />
         )}
 
@@ -2203,6 +2250,65 @@ export function App() {
               handleSplitMultiTestcases(cases);
             }}
             theme={theme}
+          />
+        )}
+
+        {tourPhase !== 'idle' && (
+          <GuidedTour
+            phase={tourPhase}
+            stepIndex={tourStepIndex}
+            theme={theme}
+            activeTool={activeTool}
+            settings={settings}
+            isPhysicsActive={isPhysicsActive}
+            isAlgorithmOpen={Boolean(algorithmSteps && algorithmSteps.length > 0)}
+            onStartTour={() => {
+              setTourStepIndex(0);
+              setTourPhase('active');
+            }}
+            onStepChange={setTourStepIndex}
+            onDismissTour={handleDismissTour}
+            onLoadTourWeightedSample={() => {
+              handleRawTextChange('1 2 4\n1 3 2\n2 3 1\n2 4 5\n3 5 7\n4 5 2');
+              setTimeout(() => canvasRef.current?.fitView(), 120);
+            }}
+            onApplyDirectedTree={() => {
+              const nextSettings: GraphSettings = { ...settings, isDirected: true, layout: 'tree' };
+              setSettings(nextSettings);
+              const activeIdx = tabs.length > 1 ? tabs.findIndex(t => t.id === activeTabId) : undefined;
+              const directedData: GraphData = {
+                ...data,
+                edges: data.edges.map(e => ({ ...e, directed: true })),
+              };
+              const laidOut = applyLayout(directedData, 'tree', {
+                rootId: nextSettings.treeRootId,
+                isDirected: true,
+                targetGraphIndex: activeIdx !== undefined && activeIdx >= 0 ? activeIdx : undefined,
+              });
+              setData(laidOut);
+              setIsPhysicsActive(false);
+              syncGraphToText(laidOut, nextSettings);
+              setTimeout(() => canvasRef.current?.fitView(), 100);
+            }}
+            onTogglePhysics={() => setIsPhysicsActive(prev => !prev)}
+            onRunAlgorithm={algo => {
+              const startId = data.nodes[0]?.id || '1';
+              if (data.nodes.length === 0) {
+                handleRawTextChange('1 2 4\n1 3 2\n2 3 1\n2 4 5\n3 5 7\n4 5 2');
+                setTimeout(() => handleRunAlgorithm(algo, '1'), 150);
+              } else {
+                handleRunAlgorithm(algo, startId);
+              }
+            }}
+            onCloseAlgorithm={() => setAlgorithmSteps(null)}
+            onSelectTool={handleSelectTool}
+            onToggleTheme={handleToggleTheme}
+            onEnsureLeftPanelOpen={open => {
+              setIsLeftPanelCollapsed(!open);
+              if (open && typeof window !== 'undefined' && window.innerWidth < 1024 && tracerPosition === 'right') {
+                setIsInspectorOpen(false);
+              }
+            }}
           />
         )}
       </Suspense>

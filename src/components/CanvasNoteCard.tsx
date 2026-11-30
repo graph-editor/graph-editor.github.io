@@ -178,13 +178,13 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
       onTouchStart={e => e.stopPropagation()}
       className={`group pointer-events-auto absolute rounded-lg border backdrop-blur-md transition-shadow flex flex-col overflow-hidden ${
         isLight
-          ? 'bg-white/95 border-slate-300 text-slate-900 shadow-[0_14px_34px_rgba(15,23,42,0.14)] ring-1 ring-slate-900/5 focus-within:border-blue-500 focus-within:ring-blue-500/20'
-          : 'bg-black/88 border-neutral-800/90 text-neutral-100 shadow-[0_14px_38px_rgba(0,0,0,0.85)] ring-1 ring-white/5 focus-within:border-neutral-600 focus-within:ring-neutral-700/40'
+          ? 'bg-[#f8f9fb]/95 border-[#cdd5df] text-[#1f2328] shadow-[0_14px_34px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/5 focus-within:border-blue-500 focus-within:ring-blue-500/20'
+          : 'bg-[#252523]/94 border-[#3f3f39] text-[#f0eee9] shadow-[0_14px_38px_rgba(0,0,0,0.75)] ring-1 ring-white/5 focus-within:border-[#c79d63]/70 focus-within:ring-[#c79d63]/30'
       } ${
         isDragging || isResizing
           ? isLight
-            ? 'shadow-[0_20px_48px_rgba(15,23,42,0.22)] border-blue-400 z-30'
-            : 'shadow-[0_20px_50px_rgba(0,0,0,0.95)] border-neutral-500 z-30'
+            ? 'shadow-[0_20px_48px_rgba(15,23,42,0.20)] border-blue-400 z-30'
+            : 'shadow-[0_20px_50px_rgba(0,0,0,0.9)] border-[#c79d63] z-30'
           : 'z-10'
       }`}
     >
@@ -201,9 +201,9 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           handleStartDrag(e.touches[0].clientX, e.touches[0].clientY);
         }}
         className={`flex items-center justify-between px-2.5 py-1.5 select-none cursor-grab active:cursor-grabbing ${
-          isLight ? 'bg-slate-100/95' : 'bg-neutral-950/85'
+          isLight ? 'bg-[#eaedf1]/95' : 'bg-[#1b1b1a]/95'
         } ${
-          isMinimized ? '' : isLight ? 'border-b border-slate-200' : 'border-b border-neutral-800/80'
+          isMinimized ? '' : isLight ? 'border-b border-[#dfe4ec]' : 'border-b border-[#31312c]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">

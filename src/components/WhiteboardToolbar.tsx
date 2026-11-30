@@ -62,9 +62,9 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
   if (!isInkContext && !isLaserContext) return null;
 
   const surfaceCls = isLight
-    ? 'bg-white/95 border-slate-300 text-slate-800 shadow-lg'
-    : 'bg-neutral-950/92 border-neutral-700/80 text-neutral-100 shadow-2xl';
-  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-slate-200' : 'border-neutral-800'}`;
+    ? 'bg-[#f8f9fb]/95 border-[#cdd5df] text-[#1f2328] shadow-lg'
+    : 'bg-[#252523]/95 border-[#3f3f39] text-[#f0eee9] shadow-2xl';
+  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-[#cdd5df]' : 'border-[#3f3f39]'}`;
   const btnBaseCls =
     'min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer toolbar-focus';
 

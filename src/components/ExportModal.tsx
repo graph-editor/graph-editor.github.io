@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Copy, Check, Download, FileCode2, Image as ImageIcon, Terminal, Link2, ExternalLink } from 'lucide-react';
+import { X, Copy, Check, Download, FileCode2, Image as ImageIcon, Terminal, Link2, ExternalLink, Grid3X3 } from 'lucide-react';
 import { GraphData, GraphSettings, GraphNote, GraphTextItem, GraphStroke } from '../types/graph';
 import {
   generateCppAdjacencyList,
@@ -13,6 +13,8 @@ import { serializeToLeetCode } from '../utils/contestParser';
 import { buildShareUrl } from '../utils/share';
 import { copyTextToClipboard } from '../utils/clipboard';
 
+type ExportTabId = 'cpp' | 'python' | 'text' | 'matrix' | 'leetcode' | 'image' | 'share';
+
 interface ExportModalProps {
   data: GraphData;
   settings: GraphSettings;
@@ -21,12 +23,12 @@ interface ExportModalProps {
   strokes?: GraphStroke[];
   onClose: () => void;
   theme?: 'dark' | 'light';
-  initialTab?: 'cpp' | 'python' | 'text' | 'leetcode' | 'image' | 'share';
+  initialTab?: ExportTabId;
 }
 
 export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes, texts, strokes, onClose, theme = 'dark', initialTab = 'cpp' }) => {
   const isLight = theme === 'light';
-  const [activeTab, setActiveTab] = useState<'cpp' | 'python' | 'text' | 'leetcode' | 'image' | 'share'>(initialTab);
+  const [activeTab, setActiveTab] = useState<ExportTabId>(initialTab);
   const [includeHeader, setIncludeHeader] = useState(true);
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState<string>('');
@@ -61,6 +63,27 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
   const pythonCode = generatePythonAdjacencyList(data, settings);
   const cpText = serializeGraphToCPInput(data, settings, includeHeader);
   const leetcodeText = serializeToLeetCode(data, settings);
+  const matrixText = useMemo(() => {
+    const n = data.nodes.length;
+    if (n === 0) return '// Add nodes to compute the Adjacency Matrix';
+    const indexById = new Map<string, number>();
+    data.nodes.forEach((node, idx) => indexById.set(node.id, idx));
+    const mat: string[][] = Array.from({ length: n }, () => Array.from({ length: n }, () => '0'));
+    for (const edge of data.edges) {
+      const u = indexById.get(edge.source);
+      const v = indexById.get(edge.target);
+      if (u === undefined || v === undefined) continue;
+      const cell =
+        settings.isWeighted && edge.weight !== undefined && String(edge.weight).trim() !== ''
+          ? String(edge.weight)
+          : '1';
+      mat[u][v] = cell;
+      if (!edge.directed) {
+        mat[v][u] = cell;
+      }
+    }
+    return mat.map(row => row.join(' ')).join('\n');
+  }, [data, settings.isWeighted]);
 
   const handleCopy = (text: string) => {
     void copyTextToClipboard(text).then(ok => {
@@ -103,17 +126,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
     >
       <div
         className={`border rounded-2xl w-full max-w-2xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
-          isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b shrink-0 ${
-          isLight ? 'border-slate-200 bg-slate-50' : 'border-neutral-800 bg-neutral-950/80'
+          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
         }`}>
           <div className="flex items-center gap-2 min-w-0">
-            <Download size={18} className="text-blue-500 shrink-0" />
-            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>Export Graph &amp; Code</h3>
+            <Download size={18} className={`${isLight ? 'text-blue-600' : 'text-[#c79d63]'} shrink-0`} />
+            <h3 id="export-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>Export Graph &amp; Code</h3>
           </div>
           <button
             type="button"
@@ -121,7 +144,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
             aria-label="Close export modal"
             title="Close modal (Esc)"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
             }`}
           >
             <X size={16} />
@@ -130,23 +153,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
 
         {/* Tab Selector */}
         <div className={`flex items-center gap-0.5 sm:gap-2 px-2 sm:px-5 pt-2 sm:pt-3 border-b overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 ${
-          isLight ? 'border-slate-200 bg-slate-50/50' : 'border-neutral-800 bg-neutral-950/40'
+          isLight ? 'border-[#cdd5df] bg-[#f4f5f7]' : 'border-[#3f3f39] bg-[#1e1e1d]/70'
         }`}>
           <button
             onClick={() => setActiveTab('cpp')}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'cpp'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <FileCode2 size={14} className="hidden xs:inline" />
-            <span className="sm:hidden">C++</span>
-            <span className="hidden sm:inline">C++ Template</span>
+            <span>C++</span>
           </button>
           <button
             onClick={() => setActiveTab('python')}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'python'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -154,11 +176,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           >
             <FileCode2 size={14} className="hidden xs:inline" />
             <span className="sm:hidden">Py</span>
-            <span className="hidden sm:inline">Python Template</span>
+            <span className="hidden sm:inline">Python</span>
           </button>
           <button
             onClick={() => setActiveTab('text')}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'text'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -166,11 +188,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           >
             <Terminal size={14} className="hidden xs:inline" />
             <span className="sm:hidden">Text</span>
-            <span className="hidden sm:inline">CP Input Text</span>
+            <span className="hidden sm:inline">CP Text</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('matrix')}
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+              activeTab === 'matrix'
+                ? 'border-blue-500 text-blue-500 font-semibold'
+                : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
+            }`}
+          >
+            <Grid3X3 size={14} className="hidden xs:inline" />
+            <span>Matrix</span>
           </button>
           <button
             onClick={() => setActiveTab('leetcode')}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'leetcode'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -178,31 +211,29 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
           >
             <FileCode2 size={14} className="hidden xs:inline" />
             <span className="sm:hidden">LC</span>
-            <span className="hidden sm:inline">LeetCode Array</span>
+            <span className="hidden sm:inline">LeetCode</span>
           </button>
           <button
             onClick={() => setActiveTab('image')}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'image'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <ImageIcon size={14} className="hidden xs:inline" />
-            <span className="sm:hidden">PNG/SVG</span>
-            <span className="hidden sm:inline">Image (PNG / SVG)</span>
+            <span>Image</span>
           </button>
           <button
             onClick={() => setActiveTab('share')}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-xs font-medium border-b-2 transition-all cursor-pointer shrink-0 ${
               activeTab === 'share'
                 ? 'border-blue-500 text-blue-500 font-semibold'
                 : isLight ? 'border-transparent text-slate-600 hover:text-slate-900' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >
             <Link2 size={14} className="hidden xs:inline" />
-            <span className="sm:hidden">Share</span>
-            <span className="hidden sm:inline">Share Link</span>
+            <span>Share</span>
           </button>
         </div>
 
@@ -290,6 +321,34 @@ export const ExportModal: React.FC<ExportModalProps> = ({ data, settings, notes,
                 isLight ? 'bg-slate-50 border-slate-200 text-blue-700' : 'bg-neutral-950 border-neutral-800 text-blue-300'
               }`}>
                 {cpText}
+              </pre>
+            </div>
+          )}
+
+          {activeTab === 'matrix' && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className={`text-[11px] font-mono ${isLight ? 'text-[#5b6470]' : 'text-[#a39b8b]'}`}>
+                  Adjacency Matrix ({data.nodes.length} &times; {data.nodes.length})
+                  {data.nodes.length > 0 && ` · Order: [${data.nodes.slice(0, 6).map(n => n.label).join(', ')}${data.nodes.length > 6 ? ', …' : ''}]`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(matrixText)}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer shrink-0 ${
+                    isLight
+                      ? 'bg-[#ffffff] hover:bg-[#eaedf1] text-[#1f2328] border-[#cdd5df] shadow-2xs'
+                      : 'bg-[#1b1b1a] hover:bg-[#2d2d29] text-[#f0eee9] border-[#3f3f39]'
+                  }`}
+                >
+                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                  <span>{copied ? 'Copied!' : 'Copy Matrix'}</span>
+                </button>
+              </div>
+              <pre className={`p-4 border rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-80 ${
+                isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328]' : 'bg-[#1b1b1a] border-[#3f3f39] text-[#e6c491]'
+              }`}>
+                {matrixText}
               </pre>
             </div>
           )}

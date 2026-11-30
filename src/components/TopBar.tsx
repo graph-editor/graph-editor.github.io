@@ -27,6 +27,7 @@ import {
   Link2,
   PanelLeft,
   Pencil,
+  Compass,
 } from 'lucide-react';
 import { CanvasTool, GraphSettings, LayoutMode } from '../types/graph';
 import { BrandMark } from './BrandLogo';
@@ -74,6 +75,7 @@ interface TopBarProps {
   onRedo?: () => void;
   isLeftPanelCollapsed?: boolean;
   onToggleLeftPanel?: () => void;
+  onStartTour?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -101,6 +103,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onRedo,
   isLeftPanelCollapsed = false,
   onToggleLeftPanel,
+  onStartTour,
 }) => {
   const isLight = theme === 'light';
   const layoutUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -269,7 +272,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header
       ref={headerRef}
       className={`min-h-13 border-b safe-x safe-top flex items-center justify-between select-none shrink-0 gap-1.5 sm:gap-2 relative transition-colors overflow-x-auto no-scrollbar scroll-smooth ${
-        isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+        isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
       }`}
     >
       <h1 className="sr-only">Graph Editor — Online Node &amp; Edge Graph Visualizer</h1>
@@ -286,8 +289,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               !isLeftPanelCollapsed
                 ? 'bg-blue-600 text-white border-blue-500 shadow-xs'
                 : isLight
-                ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800'
+                ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-white'
+                : 'bg-[#1b1b1a] border-[#3f3f39] text-[#d5cfc2] hover:bg-[#2d2d29]'
             }`}
             title={!isLeftPanelCollapsed ? 'Close Editor Panel' : 'Open Editor & Algorithms'}
           >
@@ -308,10 +311,14 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={onGoHome ? 'About CP Graph & Desktop Downloads' : 'CP Graph Editor'}
         >
           <span className="sr-only">About CP Graph Visualizer &amp; Editor</span>
-          <BrandMark size={32} className="shadow-md shadow-blue-500/20 rounded-lg" />
+          <BrandMark size={32} className="shadow-md shadow-black/25 rounded-lg" />
           <div className="flex items-center gap-1.5">
-            <span className={`font-bold text-sm tracking-tight font-sans hidden sm:inline leading-none ${isLight ? 'text-slate-900' : 'text-white'}`}>CP Graph</span>
-            <span className="text-[9.5px] leading-none bg-blue-500/10 text-blue-500 border border-blue-500/20 font-mono font-medium px-1.5 py-1 rounded hidden md:inline">
+            <span className={`font-bold text-sm tracking-tight font-sans hidden sm:inline leading-none ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>CP Graph</span>
+            <span className={`text-[9.5px] leading-none border font-mono font-medium px-1.5 py-1 rounded hidden md:inline ${
+              isLight
+                ? 'bg-blue-500/10 text-blue-700 border-blue-500/25'
+                : 'bg-[#3c3022] text-[#d8af75] border-[#c79d63]/35'
+            }`}>
               PRO
             </span>
           </div>
@@ -320,7 +327,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <span
           role="separator"
           aria-orientation="vertical"
-          className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-slate-200' : 'bg-neutral-800'}`}
+          className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#cdd5df]' : 'bg-[#3f3f39]'}`}
         />
       </div>
 
@@ -334,12 +341,13 @@ export const TopBar: React.FC<TopBarProps> = ({
       >
         {/* Left Tools & History */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {/* Canvas Tool Segmented Pill (Move, Lasso) */}
+          {/* Canvas Tool Segmented Pill (Move, Lasso, Pen, Laser) */}
           <div
+            data-tour="tools-cluster"
             role="group"
             aria-label="Canvas pointer mode"
             className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border transition-colors shrink-0 ${
-              isLight ? 'bg-slate-100 border-slate-200' : 'bg-neutral-900 border-neutral-800'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df]' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}
           >
             <button
@@ -349,10 +357,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               onClick={() => onSelectTool('select')}
               className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium transition-all cursor-pointer toolbar-focus ${
                 activeTool === 'select'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? isLight
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-[#c79d63] text-[#1c1a16] font-semibold shadow-sm'
                   : isLight
-                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
-                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+                  ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#e9ecf1]'
+                  : 'text-[#bfb8a8] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
               }`}
               title="Move & Drag Nodes (V)"
             >
@@ -367,10 +377,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               onClick={() => onSelectTool('lasso')}
               className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium transition-all cursor-pointer toolbar-focus ${
                 activeTool === 'lasso'
-                  ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                  ? isLight
+                    ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                    : 'bg-[#c79d63] text-[#1c1a16] shadow-sm font-semibold'
                   : isLight
-                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
-                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+                  ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#e9ecf1]'
+                  : 'text-[#bfb8a8] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
               }`}
               title="Lasso Select Nodes & Edges (L or Shift+Drag)"
             >
@@ -385,10 +397,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               onClick={() => onSelectTool(activeTool === 'pen' || activeTool === 'eraser' ? 'select' : 'pen')}
               className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium transition-all cursor-pointer toolbar-focus ${
                 activeTool === 'pen' || activeTool === 'eraser'
-                  ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                  ? isLight
+                    ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                    : 'bg-[#c79d63] text-[#1c1a16] shadow-sm font-semibold'
                   : isLight
-                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
-                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+                  ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#e9ecf1]'
+                  : 'text-[#bfb8a8] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
               }`}
               title="Whiteboard Pen, Highlighter & Eraser (P)"
             >
@@ -405,8 +419,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 activeTool === 'laser'
                   ? 'bg-rose-600 text-white shadow-sm font-semibold'
                   : isLight
-                  ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
-                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+                  ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#e9ecf1]'
+                  : 'text-[#bfb8a8] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
               }`}
               title="Fading Whiteboard Laser Pointer (K)"
             >
@@ -420,7 +434,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             role="group"
             aria-label="History controls"
             className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border transition-colors shrink-0 ${
-              isLight ? 'bg-slate-100 border-slate-200' : 'bg-neutral-900 border-neutral-800'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df]' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}
           >
             <button
@@ -430,11 +444,11 @@ export const TopBar: React.FC<TopBarProps> = ({
               className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] text-xs font-medium transition-all toolbar-focus toolbar-hit ${
                 !canUndo
                   ? isLight
-                    ? 'text-slate-400 cursor-not-allowed opacity-45'
-                    : 'text-neutral-600 cursor-not-allowed opacity-45'
+                    ? 'text-[#9aa5b5] cursor-not-allowed opacity-45'
+                    : 'text-[#5b564c] cursor-not-allowed opacity-45'
                   : isLight
-                  ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-200 cursor-pointer active:scale-95'
-                  : 'text-neutral-300 hover:text-white hover:bg-neutral-800 cursor-pointer active:scale-95'
+                  ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#e9ecf1] cursor-pointer active:scale-95'
+                  : 'text-[#d5cfc2] hover:text-[#f0eee9] hover:bg-[#2d2d29] cursor-pointer active:scale-95'
               }`}
               title="Undo (Ctrl+Z)"
               aria-label="Undo"
@@ -449,11 +463,11 @@ export const TopBar: React.FC<TopBarProps> = ({
               className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] text-xs font-medium transition-all toolbar-focus toolbar-hit ${
                 !canRedo
                   ? isLight
-                    ? 'text-slate-400 cursor-not-allowed opacity-45'
-                    : 'text-neutral-600 cursor-not-allowed opacity-45'
+                    ? 'text-[#9aa5b5] cursor-not-allowed opacity-45'
+                    : 'text-[#5b564c] cursor-not-allowed opacity-45'
                   : isLight
-                  ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-200 cursor-pointer active:scale-95'
-                  : 'text-neutral-300 hover:text-white hover:bg-neutral-800 cursor-pointer active:scale-95'
+                  ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#e9ecf1] cursor-pointer active:scale-95'
+                  : 'text-[#d5cfc2] hover:text-[#f0eee9] hover:bg-[#2d2d29] cursor-pointer active:scale-95'
               }`}
               title="Redo (Ctrl+Y or Ctrl+Shift+Z)"
               aria-label="Redo"
@@ -465,7 +479,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {/* Right: CP Configuration Toggles, Theme Switcher & Actions */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <div role="group" aria-label="Graph configuration" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div data-tour="graph-config" role="group" aria-label="Graph configuration" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* 1-indexed vs 0-indexed toggle */}
             <button
               type="button"
@@ -477,8 +491,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                     ? 'bg-purple-100 border-purple-300 text-purple-800 font-bold'
                     : 'bg-purple-950/40 border-purple-500/40 text-purple-300'
                   : isLight
-                  ? 'bg-indigo-50 border-indigo-200 text-indigo-800 font-bold'
-                  : 'bg-indigo-950/40 border-indigo-500/40 text-indigo-300'
+                  ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-white'
+                  : 'bg-[#1b1b1a] border-[#3f3f39] text-[#d5cfc2] hover:bg-[#2d2d29]'
               }`}
               title="Toggle 0-indexed / 1-indexed"
             >
@@ -495,11 +509,11 @@ export const TopBar: React.FC<TopBarProps> = ({
               className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                 settings.isDirected
                   ? isLight
-                    ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold'
-                    : 'bg-amber-950/40 border-amber-500/40 text-amber-300'
+                    ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold'
+                    : 'bg-[#3d3121] border-[#c79d63]/55 text-[#e6c491]'
                   : isLight
-                  ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                  : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800'
+                  ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-white'
+                  : 'bg-[#1b1b1a] border-[#3f3f39] text-[#d5cfc2] hover:bg-[#2d2d29]'
               }`}
               title="Toggle Directed / Undirected (D)"
             >
@@ -516,11 +530,11 @@ export const TopBar: React.FC<TopBarProps> = ({
               className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                 settings.isWeighted
                   ? isLight
-                    ? 'bg-emerald-100 border-emerald-300 text-emerald-800 font-bold'
-                    : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
+                    ? 'bg-emerald-100 border-emerald-300 text-emerald-900 font-bold'
+                    : 'bg-[#1a3a2b] border-[#2e7c58] text-[#6ee7b7]'
                   : isLight
-                  ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                  : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800'
+                  ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-white'
+                  : 'bg-[#1b1b1a] border-[#3f3f39] text-[#d5cfc2] hover:bg-[#2d2d29]'
               }`}
               title="Toggle Edge Weights (W)"
             >
@@ -553,8 +567,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 aria-controls={isLayoutDropdownOpen ? layoutMenuId : undefined}
                 className={`min-h-8 flex items-center justify-center gap-1 text-xs leading-none font-medium rounded-lg border px-2 sm:px-2.5 transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                   isLight
-                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
-                    : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-800 hover:border-neutral-700'
+                    ? 'bg-[#f8f9fb] hover:bg-white text-[#1f2328] border-[#cdd5df] hover:border-[#9aa5b5]'
+                    : 'bg-[#1b1b1a] hover:bg-[#2d2d29] text-[#f0eee9] border-[#3f3f39] hover:border-[#5b564c]'
                 }`}
                 title="Auto-organize graph layout"
               >
@@ -563,7 +577,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <ChevronDown
                   size={11}
                   aria-hidden="true"
-                  className={`transition-transform shrink-0 ${isLayoutDropdownOpen ? 'rotate-180 text-blue-500' : isLight ? 'text-slate-500' : 'text-neutral-400'}`}
+                  className={`transition-transform shrink-0 ${isLayoutDropdownOpen ? (isLight ? 'rotate-180 text-blue-600' : 'rotate-180 text-[#c79d63]') : isLight ? 'text-[#5b6470]' : 'text-[#9f9888]'}`}
                 />
               </button>
 
@@ -583,14 +597,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                     zIndex: 9999,
                   }}
                   className={`backdrop-blur-xl border rounded-xl shadow-2xl p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 pointer-events-auto overflow-y-auto overscroll-contain ${
-                    isLight ? 'bg-white/95 border-slate-200 text-slate-900' : 'bg-neutral-950/95 border-neutral-800 text-white'
+                    isLight ? 'bg-white/95 border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523]/98 border-[#3f3f39] text-[#f0eee9]'
                   }`}
                 >
                   <div className={`px-2 py-1 text-[10px] font-semibold uppercase tracking-wider border-b mb-1 flex items-center justify-between ${
-                    isLight ? 'text-slate-500 border-slate-100' : 'text-neutral-400 border-neutral-800/80'
+                    isLight ? 'text-[#5b6470] border-[#dfe4ec]' : 'text-[#c79d63] border-[#31312c]'
                   }`}>
                     <span>Graph Layouts</span>
-                    <span className={`text-[9px] font-normal ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>Auto-arrange</span>
+                    <span className={`text-[9px] font-normal ${isLight ? 'text-[#5b6470]' : 'text-[#9f9888]'}`}>Auto-arrange</span>
                   </div>
                   <div role="group" aria-label="Graph layout options" className="space-y-0.5">
                     {LAYOUT_OPTIONS.map(opt => {
@@ -610,20 +624,20 @@ export const TopBar: React.FC<TopBarProps> = ({
                             isSelected
                               ? isLight
                                 ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200'
-                                : 'bg-blue-600/20 text-blue-300 font-semibold border border-blue-500/30'
+                                : 'bg-[#3c3022] text-[#e6c491] font-semibold border border-[#c79d63]/45'
                               : isLight
-                              ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
-                              : 'text-neutral-300 hover:text-white hover:bg-neutral-900 border border-transparent'
+                              ? 'text-[#3f4752] hover:text-[#1f2328] hover:bg-[#f4f5f7] border border-transparent'
+                              : 'text-[#d5cfc2] hover:text-[#f0eee9] hover:bg-[#2d2d29] border border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             {opt.icon}
                             <div className="text-left">
                               <div className="leading-tight">{opt.label}</div>
-                              <div className={`text-[9.5px] ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>{opt.desc}</div>
+                              <div className={`text-[9.5px] ${isLight ? 'text-[#5b6470]' : 'text-[#9f9888]'}`}>{opt.desc}</div>
                             </div>
                           </div>
-                          {isSelected && <Check size={13} aria-hidden="true" className="text-blue-500 shrink-0 ml-1" />}
+                          {isSelected && <Check size={13} aria-hidden="true" className={`${isLight ? 'text-blue-600' : 'text-[#c79d63]'} shrink-0 ml-1`} />}
                         </button>
                       );
                     })}
@@ -633,29 +647,30 @@ export const TopBar: React.FC<TopBarProps> = ({
               )}
             </div>
 
-            {/* Theme Switcher: Dark Black & Clean White */}
+            {/* Theme Switcher: Charcoal Dark & Soft Off-White */}
             {onToggleTheme && (
               <button
+                data-tour="theme-toggle"
                 type="button"
                 aria-pressed={isLight}
                 onClick={onToggleTheme}
-                aria-label={isLight ? 'Dark Black theme' : 'Clean White theme'}
+                aria-label={isLight ? 'Charcoal Dark theme' : 'Soft White theme'}
                 className={`min-h-8 min-w-8 flex items-center justify-center gap-1.5 px-2 2xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                   isLight
-                    ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800 shadow-2xs'
-                    : 'bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-neutral-200 shadow-2xs'
+                    ? 'bg-[#f8f9fb] hover:bg-white border-[#cdd5df] text-[#1f2328] shadow-2xs'
+                    : 'bg-[#1b1b1a] hover:bg-[#2d2d29] border-[#3f3f39] text-[#f0eee9] shadow-2xs'
                 }`}
-                title={isLight ? 'Switch to Dark Black Theme' : 'Switch to Clean White Theme'}
+                title={isLight ? 'Switch to Charcoal Dark Theme' : 'Switch to Soft White Theme'}
               >
                 {isLight ? (
                   <>
                     <Moon size={13} className="text-indigo-600 shrink-0" aria-hidden="true" />
-                    <span className="hidden 2xl:inline font-medium">Dark Black</span>
+                    <span className="hidden 2xl:inline font-medium">Charcoal</span>
                   </>
                 ) : (
                   <>
-                    <Sun size={13} className="text-amber-400 shrink-0" aria-hidden="true" />
-                    <span className="hidden 2xl:inline font-medium">Clean White</span>
+                    <Sun size={13} className="text-[#c79d63] shrink-0" aria-hidden="true" />
+                    <span className="hidden 2xl:inline font-medium">Soft White</span>
                   </>
                 )}
               </button>
@@ -665,10 +680,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-slate-200' : 'bg-neutral-800'}`}
+            className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#cdd5df]' : 'bg-[#3f3f39]'}`}
           />
 
-          <div role="group" aria-label="Share, export, and inspector controls" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div data-tour="actions-cluster" role="group" aria-label="Share, export, and inspector controls" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Share Link Button */}
             {onOpenShareModal && (
               <button
@@ -678,7 +693,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 className={`min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border shadow-xs cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
                   isLight
                     ? 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700'
-                    : 'bg-blue-950/40 hover:bg-blue-900/50 border-blue-500/30 text-blue-300'
+                    : 'bg-[#1b1b1a] hover:bg-[#2d2d29] border-[#3f3f39] text-[#e6c491]'
                 }`}
                 title="Share Graph via Compressed URL Link"
               >
@@ -692,7 +707,11 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               onClick={onOpenExportModal}
               aria-label="Export graph and code"
-              className="min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 bg-blue-600 hover:bg-blue-500 border border-blue-500/70 text-white text-xs leading-none font-medium rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 toolbar-focus"
+              className={`min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 border text-xs leading-none font-medium rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
+                isLight
+                  ? 'bg-blue-600 hover:bg-blue-500 border-blue-600 text-white'
+                  : 'bg-[#236b4a] hover:bg-[#2a7f58] border-[#2e8b60] text-[#f0eee9]'
+              }`}
               title="Export C++, Python, Text, Image"
             >
               <Download size={13} aria-hidden="true" />
@@ -704,8 +723,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               onClick={onClearGraph}
               className={`min-h-8 min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${
                 isLight
-                  ? 'border-slate-200 bg-slate-50 text-slate-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200'
-                  : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-red-400 hover:bg-red-950/30 hover:border-red-500/30'
+                  ? 'border-[#cdd5df] bg-[#f8f9fb] text-[#5b6470] hover:text-red-700 hover:bg-red-50 hover:border-red-200'
+                  : 'border-[#5a4732] bg-[#362c22] text-[#d8b88c] hover:text-[#fde6c4] hover:bg-[#463829] hover:border-[#c79d63]/60'
               }`}
               title="Clear Graph"
               aria-label="Clear Graph"
@@ -717,7 +736,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               role="group"
               aria-label="Tracer panel controls"
               className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border shrink-0 ${
-                isLight ? 'bg-slate-100 border-slate-200' : 'bg-neutral-900 border-neutral-800'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df]' : 'bg-[#1b1b1a] border-[#3f3f39]'
               }`}
             >
               <button
@@ -728,10 +747,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                   isInspectorOpen
                     ? isLight
                       ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                      : 'bg-blue-600/20 text-blue-400 border-blue-500/30'
+                      : 'bg-[#c79d63]/20 text-[#e6c491] border-[#c79d63]/45'
                     : isLight
-                    ? 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-                    : 'border-transparent text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
+                    ? 'border-transparent text-[#5b6470] hover:text-[#1f2328] hover:bg-[#e9ecf1]'
+                    : 'border-transparent text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
                 }`}
                 title={`Toggle Node Tracer (${tracerPosition === 'bottom' ? 'Bottom Dock' : 'Side Dock'})`}
                 aria-label="Toggle Node Tracer"
@@ -743,27 +762,45 @@ export const TopBar: React.FC<TopBarProps> = ({
                   type="button"
                   onClick={onToggleTracerPosition}
                   className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] border border-transparent transition-colors cursor-pointer toolbar-focus ${
-                    isLight ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
+                    isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#e9ecf1]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
                   }`}
                   title={`Switch Tracer to ${tracerPosition === 'bottom' ? 'Side Dock' : 'Bottom Dock'}`}
                   aria-label="Switch Tracer Position"
                 >
                   {tracerPosition === 'bottom' ? (
-                    <PanelBottom size={14} className="text-blue-500" aria-hidden="true" />
+                    <PanelBottom size={14} className={isLight ? 'text-blue-600' : 'text-[#c79d63]'} aria-hidden="true" />
                   ) : (
-                    <PanelRight size={14} className="text-blue-500" aria-hidden="true" />
+                    <PanelRight size={14} className={isLight ? 'text-blue-600' : 'text-[#c79d63]'} aria-hidden="true" />
                   )}
                 </button>
               )}
             </div>
+
+            {onStartTour && (
+              <button
+                type="button"
+                data-tour-replay="true"
+                onClick={onStartTour}
+                className={`min-h-8 flex items-center justify-center gap-1 px-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${
+                  isLight
+                    ? 'border-[#cdd5df] bg-[#f8f9fb] text-[#3f4752] hover:text-[#1f2328] hover:bg-white'
+                    : 'border-[#3f3f39] bg-[#1b1b1a] text-[#d5cfc2] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
+                }`}
+                title="Take Interactive Guided Tour"
+                aria-label="Take interactive virtual tour"
+              >
+                <Compass size={13} className={isLight ? 'text-blue-600' : 'text-[#c79d63]'} aria-hidden="true" />
+                <span className="hidden xl:inline">Tour</span>
+              </button>
+            )}
 
             <button
               type="button"
               onClick={onOpenShortcutsModal}
               className={`min-h-8 min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${
                 isLight
-                  ? 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
+                  ? 'border-[#cdd5df] bg-[#f8f9fb] text-[#5b6470] hover:text-[#1f2328] hover:bg-white'
+                  : 'border-[#3f3f39] bg-[#1b1b1a] text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
               }`}
               title="Keyboard & Mouse Shortcuts"
               aria-label="Keyboard and touch shortcuts"
@@ -778,7 +815,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r to-transparent ${
-          isLight ? 'from-white/95' : 'from-black/95'
+          isLight ? 'from-[#eaedf1]/95' : 'from-[#252523]/95'
         }`}
       />
     )}
@@ -786,7 +823,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l to-transparent ${
-          isLight ? 'from-white/95' : 'from-black/95'
+          isLight ? 'from-[#eaedf1]/95' : 'from-[#252523]/95'
         }`}
       />
     )}

@@ -68,7 +68,7 @@ const FEATURES = [
     icon: StickyNote,
     accent: 'text-neutral-200 bg-neutral-800/70 border-neutral-700/80',
     badge: 'v2.2 New',
-    title: 'Dark Black Canvas Notes',
+    title: 'Charcoal Studio Canvas Notes',
     desc: 'Pin translucent minimal scratchpads directly onto the canvas with live font sizing (+/-), corner resizing, drag handles, and minimize/restore controls.',
   },
   {
@@ -169,7 +169,7 @@ const COMPARISON_ROWS = [
   ['Headerless Edge List & Auto-Count (N, M)', 'Instant auto-detect', 'Manual format rules', 'No', 'DOT syntax'],
   ['String Edge Weights & Primed IDs (1\', SRC)', 'Full string/number/primed', 'Numbers only', 'Numbers only', 'Manual quotes'],
   ['Overlap-Free Badges & Node Spacing', 'Dynamic solver + Notes', 'Midpoint collisions', 'Fixed circles', 'Static'],
-  ['Floating Canvas Notes (Minimize & Resize)', 'Built-in Dark Black Notes', 'No', 'No', 'No'],
+  ['Floating Canvas Notes (Minimize & Resize)', 'Built-in Adaptive Notes', 'No', 'No', 'No'],
   ['Lasso Multi-Select & Edge-to-Line Sync', 'Auto Inspector + scroll', 'No', 'No', 'No'],
   ['Whiteboard Pen, Highlighter & Stroke Eraser', 'Smooth vector ink + 2x export', 'No', 'No', 'No'],
   ['Fading Laser Pointer & Floating Text', 'Neon beam + borderless Text', 'No', 'No', 'No'],
@@ -285,7 +285,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-950/90 border border-neutral-800 hover:border-blue-500/40 text-[11px] text-neutral-300 transition-colors mb-6"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Release v{VERSION} • Pitch Black OLED Workspace</span>
+            <span>Release v{VERSION} • Charcoal Studio &amp; Soft White Workspace</span>
             <ArrowRight className="w-3 h-3 text-sky-400" />
           </a>
 
@@ -297,7 +297,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
           </h1>
 
           <p className="mt-5 text-sm sm:text-base text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            Build any directed, undirected, or weighted node &amp; edge graph in seconds. Paste Codeforces/LeetCode edge lists, primed IDs (<code className="text-sky-300">1&apos;</code>), or string weights, draw with the <strong className="text-neutral-200 font-semibold">Whiteboard Pen &amp; Laser Pointer</strong>, add borderless <strong className="text-neutral-200 font-semibold">Floating Text &amp; Notes</strong>, and trace 17+ algorithms live.
+            Visualizes graphs and trees from text/edge lists with drag-and-drop nodes and physics force layout. Create graph online and use big amount of algorithms: find the shortest path, find adjacency matrix, find minimum spanning tree and others — plus <strong className="text-neutral-200 font-semibold">Whiteboard Pen, Laser Pointer &amp; Floating Text</strong>.
           </p>
 
           <div className="mt-8 flex flex-col xs:flex-row flex-wrap items-center justify-center gap-3">
@@ -330,7 +330,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Zero-Overlap Layouts &amp; String Weights
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Dark Black &amp; Clean White Themes
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Charcoal Dark &amp; Soft White Themes
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Win / macOS / Linux Offline
@@ -761,7 +761,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
               17+ Graph &amp; Tree Algorithms
             </h2>
             <p className="mt-3 text-xs sm:text-sm text-neutral-400">
-              Step forward/backward with live queue, priority queue, stack, DSU, and distance array state inspectors.
+              Create graph online and use big amount of algorithms: find the shortest path, find adjacency matrix, find minimum spanning tree and others — with live queue, priority queue, stack, and DSU inspectors.
             </p>
           </div>
 
@@ -863,7 +863,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenEditor, onOpenDo
               Download CP Graph Editor v{VERSION}
             </h2>
             <p className="mt-3 text-xs sm:text-sm text-neutral-400">
-              Native Tauri &amp; Electron desktop builds with bundled offline JetBrains Mono — zero cloud dependency.
+              Graph-editor is a free desktop application to quickly create, import, edit, and automatically arrange diagrams. It runs on Windows, macOS, and Unix/Linux. Bundled offline JetBrains Mono fonts included with zero cloud dependency.
             </p>
           </div>
 

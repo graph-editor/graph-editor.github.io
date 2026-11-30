@@ -460,13 +460,13 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
   const renderHeader = () => (
     <div
       className={`border-b px-3.5 flex items-center justify-between shrink-0 transition-colors ${
-        isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+        isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
       } ${isBottom ? 'h-10' : 'h-11'}`}
     >
       {/* Title & Badges */}
       <div className="flex items-center gap-2 min-w-0">
-        <Sliders size={13} className="text-blue-500 shrink-0" />
-        <h4 className={`text-xs font-bold uppercase tracking-wider truncate ${isLight ? 'text-slate-800' : 'text-neutral-200'}`}>
+        <Sliders size={13} className={`${isLight ? 'text-blue-600' : 'text-[#c79d63]'} shrink-0`} />
+        <h4 className={`text-xs font-bold uppercase tracking-wider truncate ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
           {headerTitle}
         </h4>
         {!isMultiMode && selectedNode && (
@@ -564,7 +564,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                 className={`${
                   supportsNativePopover ? 'tracer-settings-popover ' : ''
                 }w-64 max-w-[calc(100vw-1rem)] max-h-popover-viewport overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5 border ${
-                  isLight ? 'bg-white border-slate-300 text-slate-800 shadow-xl' : 'bg-slate-950 border-slate-800 text-slate-200'
+                  isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328] shadow-xl' : 'bg-[#1b1b1a] border-[#3f3f39] text-[#f0eee9]'
                 }`}
               >
                 <div className={`flex items-center justify-between pb-1.5 border-b ${
@@ -609,7 +609,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                             ? 'bg-blue-100 border-blue-400 text-blue-900 font-semibold shadow-sm'
                             : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
                           : isLight
-                          ? 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-slate-100 hover:text-slate-900'
                           : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                       }`}
                     >
@@ -630,7 +630,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                             ? 'bg-blue-100 border-blue-400 text-blue-900 font-semibold shadow-sm'
                             : 'bg-blue-950/70 border-blue-500 text-blue-300 shadow-sm'
                           : isLight
-                          ? 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#3f4752] hover:bg-slate-100 hover:text-slate-900'
                           : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                       }`}
                     >
@@ -704,7 +704,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
   const renderBatchNodesWeightCard = () => (
     <div className={`border rounded-xl p-3 space-y-2 ${
-      isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+      isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
     }`}>
       <div className="flex items-center justify-between">
         <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
@@ -718,7 +718,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         placeholder="Assign value/weight to selected nodes..."
         onChange={e => applyBatchNodeWeight(e.target.value)}
         className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-indigo-500 ${
-          isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+          isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
         }`}
       />
       <div className="flex items-center gap-1 flex-wrap">
@@ -767,7 +767,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     const activeNodeColor = selectedNodesList[0]?.color || '#3b82f6';
     return (
       <div className={`border rounded-xl p-3 space-y-2 ${
-        isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+        isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
       }`}>
         <div className="flex items-center justify-between">
           <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
@@ -807,7 +807,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
   const renderBatchEdgesWeightCard = () => (
     <div className={`border rounded-xl p-3 space-y-2 ${
-      isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+      isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
     }`}>
       <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
         <Scale size={12} className={isLight ? 'text-blue-600' : 'text-blue-400'} />
@@ -819,7 +819,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         placeholder="Assign weight (number or text)..."
         onChange={e => applyBatchEdgeWeight(e.target.value)}
         className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-blue-500 ${
-          isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+          isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
         }`}
       />
       <div className="flex items-center gap-1 flex-wrap">
@@ -853,7 +853,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
     const activeEdgeColor = selectedEdgesList[0]?.color || '#64748b';
     return (
       <div className={`border rounded-xl p-3 space-y-2 ${
-        isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+        isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
       }`}>
         <div className="flex items-center justify-between">
           <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
@@ -921,10 +921,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           className={`${
             isBottom
               ? `w-full max-h-dock-viewport short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden shadow-2xl animate-slide-up ${
-                  isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+                  isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
                 }`
               : `fixed inset-y-0 right-0 z-40 w-[92vw] max-w-sm sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[308px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-l flex flex-col select-none shrink-0 h-full overflow-hidden shadow-2xl lg:shadow-none animate-slide-left lg:animate-none ${
-                  isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+                  isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
                 }`
           }`}
         >
@@ -962,9 +962,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
   if (isBottom) {
     return (
       <aside
+        data-tour="inspector-panel"
         style={{ height: `${bottomHeight}px` }}
         className={`w-full max-h-dock-viewport short-dock-cap border-t flex flex-col z-20 select-none shrink-0 overflow-hidden shadow-2xl animate-slide-up ${
-          isLight ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+          isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
         }`}
       >
         {/* Top Resize Handle (Pointer Events for Mouse, Touch, Stylus) */}
@@ -989,7 +990,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               {selectedEdgesCount > 0 && renderBatchEdgesWeightCard()}
               {selectedEdgesCount > 0 && renderBatchEdgesColorCard()}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
               }`}>
                 <div className="space-y-1">
                   <span className={`text-[11px] font-semibold block ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Selection Summary</span>
@@ -1004,7 +1005,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[920px]:grid-cols-4 gap-2.5 2xl:gap-4 min-h-full items-stretch">
               {/* Card 1: Identity & Pinning */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs hover:border-slate-300' : 'bg-[#1b1b1a] border-[#3f3f39] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -1021,7 +1022,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     value={selectedNode.label}
                     onChange={e => onUpdateNode(selectedNode.id, { label: e.target.value })}
                     className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-blue-500 ${
-                      isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+                      isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
                     }`}
                     placeholder="e.g. 1, A, true, Root"
                   />
@@ -1069,7 +1070,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Card 2: Value & Hierarchy */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs hover:border-slate-300' : 'bg-[#1b1b1a] border-[#3f3f39] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -1098,7 +1099,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       });
                     }}
                     className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-indigo-500 ${
-                      isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+                      isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
                     }`}
                   />
                   <div className="flex items-center gap-1 flex-wrap mb-2">
@@ -1159,7 +1160,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Card 3: Connections & Algorithm Traversal */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs hover:border-slate-300' : 'bg-[#1b1b1a] border-[#3f3f39] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -1253,7 +1254,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Card 4: Appearance & Actions */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between transition-colors ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-900/60 border-slate-800/80 shadow-sm hover:border-slate-700/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs hover:border-slate-300' : 'bg-[#1b1b1a] border-[#3f3f39] shadow-sm hover:border-slate-700/80'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -1316,12 +1317,12 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[760px]:grid-cols-3 gap-2.5 2xl:gap-4 min-h-full items-stretch">
               {/* Edge Direction */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
               }`}>
                 <div>
                   <span className={`text-[11px] font-semibold block mb-2 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Edge Connection</span>
                   <div className={`p-2 rounded-lg border text-xs font-mono flex items-center justify-between mb-2 ${
-                    isLight ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-slate-950 border-slate-800 text-slate-200'
+                    isLight ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-[#1b1b1a] border-[#3f3f39] text-[#f0eee9]'
                   }`}>
                     <strong className={isLight ? 'text-blue-700' : 'text-blue-400'}>{selectedEdge.source}</strong>
                     <span className={isLight ? 'text-slate-500' : 'text-slate-500'}>{selectedEdge.directed ? '→' : '—'}</span>
@@ -1349,7 +1350,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Edge Weight */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
               }`}>
                 <div>
                   <span className={`text-[11px] font-semibold block mb-2 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Edge Weight</span>
@@ -1363,7 +1364,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                       })
                     }
                     className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-2 border focus:outline-none focus:border-blue-500 ${
-                      isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+                      isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
                     }`}
                   />
                   <div className="flex items-center gap-1 flex-wrap">
@@ -1397,7 +1398,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
               {/* Edge Color & Delete */}
               <div className={`border rounded-xl p-2.5 flex flex-col justify-between ${
-                isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+                isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
               }`}>
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -1469,8 +1470,10 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         aria-hidden="true"
       />
 
-      <aside className={`fixed inset-y-0 right-0 z-40 w-[92vw] max-w-sm sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[308px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-l flex flex-col select-none shrink-0 h-full overflow-hidden shadow-2xl lg:shadow-none animate-slide-left lg:animate-none transition-colors ${
-        isLight ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+      <aside
+        data-tour="inspector-panel"
+        className={`fixed inset-y-0 right-0 z-40 w-[92vw] max-w-sm sm:w-80 lg:max-w-none lg:relative lg:inset-auto lg:w-[308px] xl:w-[336px] 2xl:w-[384px] lg:z-10 border-l flex flex-col select-none shrink-0 h-full overflow-hidden shadow-2xl lg:shadow-none animate-slide-left lg:animate-none transition-colors ${
+        isLight ? 'bg-[#eaedf1] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
       }`}>
       {renderHeader()}
 
@@ -1491,7 +1494,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           <>
             {/* Card 1: Identity & Value */}
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
@@ -1508,7 +1511,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                   value={selectedNode.label}
                   onChange={e => onUpdateNode(selectedNode.id, { label: e.target.value })}
                   className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-1.5 border focus:outline-none focus:border-blue-500 ${
-                    isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+                    isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
                   }`}
                   placeholder="e.g. 1, A, true, Root"
                 />
@@ -1581,7 +1584,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                     });
                   }}
                   className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono mb-1.5 border focus:outline-none focus:border-indigo-500 ${
-                    isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+                    isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
                   }`}
                 />
                 <div className="flex items-center gap-1 flex-wrap">
@@ -1630,7 +1633,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
             {/* Card 2: Graph Connections & Traversal */}
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}>
               <div className="flex items-center justify-between">
                 <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
@@ -1726,7 +1729,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
 
             {/* Card 3: Color & Hierarchy */}
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}>
               <div className="flex items-center justify-between">
                 <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
@@ -1795,11 +1798,11 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         {selectedEdge && (
           <div className="space-y-3">
             <div className={`border rounded-xl p-3 space-y-2.5 ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}>
               <span className={`text-[11px] font-semibold block ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Edge Connection</span>
               <div className={`p-2 rounded-lg border text-xs font-mono flex items-center justify-between ${
-                isLight ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-slate-950 border-slate-800 text-slate-200'
+                isLight ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-[#1b1b1a] border-[#3f3f39] text-[#f0eee9]'
               }`}>
                 <strong className={isLight ? 'text-blue-700' : 'text-blue-400'}>{selectedEdge.source}</strong>
                 <span className={isLight ? 'text-slate-500' : 'text-slate-500'}>{selectedEdge.directed ? '→' : '—'}</span>
@@ -1825,7 +1828,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             </div>
 
             <div className={`border rounded-xl p-3 space-y-2 ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}>
               <span className={`text-[11px] font-semibold block ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Edge Weight</span>
               <input
@@ -1838,7 +1841,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
                   })
                 }
                 className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none focus:border-blue-500 ${
-                  isLight ? 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs' : 'bg-slate-950 border-slate-800 text-white placeholder:text-slate-500'
+                  isLight ? 'bg-[#ffffff] border-[#cdd5df] text-[#1f2328] placeholder:text-slate-400 shadow-2xs' : 'bg-[#1e1e1d] border-[#3f3f39] text-[#f0eee9] placeholder:text-slate-500'
                 }`}
               />
               <div className="flex items-center gap-1 flex-wrap">
@@ -1870,7 +1873,7 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             </div>
 
             <div className={`border rounded-xl p-3 space-y-2 ${
-              isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-900/60 border-slate-800/80'
+              isLight ? 'bg-[#f8f9fb] border-[#cdd5df] shadow-2xs' : 'bg-[#1b1b1a] border-[#3f3f39]'
             }`}>
               <div className="flex items-center justify-between">
                 <span className={`text-[11px] font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>

@@ -143,24 +143,26 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       <div
         className={`w-full max-w-lg max-h-modal-viewport rounded-2xl overflow-hidden flex flex-col transition-colors border shadow-2xl ${
           isLight
-            ? 'bg-white/95 border-slate-200/90 shadow-slate-300/40 text-slate-900'
-            : 'bg-neutral-950/95 border-neutral-800/90 shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-neutral-100 ring-1 ring-white/5'
+            ? 'bg-[#f8f9fb]/98 border-[#cdd5df] shadow-slate-300/40 text-[#1f2328]'
+            : 'bg-[#252523]/98 border-[#3f3f39] shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-[#f0eee9] ring-1 ring-white/5'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 border-b shrink-0 ${
-            isLight ? 'border-slate-200 bg-slate-50/70' : 'border-neutral-800/80 bg-neutral-900/40'
+            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
           }`}
         >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 border border-blue-500/20 flex items-center justify-center shrink-0">
+            <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
+              isLight ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' : 'bg-[#3c3022] text-[#c79d63] border-[#c79d63]/35'
+            }`}>
               <Link2 size={15} />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h3 id="share-modal-title" className={`text-sm font-semibold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                <h3 id="share-modal-title" className={`text-sm font-semibold tracking-tight ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
                   Share Graph Link
                 </h3>
                 <span className={`text-[10.5px] font-mono px-2 py-0.5 rounded-full border shrink-0 ${

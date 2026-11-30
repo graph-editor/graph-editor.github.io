@@ -29,20 +29,20 @@ export function resolveInkStrokeColor(color: InkColor, theme: 'dark' | 'light'):
   const isLight = theme === 'light';
   switch (color) {
     case 'ink':
-      return isLight ? '#0f172a' : '#f8fafc';
+      return isLight ? '#1f2328' : '#f0eee9';
     case 'blue':
-      return isLight ? '#2563eb' : '#38bdf8';
+      return isLight ? '#2563eb' : '#60a5fa';
     case 'emerald':
       return isLight ? '#059669' : '#34d399';
     case 'amber':
-      return isLight ? '#d97706' : '#fbbf24';
+      return isLight ? '#b45309' : '#d6ad74';
     case 'rose':
       return isLight ? '#e11d48' : '#fb7185';
     case 'purple':
       return isLight ? '#7c3aed' : '#a78bfa';
     case 'neutral':
     default:
-      return isLight ? '#475569' : '#cbd5e1';
+      return isLight ? '#475569' : '#cfc9bc';
   }
 }
 

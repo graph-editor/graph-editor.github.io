@@ -15,13 +15,13 @@
 
 :root {
   color-scheme: dark;
-  --bg: #000000;
-  --surface: #0a0a0c;
-  --border: #26262a;
-  --text: #e4e4e7;
-  --muted: #a1a1aa;
-  --accent: #38bdf8;
-  --primary: #2563eb;
+  --bg: #1e1e1d;
+  --surface: #252523;
+  --border: #3f3f39;
+  --text: #f0eee9;
+  --muted: #a39b8b;
+  --accent: #c79d63;
+  --primary: #236b4a;
   --success: #34d399;
 }
 

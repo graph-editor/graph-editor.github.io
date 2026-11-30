@@ -131,19 +131,19 @@ export const ImportModal: React.FC<ImportModalProps> = ({
     >
       <div
         className={`border rounded-2xl w-full max-w-xl max-h-modal-viewport overflow-hidden shadow-2xl flex flex-col transition-colors ${
-          isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-black border-neutral-800 text-white'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b shrink-0 ${
-            isLight ? 'border-slate-200 bg-slate-50' : 'border-neutral-800 bg-neutral-950/80'
+            isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles size={18} className="text-blue-500 shrink-0" />
-            <h3 id="import-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
+            <Sparkles size={18} className={`${isLight ? 'text-blue-600' : 'text-[#c79d63]'} shrink-0`} />
+            <h3 id="import-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
               Import LeetCode &amp; Multi-Testcase CP Input
             </h3>
           </div>
@@ -153,7 +153,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             aria-label="Close import modal"
             title="Close modal (Esc)"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
             }`}
           >
             <X size={16} />

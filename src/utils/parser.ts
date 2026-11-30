@@ -7,16 +7,16 @@ export const DEFAULT_EDGE_COLOR = '#64748b'; // Slate
 
 // Predefined palette for CP users
 export const CP_PALETTE = [
-  { name: 'Blue (Default)', color: '#3b82f6' },
+  { name: 'Theme Ring (Default)', color: '#3b82f6' },
+  { name: 'Royal Blue', color: '#2563eb' },
   { name: 'Emerald (Visited/MST)', color: '#10b981' },
   { name: 'Crimson (Cut/Critical)', color: '#ef4444' },
-  { name: 'Amber (Frontier/Active)', color: '#f59e0b' },
+  { name: 'Sandstone Amber', color: '#c79d63' },
   { name: 'Violet (Component 1)', color: '#8b5cf6' },
   { name: 'Cyan (Component 2)', color: '#06b6d4' },
-  { name: 'Fuchsia (Component 3)', color: '#d946ef' },
   { name: 'Rose (Odd Cycle)', color: '#f43f5e' },
-  { name: 'Dark Slate (Muted)', color: '#475569' },
-  { name: 'Pure White', color: '#f8fafc' },
+  { name: 'Charcoal Slate', color: '#475569' },
+  { name: 'Parchment White', color: '#f0eee9' },
 ];
 
 export interface ParseResult {

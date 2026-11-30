@@ -51,23 +51,25 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
     >
       <div 
         className={`relative w-full max-w-2xl max-h-modal-viewport flex flex-col rounded-2xl shadow-2xl overflow-hidden transition-colors border ${
-          isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-black border-neutral-800 text-neutral-200'
+          isLight ? 'bg-[#f8f9fb] border-[#cdd5df] text-[#1f2328]' : 'bg-[#252523] border-[#3f3f39] text-[#f0eee9]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`flex items-center justify-between p-4 sm:p-5 border-b shrink-0 ${
-          isLight ? 'border-slate-200 bg-slate-50' : 'border-neutral-800 bg-neutral-950/80'
+          isLight ? 'border-[#cdd5df] bg-[#eaedf1]' : 'border-[#3f3f39] bg-[#1e1e1d]'
         }`}>
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-500 border border-blue-500/20">
+            <div className={`p-2 rounded-xl border ${
+              isLight ? 'bg-blue-500/10 text-blue-600 border-blue-500/20' : 'bg-[#3c3022] text-[#c79d63] border-[#c79d63]/35'
+            }`}>
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="download-modal-title" className={`text-base sm:text-lg font-bold tracking-wide ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              <h2 id="download-modal-title" className={`text-base sm:text-lg font-bold tracking-wide ${isLight ? 'text-[#1f2328]' : 'text-[#f0eee9]'}`}>
                 Download CP Graph Editor
               </h2>
-              <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+              <p className={`text-xs ${isLight ? 'text-[#5b6470]' : 'text-[#9f9888]'}`}>
                 Available as native desktop apps for Windows, macOS, and Linux
               </p>
             </div>
@@ -77,7 +79,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose, t
             onClick={onClose}
             aria-label="Close download modal"
             className={`p-2 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+              isLight ? 'text-[#5b6470] hover:text-[#1f2328] hover:bg-[#dfe4ec]' : 'text-[#9f9888] hover:text-[#f0eee9] hover:bg-[#2d2d29]'
             }`}
             title="Close modal"
           >
