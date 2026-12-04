@@ -483,6 +483,7 @@ interface CanvasProps {
   onUpdateGraphData: (newData: GraphData) => void;
   currentStep?: AlgorithmStep;
   isPhysicsActive: boolean;
+  isZoomLocked?: boolean;
   onZoomChange?: (scale: number) => void;
   theme?: ThemeMode;
   activeGraphIndex?: number;
@@ -534,6 +535,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   onUpdateGraphData,
   currentStep,
   isPhysicsActive,
+  isZoomLocked = false,
   onZoomChange,
   theme = 'dark',
   activeGraphIndex = 0,
@@ -1239,6 +1241,17 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     }, 2500);
   }, []);
 
+  const isZoomLockedRef = useRef(isZoomLocked);
+  isZoomLockedRef.current = isZoomLocked;
+  const lastZoomLockToastAtRef = useRef<number>(0);
+
+  const notifyZoomLocked = useCallback(() => {
+    const now = performance.now();
+    if (now - lastZoomLockToastAtRef.current < 2400) return;
+    lastZoomLockToastAtRef.current = now;
+    showToast('Zoom locked — press Z or unlock in status bar');
+  }, [showToast]);
+
   // Double click & touch ghost-click suppression refs
   const lastCanvasClickRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const lastAddedNodeTimeRef = useRef<number>(0);
@@ -1293,10 +1306,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
     if (data.nodes.length === 1) {
       const node = data.nodes[0];
-      setViewTransform({
-        x: width / 2 - node.x,
-        y: height / 2 - node.y,
-        scale: 1,
+      setViewTransform(prev => {
+        const nextScale = isZoomLockedRef.current ? prev.scale : 1;
+        return {
+          x: width / 2 - node.x * nextScale,
+          y: height / 2 - node.y * nextScale,
+          scale: nextScale,
+        };
       });
       return;
     }
@@ -1318,7 +1334,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     const maxFitScale = width >= 1920 ? 1.6 : 1.45;
     const availW = Math.max(120, width - pad);
     const availH = Math.max(120, height - pad);
-    const scale = Math.min(maxFitScale, Math.max(0.15, Math.min(availW / graphWidth, availH / graphHeight)));
+    const fitScale = Math.min(maxFitScale, Math.max(0.15, Math.min(availW / graphWidth, availH / graphHeight)));
+    const scale = isZoomLockedRef.current ? viewTransformRef.current.scale : fitScale;
 
     const graphCenterX = (minX + maxX) / 2;
     const graphCenterY = (minY + maxY) / 2;
@@ -1420,14 +1437,32 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   // Expose imperative handle to BottomStatusBar and App
   useImperativeHandle(ref, () => ({
     fitView: handleFitView,
-    zoomIn: () => setViewTransform(v => ({ ...v, scale: Math.min(4.0, v.scale * 1.2) })),
-    zoomOut: () => setViewTransform(v => ({ ...v, scale: Math.max(0.15, v.scale * 0.8) })),
-    resetZoom: () => setViewTransform(v => ({ ...v, scale: 1 })),
+    zoomIn: () => {
+      if (isZoomLockedRef.current) {
+        notifyZoomLocked();
+        return;
+      }
+      setViewTransform(v => ({ ...v, scale: Math.min(4.0, v.scale * 1.2) }));
+    },
+    zoomOut: () => {
+      if (isZoomLockedRef.current) {
+        notifyZoomLocked();
+        return;
+      }
+      setViewTransform(v => ({ ...v, scale: Math.max(0.15, v.scale * 0.8) }));
+    },
+    resetZoom: () => {
+      if (isZoomLockedRef.current) {
+        notifyZoomLocked();
+        return;
+      }
+      setViewTransform(v => ({ ...v, scale: 1 }));
+    },
     cancelAction,
     getVisibleCenter,
     getVisibleBounds,
     ensureNodeVisible,
-  }), [handleFitView, cancelAction, getVisibleCenter, getVisibleBounds, ensureNodeVisible]);
+  }), [handleFitView, notifyZoomLocked, cancelAction, getVisibleCenter, getVisibleBounds, ensureNodeVisible]);
 
   // Cancel connecting edge if active tool changes away from 'edge'
   useEffect(() => {
@@ -1491,6 +1526,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   // Mouse wheel zoom
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
+    if (isZoomLockedRef.current) {
+      notifyZoomLocked();
+      return;
+    }
     const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
     const newScale = Math.min(4.0, Math.max(0.15, viewTransform.scale * zoomFactor));
 
@@ -2017,6 +2056,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           const midY = clientMidY - rect.top;
 
           setViewTransform(prev => {
+            if (isZoomLockedRef.current) {
+              return {
+                x: prev.x + panDx,
+                y: prev.y + panDy,
+                scale: prev.scale,
+              };
+            }
             const nextScale = Math.min(4.0, Math.max(0.15, prev.scale * zoomDelta));
             const nextX = midX - (midX - prev.x) * (nextScale / prev.scale) + panDx;
             const nextY = midY - (midY - prev.y) * (nextScale / prev.scale) + panDy;

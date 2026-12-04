@@ -3,6 +3,8 @@ import { CanvasTool, GraphStats, ThemeMode } from '../types/graph';
 import {
   ZoomIn,
   ZoomOut,
+  Lock,
+  Unlock,
   Maximize2,
   Play,
   Pause,
@@ -21,6 +23,8 @@ interface BottomStatusBarProps {
   stats: GraphStats;
   activeTool: CanvasTool;
   zoomScale: number;
+  isZoomLocked?: boolean;
+  onToggleZoomLock?: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
@@ -35,6 +39,8 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
   stats,
   activeTool,
   zoomScale,
+  isZoomLocked = false,
+  onToggleZoomLock,
   onZoomIn,
   onZoomOut,
   onResetZoom,
@@ -248,40 +254,96 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           </div>
         )}
 
-        {/* Zoom Controls */}
-        <div className={`flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1 py-0.5 rounded border ${
-          isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
+        {/* Zoom Controls & Lock Toggle */}
+        <div className={`flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1 py-0.5 rounded border transition-colors ${
+          isZoomLocked
+            ? isLight
+              ? 'bg-[#AAB1BC] border-[#5E8FE0] text-[#111318]'
+              : 'bg-[var(--bg-surface-elevated)] border-[var(--color-accent)]/55 text-[var(--text-primary)]'
+            : isLight
+            ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]'
+            : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
         }`}>
           <button
+            type="button"
             onClick={onZoomOut}
-            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${isLight ? 'hover:text-[#111318] hover:bg-[#9DA5B1] text-[#2D3644]' : 'hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
-            title="Zoom Out (-)"
+            disabled={isZoomLocked}
+            aria-disabled={isZoomLocked}
+            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors ${
+              isZoomLocked
+                ? 'opacity-40 cursor-not-allowed'
+                : isLight
+                ? 'cursor-pointer hover:text-[#111318] hover:bg-[#9DA5B1] text-[#2D3644]'
+                : 'cursor-pointer hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+            }`}
+            title={isZoomLocked ? 'Zoom locked (press Z to unlock)' : 'Zoom Out (-)'}
             aria-label="Zoom out"
           >
             <ZoomOut size={12} />
           </button>
           <button
+            type="button"
             onClick={onResetZoom}
-            className={`px-0.5 sm:px-1.5 py-0.5 touch-target-compact flex items-center justify-center text-[10px] font-mono cursor-pointer font-medium ${isLight ? 'text-[#111318] hover:text-[#1D4ED8]' : 'text-[var(--text-primary)] hover:text-white'}`}
-            title="Reset Zoom to 100%"
+            disabled={isZoomLocked}
+            aria-disabled={isZoomLocked}
+            className={`px-0.5 sm:px-1.5 py-0.5 touch-target-compact flex items-center justify-center text-[10px] font-mono font-medium ${
+              isZoomLocked
+                ? 'opacity-70 cursor-not-allowed'
+                : isLight
+                ? 'cursor-pointer text-[#111318] hover:text-[#1D4ED8]'
+                : 'cursor-pointer text-[var(--text-primary)] hover:text-white'
+            }`}
+            title={isZoomLocked ? 'Zoom locked (press Z to unlock)' : 'Reset Zoom to 100%'}
             aria-label={`${Math.round(zoomScale * 100)}% — Reset zoom to 100%`}
           >
             {Math.round(zoomScale * 100)}%
           </button>
           <button
+            type="button"
             onClick={onZoomIn}
-            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${isLight ? 'hover:text-[#111318] hover:bg-[#9DA5B1] text-[#2D3644]' : 'hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
-            title="Zoom In (+)"
+            disabled={isZoomLocked}
+            aria-disabled={isZoomLocked}
+            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors ${
+              isZoomLocked
+                ? 'opacity-40 cursor-not-allowed'
+                : isLight
+                ? 'cursor-pointer hover:text-[#111318] hover:bg-[#9DA5B1] text-[#2D3644]'
+                : 'cursor-pointer hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+            }`}
+            title={isZoomLocked ? 'Zoom locked (press Z to unlock)' : 'Zoom In (+)'}
             aria-label="Zoom in"
           >
             <ZoomIn size={12} />
           </button>
+          {onToggleZoomLock && (
+            <>
+              <span className={`w-px h-3 mx-0.5 ${isLight ? 'bg-[#8E97A4]' : 'bg-[var(--border-color)]'}`} aria-hidden="true" />
+              <button
+                type="button"
+                onClick={onToggleZoomLock}
+                aria-pressed={isZoomLocked}
+                aria-label={isZoomLocked ? 'Unlock canvas zoom' : 'Lock canvas zoom'}
+                title={isZoomLocked ? 'Unlock canvas zoom (Z)' : 'Lock canvas zoom (Z)'}
+                className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${
+                  isZoomLocked
+                    ? isLight
+                      ? 'bg-[#9DBDF0] text-[#1D4ED8]'
+                      : 'bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)]'
+                    : isLight
+                    ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                }`}
+              >
+                {isZoomLocked ? <Lock size={11} /> : <Unlock size={11} />}
+              </button>
+            </>
+          )}
         </div>
 
         <button
           onClick={onFitView}
           className={`p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer border ${isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
-          title="Fit Graph to View (F)"
+          title={isZoomLocked ? 'Center graph at locked zoom (F)' : 'Fit Graph to View (F)'}
           aria-label="Fit graph to view"
         >
           <Maximize2 size={13} />

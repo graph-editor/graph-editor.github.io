@@ -406,8 +406,35 @@ export function App() {
     }
   }, [newlyAddedTextId]);
 
-  // Zoom scale reported by Canvas
+  // Zoom scale reported by Canvas & optional Canvas Zoom Lock
   const [zoomScale, setZoomScale] = useState<number>(1);
+  const [isZoomLocked, setIsZoomLocked] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('cp_graph_zoom_locked') === '1';
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('cp_graph_zoom_locked', isZoomLocked ? '1' : '0');
+    }
+  }, [isZoomLocked]);
+
+  const zoomLockToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleToggleZoomLock = useCallback(() => {
+    setIsZoomLocked(prev => {
+      const next = !prev;
+      if (zoomLockToastTimerRef.current) {
+        clearTimeout(zoomLockToastTimerRef.current);
+      }
+      setToastMessage(next ? 'Canvas zoom locked (Z)' : 'Canvas zoom unlocked');
+      zoomLockToastTimerRef.current = setTimeout(() => {
+        setToastMessage(null);
+      }, 2000);
+      return next;
+    });
+  }, []);
 
   // Theme mode: 'dark' (Charcoal Studio) | 'black' (Dark Black OLED) | 'light' (Soft Off-White)
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -2089,6 +2116,8 @@ export function App() {
         setIsPhysicsActive(prev => !prev);
       } else if (key === 'f') {
         canvasRef.current?.fitView();
+      } else if (key === 'z') {
+        handleToggleZoomLock();
       } else if (key === 'delete' || key === 'backspace') {
         if (selectedNodeIds.length > 0 || selectedEdgeIds.length > 0) {
           handleBatchDelete();
@@ -2104,7 +2133,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
+  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   const selectedNode = useMemo(() => {
     if (selectedNodeId) return data.nodes.find(n => n.id === selectedNodeId) || null;
@@ -2309,6 +2338,7 @@ export function App() {
               onUpdateGraphData={setData}
               currentStep={algorithmSteps ? algorithmSteps[currentStepIndex] : undefined}
               isPhysicsActive={isPhysicsActive}
+              isZoomLocked={isZoomLocked}
               onZoomChange={setZoomScale}
               theme={theme}
               activeGraphIndex={activeGraphIndex}
@@ -2431,6 +2461,8 @@ export function App() {
         stats={stats}
         activeTool={activeTool}
         zoomScale={zoomScale}
+        isZoomLocked={isZoomLocked}
+        onToggleZoomLock={handleToggleZoomLock}
         onZoomIn={() => canvasRef.current?.zoomIn()}
         onZoomOut={() => canvasRef.current?.zoomOut()}
         onResetZoom={() => canvasRef.current?.resetZoom()}
