@@ -52,6 +52,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
     { key: 'Space', desc: 'Toggle force physics play/pause' },
     { key: 'F', desc: 'Fit graph to view / center' },
     { key: 'Z', desc: 'Lock / unlock canvas zoom' },
+    { key: 'H', desc: 'Lock left/right pan (up/down move only)' },
     { key: 'D', desc: 'Toggle Directed / Undirected' },
     { key: 'W', desc: 'Toggle Weighted / Unweighted' },
     { key: 'Pinch (Touch)', desc: '2-finger pinch to zoom & pan canvas' },

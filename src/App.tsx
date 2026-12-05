@@ -250,9 +250,6 @@ export function App() {
     return savedInitial?.strokes || [];
   });
 
-  // Track auto-save status: 'saved' | 'saving'
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
-
   // Undo / Redo History Stack
   const { canUndo, canRedo, pushState, undo, redo, initHistory } = useGraphHistory();
   const [hasPendingHistory, setHasPendingHistory] = useState(false);
@@ -406,11 +403,17 @@ export function App() {
     }
   }, [newlyAddedTextId]);
 
-  // Zoom scale reported by Canvas & optional Canvas Zoom Lock
+  // Zoom scale reported by Canvas, Canvas Zoom Lock & Horizontal (Left/Right) Pan Lock
   const [zoomScale, setZoomScale] = useState<number>(1);
   const [isZoomLocked, setIsZoomLocked] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('cp_graph_zoom_locked') === '1';
+    }
+    return false;
+  });
+  const [isHorizontalPanLocked, setIsHorizontalPanLocked] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('cp_graph_pan_x_locked') === '1';
     }
     return false;
   });
@@ -421,20 +424,42 @@ export function App() {
     }
   }, [isZoomLocked]);
 
-  const zoomLockToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('cp_graph_pan_x_locked', isHorizontalPanLocked ? '1' : '0');
+    }
+  }, [isHorizontalPanLocked]);
+
+  const lockToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showLockToast = useCallback((message: string) => {
+    if (lockToastTimerRef.current) {
+      clearTimeout(lockToastTimerRef.current);
+    }
+    setToastMessage(message);
+    lockToastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 2000);
+  }, []);
+
   const handleToggleZoomLock = useCallback(() => {
     setIsZoomLocked(prev => {
       const next = !prev;
-      if (zoomLockToastTimerRef.current) {
-        clearTimeout(zoomLockToastTimerRef.current);
-      }
-      setToastMessage(next ? 'Canvas zoom locked (Z)' : 'Canvas zoom unlocked');
-      zoomLockToastTimerRef.current = setTimeout(() => {
-        setToastMessage(null);
-      }, 2000);
+      showLockToast(next ? 'Canvas zoom locked (Z)' : 'Canvas zoom unlocked');
       return next;
     });
-  }, []);
+  }, [showLockToast]);
+
+  const handleToggleHorizontalPanLock = useCallback(() => {
+    setIsHorizontalPanLocked(prev => {
+      const next = !prev;
+      showLockToast(
+        next
+          ? 'Left/Right pan locked — Up/Down only (H)'
+          : 'Horizontal canvas pan unlocked'
+      );
+      return next;
+    });
+  }, [showLockToast]);
 
   // Theme mode: 'dark' (Charcoal Studio) | 'black' (Dark Black OLED) | 'light' (Soft Off-White)
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -768,10 +793,8 @@ export function App() {
   // Debounced auto-save to localStorage
   useEffect(() => {
     if (!isInitialLoadDoneRef.current) return;
-    setSaveStatus('saving');
     const timer = setTimeout(() => {
       saveStateToStorage(stateRef.current);
-      setSaveStatus('saved');
     }, 350);
     return () => clearTimeout(timer);
   }, [tabs, activeTabId, rawText, data, settings, notes, texts, strokes]);
@@ -2065,6 +2088,10 @@ export function App() {
         }
       }
 
+      if (isCtrlOrCmd || e.altKey) {
+        return;
+      }
+
       if (['TEXTAREA', 'INPUT'].includes((e.target as HTMLElement).tagName)) {
         return;
       }
@@ -2118,6 +2145,8 @@ export function App() {
         canvasRef.current?.fitView();
       } else if (key === 'z') {
         handleToggleZoomLock();
+      } else if (key === 'h') {
+        handleToggleHorizontalPanLock();
       } else if (key === 'delete' || key === 'backspace') {
         if (selectedNodeIds.length > 0 || selectedEdgeIds.length > 0) {
           handleBatchDelete();
@@ -2133,7 +2162,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
+  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, handleToggleHorizontalPanLock, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   const selectedNode = useMemo(() => {
     if (selectedNodeId) return data.nodes.find(n => n.id === selectedNodeId) || null;
@@ -2339,6 +2368,7 @@ export function App() {
               currentStep={algorithmSteps ? algorithmSteps[currentStepIndex] : undefined}
               isPhysicsActive={isPhysicsActive}
               isZoomLocked={isZoomLocked}
+              isHorizontalPanLocked={isHorizontalPanLocked}
               onZoomChange={setZoomScale}
               theme={theme}
               activeGraphIndex={activeGraphIndex}
@@ -2463,14 +2493,13 @@ export function App() {
         zoomScale={zoomScale}
         isZoomLocked={isZoomLocked}
         onToggleZoomLock={handleToggleZoomLock}
+        isHorizontalPanLocked={isHorizontalPanLocked}
+        onToggleHorizontalPanLock={handleToggleHorizontalPanLock}
         onZoomIn={() => canvasRef.current?.zoomIn()}
         onZoomOut={() => canvasRef.current?.zoomOut()}
         onResetZoom={() => canvasRef.current?.resetZoom()}
         onFitView={() => canvasRef.current?.fitView()}
-        isPhysicsActive={isPhysicsActive}
-        onTogglePhysics={() => setIsPhysicsActive(!isPhysicsActive)}
         theme={theme}
-        saveStatus={saveStatus}
       />
 
       {/* Mutually Exclusive Modals (Lazy loaded + Guaranteed Zero Overlap via document.body Portal) */}

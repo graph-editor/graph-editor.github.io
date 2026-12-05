@@ -6,11 +6,8 @@ import {
   Lock,
   Unlock,
   Maximize2,
-  Play,
-  Pause,
-  Pin,
+  ArrowUpDown,
   AlertTriangle,
-  Layers,
   MousePointer,
   CircleDot,
   Share2,
@@ -25,15 +22,27 @@ interface BottomStatusBarProps {
   zoomScale: number;
   isZoomLocked?: boolean;
   onToggleZoomLock?: () => void;
+  isHorizontalPanLocked?: boolean;
+  onToggleHorizontalPanLock?: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
   onFitView: () => void;
-  isPhysicsActive: boolean;
-  onTogglePhysics: () => void;
   theme?: ThemeMode;
-  saveStatus?: 'saved' | 'saving';
 }
+
+const TOOL_META: Record<
+  CanvasTool,
+  { label: string; hint: string; Icon: React.ComponentType<{ size?: number; className?: string }> }
+> = {
+  select: { label: 'Move Mode', hint: 'Drag canvas or nodes', Icon: MousePointer },
+  lasso: { label: 'Lasso Mode', hint: 'Draw loop to multi-select', Icon: Share2 },
+  node: { label: 'Add Node', hint: 'Click canvas to drop node', Icon: CircleDot },
+  edge: { label: 'Connect Mode', hint: 'Click source, then target', Icon: Share2 },
+  pen: { label: 'Pen Ink', hint: 'Draw freehand on canvas', Icon: Pencil },
+  eraser: { label: 'Stroke Eraser', hint: 'Sweep ink to erase', Icon: Eraser },
+  laser: { label: 'Laser Pointer', hint: 'Fades 3s after release', Icon: Sparkles },
+};
 
 export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
   stats,
@@ -41,334 +50,301 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
   zoomScale,
   isZoomLocked = false,
   onToggleZoomLock,
+  isHorizontalPanLocked = false,
+  onToggleHorizontalPanLock,
   onZoomIn,
   onZoomOut,
   onResetZoom,
   onFitView,
-  isPhysicsActive,
-  onTogglePhysics,
   theme = 'dark',
-  saveStatus,
 }) => {
   const isLight = theme === 'light';
+  const toolMeta = TOOL_META[activeTool] ?? TOOL_META.select;
+  const ToolIcon = toolMeta.Icon;
+
+  const focusRing = isLight
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#C5CBD3]'
+    : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)]';
+
+  const zoomActionClass = `inline-flex items-center justify-center min-h-[26px] min-w-[26px] sm:min-h-[28px] sm:min-w-[28px] rounded-md transition-colors ${focusRing} ${
+    isZoomLocked
+      ? isLight
+        ? 'text-[#6D7787]/65 hover:bg-[#AFB6C1]/60'
+        : 'text-[var(--text-muted)]/55 hover:bg-white/[0.04]'
+      : isLight
+        ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AEB6C2]/80 active:scale-95'
+        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.08] active:scale-95'
+  }`;
+
   return (
-    <footer className={`min-h-8 sm:min-h-9 border-t safe-x safe-bottom flex items-center justify-between text-[11px] font-mono select-none z-20 shrink-0 overflow-x-auto no-scrollbar gap-1 sm:gap-2 2xl:gap-3 transition-colors ${
-      isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-muted)]'
-    }`}>
-      {/* Left: Live Graph Statistics */}
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <div className="flex items-center gap-1 sm:gap-2">
-          <span>V:<strong className={`${isLight ? 'text-[#111318]' : 'text-blue-500'} font-semibold ml-0.5`}>{stats.nodeCount}</strong></span>
-          <span className={isLight ? 'text-[#8E97A4]' : 'text-neutral-700'}>|</span>
-          <span>E:<strong className={`${isLight ? 'text-[#111318]' : 'text-indigo-500'} font-semibold ml-0.5`}>{stats.edgeCount}</strong></span>
-          <span className={`hidden xs:inline ${isLight ? 'text-[#8E97A4]' : 'text-neutral-700'}`}>|</span>
-          <span className="hidden xs:inline">Comp: <strong className={`${isLight ? 'text-[#111318]' : 'text-emerald-500'} font-semibold`}>{stats.componentCount}</strong></span>
-          <span className={`lg:hidden ${isLight ? 'text-[#8E97A4]' : 'text-neutral-700'}`}>|</span>
-          <a
-            href="./guides.html"
-            className={`lg:hidden inline-flex items-center min-h-[24px] px-0.5 sm:px-1 text-[10.5px] font-sans font-medium transition-colors hover:underline ${
-              isLight ? 'text-[#2D3644] hover:text-[#111318]' : 'text-neutral-300 hover:text-white'
-            }`}
-            title="Graph Editor & Algorithm Guides"
-          >
-            Guides
-          </a>
+    <footer
+      className={`min-h-[38px] sm:min-h-[42px] border-t safe-x safe-bottom px-2.5 sm:px-3.5 py-1 flex items-center justify-between gap-2 text-[11px] font-mono select-none z-20 shrink-0 transition-colors ${
+        isLight
+          ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644]'
+          : 'bg-[var(--bg-surface)]/95 backdrop-blur-md border-[var(--border-color)] text-[var(--text-muted)]'
+      }`}
+    >
+      {/* Left: Graph Metrics & Structure Badges */}
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <div
+          className={`inline-flex items-center gap-1.5 sm:gap-2 px-2 py-0.5 rounded-lg border tabular-nums shrink-0 ${
+            isLight
+              ? 'bg-[#BAC1CA] border-[#8E97A4] text-[#2D3644]'
+              : 'bg-[var(--bg-main)]/85 border-[var(--border-color)] text-[var(--text-muted)]'
+          }`}
+        >
+          <span>
+            V
+            <strong className={`ml-1 font-semibold ${isLight ? 'text-[#111318]' : 'text-blue-400'}`}>
+              {stats.nodeCount}
+            </strong>
+          </span>
+          <span className={isLight ? 'text-[#8E97A4]' : 'text-neutral-700'} aria-hidden="true">
+            /
+          </span>
+          <span>
+            E
+            <strong className={`ml-1 font-semibold ${isLight ? 'text-[#111318]' : 'text-indigo-400'}`}>
+              {stats.edgeCount}
+            </strong>
+          </span>
+          <span className={`hidden sm:inline ${isLight ? 'text-[#8E97A4]' : 'text-neutral-700'}`} aria-hidden="true">
+            /
+          </span>
+          <span className="hidden sm:inline">
+            Comp
+            <strong className={`ml-1 font-semibold ${isLight ? 'text-[#111318]' : 'text-emerald-400'}`}>
+              {stats.componentCount}
+            </strong>
+          </span>
         </div>
 
-        {/* Status badges */}
-        <div className="hidden sm:flex items-center gap-1.5 ml-2">
+        {/* Compact Graph Property Pills */}
+        <div className="hidden sm:flex items-center gap-1.5 overflow-hidden">
           {stats.isTree && (
-            <span className={`px-1.5 py-0.5 rounded text-[10px] font-sans font-medium border ${
-              isLight ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8] font-semibold' : 'bg-emerald-950/60 border-emerald-500/30 text-emerald-400'
-            }`}>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+                isLight
+                  ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
+                  : 'bg-emerald-950/60 border-emerald-500/35 text-emerald-300'
+              }`}
+            >
               Tree
             </span>
           )}
           {stats.isDAG && !stats.isTree && (
-            <span className={`px-1.5 py-0.5 rounded text-[10px] font-sans font-medium border ${
-              isLight ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8] font-semibold' : 'bg-blue-950/60 border-blue-500/30 text-blue-400'
-            }`}>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+                isLight
+                  ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
+                  : 'bg-blue-950/60 border-blue-500/35 text-blue-300'
+              }`}
+            >
               DAG
             </span>
           )}
           {stats.isBipartite && !stats.isTree && (
-            <span className={`px-1.5 py-0.5 rounded text-[10px] font-sans font-medium border ${
-              isLight ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8] font-semibold' : 'bg-purple-950/60 border-purple-500/30 text-purple-400'
-            }`}>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+                isLight
+                  ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
+                  : 'bg-purple-950/60 border-purple-500/35 text-purple-300'
+              }`}
+            >
               Bipartite
             </span>
           )}
           {stats.hasSelfLoops && (
             <span
-              className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-sans font-medium border ${
-                isLight ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#D97706] font-semibold' : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+                isLight
+                  ? 'bg-[#DFCAA6] border-[#B45309]/45 text-[#7C2D12]'
+                  : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
               }`}
               title="Warning: Self-loops detected"
             >
-              <AlertTriangle size={10} />
+              <AlertTriangle size={10} aria-hidden="true" />
               <span>Self-Loop</span>
             </span>
           )}
           {stats.hasMultiEdges && (
             <span
-              className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-sans font-medium border ${
-                isLight ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#D97706] font-semibold' : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+                isLight
+                  ? 'bg-[#DFCAA6] border-[#B45309]/45 text-[#7C2D12]'
+                  : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
               }`}
               title="Warning: Multi-edges between same node pair"
             >
-              <AlertTriangle size={10} />
+              <AlertTriangle size={10} aria-hidden="true" />
               <span>Multi-Edge</span>
             </span>
           )}
         </div>
       </div>
 
-      {/* Center: Active Tool & Mode Hint */}
-      <div className={`hidden md:flex items-center gap-2 font-sans whitespace-nowrap shrink-0 ${isLight ? 'text-[#2D3644]' : 'text-neutral-300'}`}>
-        {activeTool === 'select' && (
-          <span className="flex items-center gap-1.5">
-            <MousePointer size={12} className={`${isLight ? 'text-[#1D4ED8]' : 'text-blue-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Move Mode</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Drag to reposition freely</span>
+      {/* Center: Clean Mode & Active Axis/Zoom Lock Status */}
+      <div
+        className={`hidden md:inline-flex items-center gap-2 px-2.5 py-0.5 rounded-lg border font-sans whitespace-nowrap shrink-0 ${
+          isLight
+            ? 'bg-[#BAC1CA] border-[#8E97A4] text-[#2D3644]'
+            : 'bg-[var(--bg-main)]/75 border-[var(--border-color)] text-[var(--text-secondary)]'
+        }`}
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <ToolIcon
+            size={12}
+            className={`${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} shrink-0`}
+          />
+          <span className={`font-medium ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
+            {toolMeta.label}
           </span>
-        )}
-        {activeTool === 'lasso' && (
-          <span className="flex items-center gap-1.5">
-            <Share2 size={12} className={`${isLight ? 'text-[#1D4ED8]' : 'text-blue-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Lasso Mode</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Draw freehand loop to multi-select</span>
-          </span>
-        )}
-        {activeTool === 'node' && (
-          <span className="flex items-center gap-1.5">
-            <CircleDot size={12} className={`${isLight ? 'text-[#1D4ED8]' : 'text-blue-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Add Node Mode</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Click canvas to drop node • Esc to cancel</span>
-          </span>
-        )}
-        {activeTool === 'edge' && (
-          <span className="flex items-center gap-1.5">
-            <Share2 size={12} className={`${isLight ? 'text-[#1D4ED8]' : 'text-blue-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Connect Mode</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Click source, then target • Esc to cancel</span>
-          </span>
-        )}
-        {activeTool === 'pen' && (
-          <span className="flex items-center gap-1.5">
-            <Pencil size={12} className={`${isLight ? 'text-[#1D4ED8]' : 'text-blue-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Pen Mode</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Draw freehand ink • X for Eraser · Esc to exit</span>
-          </span>
-        )}
-        {activeTool === 'eraser' && (
-          <span className="flex items-center gap-1.5">
-            <Eraser size={12} className={`${isLight ? 'text-[#DC2626]' : 'text-rose-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Eraser Mode</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Drag across ink strokes to erase • Esc to exit</span>
-          </span>
-        )}
-        {activeTool === 'laser' && (
-          <span className="flex items-center gap-1.5">
-            <Sparkles size={12} className={`${isLight ? 'text-[#DC2626]' : 'text-rose-500'} shrink-0`} />
-            <span className={isLight ? 'text-[#111318] font-medium' : ''}>Laser Pointer</span>
-            <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-            <span className="hidden xl:inline text-[10.5px]">Hold &amp; point temporarily • Esc to exit</span>
-          </span>
-        )}
-
-        <span className={`hidden lg:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>|</span>
-
-        {/* Nodes & Edges, Guides, About & Authorship */}
-        <a
-          href="./node-edge-graph-editor.html"
-          className={`hidden xl:inline text-[11px] font-medium transition-colors hover:underline ${
-            isLight ? 'text-[#2D3644] hover:text-[#111318]' : 'text-neutral-300 hover:text-white'
-          }`}
-          title="Nodes & Edges Graph Editor Guide"
-        >
-          Nodes &amp; Edges
-        </a>
-        <span className={`hidden xl:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-        <a
-          href="./about.html"
-          className={`hidden lg:inline text-[11px] font-medium transition-colors hover:underline ${
-            isLight ? 'text-[#2D3644] hover:text-[#111318]' : 'text-neutral-300 hover:text-white'
-          }`}
-          title="About CP Graph Visualizer & Editor"
-        >
-          About
-        </a>
-        <span className={`hidden lg:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-        <a
-          href="./guides.html"
-          className={`hidden lg:inline text-[11px] font-medium transition-colors hover:underline ${
-            isLight ? 'text-[#2D3644] hover:text-[#111318]' : 'text-neutral-300 hover:text-white'
-          }`}
-          title="Graph Algorithm & Input Format Guides"
-        >
-          Guides
-        </a>
-        <span className={`hidden lg:inline ${isLight ? 'text-[#9199A6]' : 'text-neutral-700'}`}>•</span>
-        <a
-          href="https://github.com/mostafa-cse"
-          target="_blank"
-          rel="noreferrer"
-          className={`hidden lg:flex items-center gap-1 text-[11px] font-medium transition-colors hover:underline ${
-            isLight ? 'text-[#1D4ED8] hover:text-[#1D4ED8]' : 'text-blue-400 hover:text-blue-300'
-          }`}
-          title="Author: Mostafa (https://github.com/mostafa-cse)"
-        >
-          <span className={isLight ? 'text-[#2D3644]' : 'text-neutral-300'}>by</span>
-          <span className="font-semibold">@mostafa-cse</span>
-        </a>
+        </span>
+        <span className={`hidden xl:inline text-[10.5px] ${isLight ? 'text-[#4E5969]' : 'text-[var(--text-muted)]'}`}>
+          · {activeTool === 'select' && isHorizontalPanLocked ? 'Vertical pan only (Up/Down)' : toolMeta.hint}
+        </span>
       </div>
 
-      {/* Right: Auto-Save Status, Zoom, Fit & Physics */}
-      <div data-tour="physics-zoom" className="flex items-center gap-1 sm:gap-2 shrink-0">
-        {saveStatus && (
-          <div
-            className={`hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-sans transition-all border ${
-              isLight
-                ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#2D3644]'
-                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
-            }`}
-            title="Auto-saved to browser local storage. Your graphs persist across page refreshes."
-          >
-            {saveStatus === 'saved' ? (
-              <>
-                <span className={`w-1.5 h-1.5 rounded-full ${isLight ? 'bg-[#059669]' : 'bg-emerald-500'}`} />
-                <span className={`font-medium ${isLight ? 'text-[#111318]' : 'text-emerald-700 dark:text-emerald-400'}`}>Saved</span>
-              </>
-            ) : (
-              <>
-                <span className={`w-1.5 h-1.5 rounded-full ${isLight ? 'bg-[#1D4ED8]' : 'bg-amber-500'} animate-pulse`} />
-                <span className={`font-medium ${isLight ? 'text-[#1D4ED8]' : 'text-amber-700 dark:text-[var(--color-accent-strong)]'}`}>Saving...</span>
-              </>
-            )}
+      {/* Right: Unified Zoom, Lock Controls & Fit View Dock */}
+      <div
+        role="toolbar"
+        aria-label="Canvas zoom and movement locks"
+        className="flex items-center gap-1.5 shrink-0"
+      >
+        <div
+          className={`inline-flex items-center rounded-lg border p-0.5 transition-colors ${
+            isLight
+              ? 'bg-[#BAC1CA] border-[#8E97A4] shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
+              : 'bg-[var(--bg-main)]/90 border-[var(--border-color)] shadow-sm'
+          }`}
+        >
+          {/* Zoom Controls Group */}
+          <div role="group" aria-label="Zoom controls" className="inline-flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={onZoomOut}
+              aria-label="Zoom Out"
+              aria-disabled={isZoomLocked}
+              title={isZoomLocked ? 'Zoom locked (Z) — unlock to zoom out' : 'Zoom Out'}
+              className={zoomActionClass}
+            >
+              <ZoomOut size={13} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onResetZoom}
+              aria-label="Reset zoom to 100%"
+              aria-disabled={isZoomLocked}
+              title={isZoomLocked ? 'Zoom locked (Z) — unlock to reset' : 'Reset Zoom to 100%'}
+              className={`min-h-[26px] sm:min-h-[28px] min-w-[38px] sm:min-w-[44px] px-1 text-center font-mono text-[10.5px] sm:text-[11px] font-medium tabular-nums rounded-md transition-colors ${focusRing} ${
+                isZoomLocked
+                  ? isLight
+                    ? 'text-[#6D7787] hover:bg-[#AFB6C1]/60'
+                    : 'text-[var(--text-muted)] hover:bg-white/[0.04]'
+                  : isLight
+                    ? 'text-[#111318] hover:bg-[#AEB6C2]/80'
+                    : 'text-[var(--text-primary)] hover:bg-white/[0.08]'
+              }`}
+            >
+              {Math.round(zoomScale * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={onZoomIn}
+              aria-label="Zoom In"
+              aria-disabled={isZoomLocked}
+              title={isZoomLocked ? 'Zoom locked (Z) — unlock to zoom in' : 'Zoom In'}
+              className={zoomActionClass}
+            >
+              <ZoomIn size={13} aria-hidden="true" />
+            </button>
           </div>
-        )}
 
-        {/* Zoom Controls & Lock Toggle */}
-        <div className={`flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1 py-0.5 rounded border transition-colors ${
-          isZoomLocked
-            ? isLight
-              ? 'bg-[#AAB1BC] border-[#5E8FE0] text-[#111318]'
-              : 'bg-[var(--bg-surface-elevated)] border-[var(--color-accent)]/55 text-[var(--text-primary)]'
-            : isLight
-            ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]'
-            : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-primary)]'
-        }`}>
-          <button
-            type="button"
-            onClick={onZoomOut}
-            disabled={isZoomLocked}
-            aria-disabled={isZoomLocked}
-            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors ${
-              isZoomLocked
-                ? 'opacity-40 cursor-not-allowed'
-                : isLight
-                ? 'cursor-pointer hover:text-[#111318] hover:bg-[#9DA5B1] text-[#2D3644]'
-                : 'cursor-pointer hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-            }`}
-            title={isZoomLocked ? 'Zoom locked (press Z to unlock)' : 'Zoom Out (-)'}
-            aria-label="Zoom out"
-          >
-            <ZoomOut size={12} />
-          </button>
-          <button
-            type="button"
-            onClick={onResetZoom}
-            disabled={isZoomLocked}
-            aria-disabled={isZoomLocked}
-            className={`px-0.5 sm:px-1.5 py-0.5 touch-target-compact flex items-center justify-center text-[10px] font-mono font-medium ${
-              isZoomLocked
-                ? 'opacity-70 cursor-not-allowed'
-                : isLight
-                ? 'cursor-pointer text-[#111318] hover:text-[#1D4ED8]'
-                : 'cursor-pointer text-[var(--text-primary)] hover:text-white'
-            }`}
-            title={isZoomLocked ? 'Zoom locked (press Z to unlock)' : 'Reset Zoom to 100%'}
-            aria-label={`${Math.round(zoomScale * 100)}% — Reset zoom to 100%`}
-          >
-            {Math.round(zoomScale * 100)}%
-          </button>
-          <button
-            type="button"
-            onClick={onZoomIn}
-            disabled={isZoomLocked}
-            aria-disabled={isZoomLocked}
-            className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors ${
-              isZoomLocked
-                ? 'opacity-40 cursor-not-allowed'
-                : isLight
-                ? 'cursor-pointer hover:text-[#111318] hover:bg-[#9DA5B1] text-[#2D3644]'
-                : 'cursor-pointer hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-            }`}
-            title={isZoomLocked ? 'Zoom locked (press Z to unlock)' : 'Zoom In (+)'}
-            aria-label="Zoom in"
-          >
-            <ZoomIn size={12} />
-          </button>
-          {onToggleZoomLock && (
-            <>
-              <span className={`w-px h-3 mx-0.5 ${isLight ? 'bg-[#8E97A4]' : 'bg-[var(--border-color)]'}`} aria-hidden="true" />
+          <span
+            role="separator"
+            aria-orientation="vertical"
+            className={`h-4 mx-0.5 sm:mx-1 border-l ${isLight ? 'border-[#8E97A4]' : 'border-[var(--border-color)]'}`}
+          />
+
+          {/* Locks Group: Zoom Lock + Horizontal Pan Lock (Up/Down Only) side by side */}
+          <div role="group" aria-label="Canvas lock controls" className="inline-flex items-center gap-0.5">
+            {onToggleZoomLock && (
               <button
                 type="button"
+                data-testid="toggle-zoom-lock"
                 onClick={onToggleZoomLock}
                 aria-pressed={isZoomLocked}
-                aria-label={isZoomLocked ? 'Unlock canvas zoom' : 'Lock canvas zoom'}
-                title={isZoomLocked ? 'Unlock canvas zoom (Z)' : 'Lock canvas zoom (Z)'}
-                className={`p-0.5 sm:p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer ${
+                aria-label="Lock canvas zoom"
+                title={
+                  isZoomLocked
+                    ? 'Canvas zoom locked (Z) — click to unlock'
+                    : 'Lock canvas zoom (Z)'
+                }
+                className={`inline-flex items-center justify-center gap-1 min-h-[26px] min-w-[26px] sm:min-h-[28px] sm:min-w-[28px] px-1.5 lg:px-2 rounded-md border font-sans text-[10.5px] font-medium transition-colors ${focusRing} ${
                   isZoomLocked
                     ? isLight
-                      ? 'bg-[#9DBDF0] text-[#1D4ED8]'
-                      : 'bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)]'
+                      ? 'bg-[#DFCAA6] border-[#B45309]/55 text-[#7C2D12] font-semibold'
+                      : 'bg-amber-500/18 border-amber-500/50 text-amber-300 font-semibold'
                     : isLight
-                    ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                      ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AEB6C2]/80'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.08]'
                 }`}
               >
-                {isZoomLocked ? <Lock size={11} /> : <Unlock size={11} />}
+                {isZoomLocked ? (
+                  <Lock size={12} aria-hidden="true" />
+                ) : (
+                  <Unlock size={12} aria-hidden="true" />
+                )}
+                <span className="hidden lg:inline">Zoom</span>
               </button>
-            </>
-          )}
+            )}
+
+            {onToggleHorizontalPanLock && (
+              <button
+                type="button"
+                data-testid="toggle-pan-x-lock"
+                onClick={onToggleHorizontalPanLock}
+                aria-pressed={isHorizontalPanLocked}
+                aria-label="Lock left and right pan (up and down move only)"
+                title={
+                  isHorizontalPanLocked
+                    ? 'Left/Right pan locked — Up/Down only (H) • Click to unlock'
+                    : 'Lock left/right pan — Up/Down only (H)'
+                }
+                className={`inline-flex items-center justify-center gap-1 min-h-[26px] min-w-[26px] sm:min-h-[28px] sm:min-w-[28px] px-1.5 lg:px-2 rounded-md border font-sans text-[10.5px] font-medium transition-colors ${focusRing} ${
+                  isHorizontalPanLocked
+                    ? isLight
+                      ? 'bg-[#9DBDF0] border-[#1D4ED8]/55 text-[#1E3A8A] font-semibold'
+                      : 'bg-[var(--color-accent)]/20 border-[var(--color-accent)]/55 text-[var(--color-accent)] font-semibold'
+                    : isLight
+                      ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AEB6C2]/80'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.08]'
+                }`}
+              >
+                <ArrowUpDown size={12} aria-hidden="true" />
+                {isHorizontalPanLocked && (
+                  <Lock size={10} aria-hidden="true" className="hidden sm:inline opacity-85" />
+                )}
+                <span className="hidden lg:inline">Up/Down</span>
+              </button>
+            )}
+          </div>
         </div>
 
+        {/* Standalone Fit View Action Button */}
         <button
+          type="button"
           onClick={onFitView}
-          className={`p-1 touch-target-compact flex items-center justify-center rounded transition-colors cursor-pointer border ${isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
-          title={isZoomLocked ? 'Center graph at locked zoom (F)' : 'Fit Graph to View (F)'}
           aria-label="Fit graph to view"
-        >
-          <Maximize2 size={13} />
-        </button>
-
-        <div className={`w-[1px] h-3 hidden min-[375px]:block ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-color)]'}`} />
-
-        {/* Physics Simulation Toggle */}
-        <button
-          onClick={onTogglePhysics}
-          aria-label={isPhysicsActive ? 'Pause organic physics simulation' : 'Start organic physics simulation'}
-          className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 touch-target-compact rounded text-[11px] font-medium transition-colors cursor-pointer border ${
-            isPhysicsActive
-              ? isLight
-                ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                : 'bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)] border-[var(--color-accent)]/55 font-semibold'
-              : isLight
-              ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
-              : 'border-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+          title="Fit Graph to View (F)"
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[28px] min-w-[28px] sm:min-h-[30px] sm:min-w-[30px] px-2 sm:px-2.5 rounded-lg border font-sans text-[11px] font-medium transition-colors ${focusRing} ${
+            isLight
+              ? 'bg-[#BAC1CA] hover:bg-[#AEB6C2] text-[#111318] border-[#8E97A4] shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
+              : 'bg-[var(--bg-main)]/90 hover:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-color)] shadow-sm'
           }`}
-          title="Toggle Organic Physics Simulation (Space)"
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${isPhysicsActive ? (isLight ? 'bg-[#1D4ED8] animate-pulse' : 'bg-[var(--color-accent)] animate-pulse') : isLight ? 'bg-[#2D3644]' : 'bg-[var(--text-disabled)]'}`} />
-          <span className="hidden xs:inline">Physics</span>
-          <span className="xs:hidden text-[10px]">Phy</span>
+          <Maximize2 size={12} aria-hidden="true" />
+          <span className="hidden sm:inline">Fit</span>
         </button>
       </div>
     </footer>

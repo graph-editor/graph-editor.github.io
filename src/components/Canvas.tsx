@@ -484,6 +484,7 @@ interface CanvasProps {
   currentStep?: AlgorithmStep;
   isPhysicsActive: boolean;
   isZoomLocked?: boolean;
+  isHorizontalPanLocked?: boolean;
   onZoomChange?: (scale: number) => void;
   theme?: ThemeMode;
   activeGraphIndex?: number;
@@ -536,6 +537,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   currentStep,
   isPhysicsActive,
   isZoomLocked = false,
+  isHorizontalPanLocked = false,
   onZoomChange,
   theme = 'dark',
   activeGraphIndex = 0,
@@ -1243,6 +1245,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
   const isZoomLockedRef = useRef(isZoomLocked);
   isZoomLockedRef.current = isZoomLocked;
+  const isHorizontalPanLockedRef = useRef(isHorizontalPanLocked);
+  isHorizontalPanLockedRef.current = isHorizontalPanLocked;
   const lastZoomLockToastAtRef = useRef<number>(0);
 
   const notifyZoomLocked = useCallback(() => {
@@ -1298,18 +1302,19 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   );
 
   // Fit View / Center
-  const handleFitView = useCallback(() => {
+  const handleFitView = useCallback((ignorePanXLock = false) => {
     if (!svgRef.current || data.nodes.length === 0) return;
     const rect = svgRef.current.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
+    const lockX = !ignorePanXLock && isHorizontalPanLockedRef.current;
 
     if (data.nodes.length === 1) {
       const node = data.nodes[0];
       setViewTransform(prev => {
         const nextScale = isZoomLockedRef.current ? prev.scale : 1;
         return {
-          x: width / 2 - node.x * nextScale,
+          x: lockX ? prev.x : width / 2 - node.x * nextScale,
           y: height / 2 - node.y * nextScale,
           scale: nextScale,
         };
@@ -1335,15 +1340,17 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     const availW = Math.max(120, width - pad);
     const availH = Math.max(120, height - pad);
     const fitScale = Math.min(maxFitScale, Math.max(0.15, Math.min(availW / graphWidth, availH / graphHeight)));
-    const scale = isZoomLockedRef.current ? viewTransformRef.current.scale : fitScale;
 
     const graphCenterX = (minX + maxX) / 2;
     const graphCenterY = (minY + maxY) / 2;
 
-    setViewTransform({
-      x: width / 2 - graphCenterX * scale,
-      y: height / 2 - graphCenterY * scale,
-      scale,
+    setViewTransform(prev => {
+      const scale = isZoomLockedRef.current ? prev.scale : fitScale;
+      return {
+        x: lockX ? prev.x : width / 2 - graphCenterX * scale,
+        y: height / 2 - graphCenterY * scale,
+        scale,
+      };
     });
   }, [data.nodes]);
 
@@ -1355,7 +1362,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       const rect = svgRef.current.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         hasAutoFittedRef.current = true;
-        handleFitView();
+        handleFitView(true);
       }
     });
     return () => cancelAnimationFrame(rafId);
@@ -1424,11 +1431,15 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
     const screenX = node.x * viewTransform.scale + viewTransform.x;
     const screenY = node.y * viewTransform.scale + viewTransform.y;
+    const isPanXLocked = isHorizontalPanLockedRef.current;
+    const needsAdjust = isPanXLocked
+      ? (screenY < pad || screenY > height - pad)
+      : (screenX < pad || screenX > width - pad || screenY < pad || screenY > height - pad);
 
-    if (screenX < pad || screenX > width - pad || screenY < pad || screenY > height - pad) {
+    if (needsAdjust) {
       setViewTransform(prev => ({
         ...prev,
-        x: width / 2 - node.x * prev.scale,
+        x: isPanXLocked ? prev.x : width / 2 - node.x * prev.scale,
         y: height / 2 - node.y * prev.scale,
       }));
     }
@@ -1436,7 +1447,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
   // Expose imperative handle to BottomStatusBar and App
   useImperativeHandle(ref, () => ({
-    fitView: handleFitView,
+    fitView: () => handleFitView(false),
     zoomIn: () => {
       if (isZoomLockedRef.current) {
         notifyZoomLocked();
@@ -1538,7 +1549,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
 
-    const newX = mouseX - (mouseX - viewTransform.x) * (newScale / viewTransform.scale);
+    const newX = isHorizontalPanLockedRef.current
+      ? viewTransform.x
+      : mouseX - (mouseX - viewTransform.x) * (newScale / viewTransform.scale);
     const newY = mouseY - (mouseY - viewTransform.y) * (newScale / viewTransform.scale);
 
     setViewTransform({ x: newX, y: newY, scale: newScale });
@@ -1959,7 +1972,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       if (isPanning) {
         setViewTransform(prev => ({
           ...prev,
-          x: e.clientX - panStartRef.current.x,
+          x: isHorizontalPanLockedRef.current ? prev.x : e.clientX - panStartRef.current.x,
           y: e.clientY - panStartRef.current.y,
         }));
         return;
@@ -2056,15 +2069,16 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           const midY = clientMidY - rect.top;
 
           setViewTransform(prev => {
+            const lockX = isHorizontalPanLockedRef.current;
             if (isZoomLockedRef.current) {
               return {
-                x: prev.x + panDx,
+                x: lockX ? prev.x : prev.x + panDx,
                 y: prev.y + panDy,
                 scale: prev.scale,
               };
             }
             const nextScale = Math.min(4.0, Math.max(0.15, prev.scale * zoomDelta));
-            const nextX = midX - (midX - prev.x) * (nextScale / prev.scale) + panDx;
+            const nextX = lockX ? prev.x : midX - (midX - prev.x) * (nextScale / prev.scale) + panDx;
             const nextY = midY - (midY - prev.y) * (nextScale / prev.scale) + panDy;
             return { x: nextX, y: nextY, scale: nextScale };
           });
@@ -2104,7 +2118,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           e.preventDefault();
           setViewTransform(prev => ({
             ...prev,
-            x: touch.clientX - panStartRef.current.x,
+            x: isHorizontalPanLockedRef.current ? prev.x : touch.clientX - panStartRef.current.x,
             y: touch.clientY - panStartRef.current.y,
           }));
           return;
@@ -3306,7 +3320,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       ref={containerRef}
       data-tour="canvas-stage"
       className={`relative w-full h-full overflow-hidden select-none flex-1 touch-none transition-colors ${
-        isPanning ? 'cursor-grabbing' : isWhiteboardTool ? 'cursor-crosshair' : 'cursor-default'
+        isPanning
+          ? isHorizontalPanLocked
+            ? 'cursor-ns-resize'
+            : 'cursor-grabbing'
+          : isWhiteboardTool
+            ? 'cursor-crosshair'
+            : 'cursor-default'
       }`}
       style={{ backgroundColor: canvasPalette.bg, isolation: 'isolate' }}
       onContextMenu={e => e.preventDefault()}
