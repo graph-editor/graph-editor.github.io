@@ -38,7 +38,6 @@ interface LeftPanelProps {
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   onSetCustomNodeCount?: (count: number | null) => void;
-  onAddSingleNode?: (name?: string) => void;
   onToggleHeaderMode?: (hasHeader: boolean) => void;
   theme?: ThemeMode;
   tabs?: GraphTab[];
@@ -65,7 +64,6 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
   isCollapsed,
   onToggleCollapse,
   onSetCustomNodeCount,
-  onAddSingleNode,
   onToggleHeaderMode,
   theme = 'dark',
   tabs,
@@ -83,7 +81,6 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
   const [selectedAlgo, setSelectedAlgo] = useState<AlgorithmType>('bfs');
   const [startNodeId, setStartNodeId] = useState<string>(data.nodes[0]?.id || (settings.isZeroIndexed ? '0' : '1'));
   const [copied, setCopied] = useState(false);
-  const [singleNodeInput, setSingleNodeInput] = useState('');
 
   const edgeTextareaRef = useRef<HTMLTextAreaElement>(null);
   const edgeBackdropRef = useRef<HTMLDivElement>(null);
@@ -554,44 +551,6 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
                 title="Total edges (auto-detected from edge list)"
               />
             </div>
-          </div>
-
-          {/* Quick Add Single Node */}
-          <div className={`flex items-center gap-1 p-1.5 rounded-lg border mb-1.5 ${
-            isLight ? 'bg-[#AAB1BC] border-[#8E97A4] focus-within:border-[#1D4ED8]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
-          }`}>
-            <input
-              type="text"
-              aria-label="Add single node"
-              value={singleNodeInput}
-              onChange={e => setSingleNodeInput(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  onAddSingleNode?.(singleNodeInput);
-                  setSingleNodeInput('');
-                }
-              }}
-              placeholder="Add node (A, A: 10, 42)"
-              className={`flex-1 bg-transparent text-xs font-mono px-1.5 py-0.5 focus:outline-none min-w-0 ${
-                isLight ? 'text-[#111318] placeholder:text-[#2D3644]' : 'text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                onAddSingleNode?.(singleNodeInput);
-                setSingleNodeInput('');
-              }}
-              className={`px-2 py-1 text-[11px] font-medium rounded transition-colors flex items-center gap-1 shrink-0 cursor-pointer ${
-                isLight
-                  ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]'
-                  : 'bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] text-[var(--text-primary)] shadow-sm'
-              }`}
-              title="Add Single Node (Supports weights e.g. A: 10, A [10])"
-            >
-              <Plus size={12} />
-              <span>Node</span>
-            </button>
           </div>
 
           {/* Add Note Card & Add Floating Canvas Text Row */}

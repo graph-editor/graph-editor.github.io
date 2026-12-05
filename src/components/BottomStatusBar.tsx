@@ -62,35 +62,33 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
   const toolMeta = TOOL_META[activeTool] ?? TOOL_META.select;
   const ToolIcon = toolMeta.Icon;
 
-  const focusRing = isLight
-    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#C5CBD3]'
-    : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)]';
+  const boxSurfaceClass = isLight
+    ? 'bg-[#AAB1BC] border-[#8E97A4]'
+    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]';
 
-  const zoomActionClass = `inline-flex items-center justify-center min-h-[26px] min-w-[26px] sm:min-h-[28px] sm:min-w-[28px] rounded-md transition-colors ${focusRing} ${
+  const zoomIconBtnClass = `min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] border border-transparent text-xs leading-none font-medium transition-all cursor-pointer toolbar-focus toolbar-hit ${
     isZoomLocked
       ? isLight
-        ? 'text-[#6D7787]/65 hover:bg-[#AFB6C1]/60'
-        : 'text-[var(--text-muted)]/55 hover:bg-white/[0.04]'
+        ? 'text-[#2D3644]/55 hover:bg-[#9DA5B1]/70'
+        : 'text-[var(--text-disabled)] hover:bg-[var(--bg-hover)]/60'
       : isLight
-        ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AEB6C2]/80 active:scale-95'
-        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.08] active:scale-95'
+        ? 'text-[#111318] hover:bg-[#9DA5B1] active:scale-95'
+        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:scale-95'
   }`;
 
   return (
     <footer
-      className={`min-h-[38px] sm:min-h-[42px] border-t safe-x safe-bottom px-2.5 sm:px-3.5 py-1 flex items-center justify-between gap-2 text-[11px] font-mono select-none z-20 shrink-0 transition-colors ${
+      className={`min-h-12 sm:min-h-13 border-t safe-x safe-bottom flex items-center justify-between gap-1.5 sm:gap-2 text-xs font-mono select-none z-20 shrink-0 transition-colors ${
         isLight
-          ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#2D3644]'
-          : 'bg-[var(--bg-surface)]/95 backdrop-blur-md border-[var(--border-color)] text-[var(--text-muted)]'
+          ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]'
+          : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-secondary)]'
       }`}
     >
       {/* Left: Graph Metrics & Structure Badges */}
-      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
         <div
-          className={`inline-flex items-center gap-1.5 sm:gap-2 px-2 py-0.5 rounded-lg border tabular-nums shrink-0 ${
-            isLight
-              ? 'bg-[#BAC1CA] border-[#8E97A4] text-[#2D3644]'
-              : 'bg-[var(--bg-main)]/85 border-[var(--border-color)] text-[var(--text-muted)]'
+          className={`min-h-8 px-2 sm:px-2.5 flex items-center gap-1.5 sm:gap-2 rounded-lg border text-xs leading-none tabular-nums transition-colors shrink-0 ${boxSurfaceClass} ${
+            isLight ? 'text-[#2D3644]' : 'text-[var(--text-secondary)]'
           }`}
         >
           <span>
@@ -99,7 +97,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
               {stats.nodeCount}
             </strong>
           </span>
-          <span className={isLight ? 'text-[#8E97A4]' : 'text-neutral-700'} aria-hidden="true">
+          <span className={isLight ? 'text-[#6E7785]' : 'text-neutral-600'} aria-hidden="true">
             /
           </span>
           <span>
@@ -108,7 +106,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
               {stats.edgeCount}
             </strong>
           </span>
-          <span className={`hidden sm:inline ${isLight ? 'text-[#8E97A4]' : 'text-neutral-700'}`} aria-hidden="true">
+          <span className={`hidden sm:inline ${isLight ? 'text-[#6E7785]' : 'text-neutral-600'}`} aria-hidden="true">
             /
           </span>
           <span className="hidden sm:inline">
@@ -123,10 +121,10 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
         <div className="hidden sm:flex items-center gap-1.5 overflow-hidden">
           {stats.isTree && (
             <span
-              className={`px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+              className={`min-h-8 px-2.5 flex items-center rounded-lg text-xs leading-none font-sans font-semibold border whitespace-nowrap ${
                 isLight
                   ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
-                  : 'bg-emerald-950/60 border-emerald-500/35 text-emerald-300'
+                  : 'bg-emerald-950/50 border-emerald-500/35 text-emerald-300'
               }`}
             >
               Tree
@@ -134,10 +132,10 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           )}
           {stats.isDAG && !stats.isTree && (
             <span
-              className={`px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+              className={`min-h-8 px-2.5 flex items-center rounded-lg text-xs leading-none font-sans font-semibold border whitespace-nowrap ${
                 isLight
                   ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
-                  : 'bg-blue-950/60 border-blue-500/35 text-blue-300'
+                  : 'bg-blue-950/50 border-blue-500/35 text-blue-300'
               }`}
             >
               DAG
@@ -145,10 +143,10 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           )}
           {stats.isBipartite && !stats.isTree && (
             <span
-              className={`px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+              className={`min-h-8 px-2.5 flex items-center rounded-lg text-xs leading-none font-sans font-semibold border whitespace-nowrap ${
                 isLight
                   ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
-                  : 'bg-purple-950/60 border-purple-500/35 text-purple-300'
+                  : 'bg-purple-950/50 border-purple-500/35 text-purple-300'
               }`}
             >
               Bipartite
@@ -156,27 +154,27 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           )}
           {stats.hasSelfLoops && (
             <span
-              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+              className={`min-h-8 inline-flex items-center gap-1 px-2.5 rounded-lg text-xs leading-none font-sans font-semibold border whitespace-nowrap ${
                 isLight
-                  ? 'bg-[#DFCAA6] border-[#B45309]/45 text-[#7C2D12]'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+                  ? 'bg-[#DFCAA6] border-[#B45309]/55 text-[#7C2D12]'
+                  : 'bg-amber-950/50 border-amber-500/40 text-amber-300'
               }`}
               title="Warning: Self-loops detected"
             >
-              <AlertTriangle size={10} aria-hidden="true" />
+              <AlertTriangle size={12} aria-hidden="true" />
               <span>Self-Loop</span>
             </span>
           )}
           {stats.hasMultiEdges && (
             <span
-              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold border whitespace-nowrap ${
+              className={`min-h-8 inline-flex items-center gap-1 px-2.5 rounded-lg text-xs leading-none font-sans font-semibold border whitespace-nowrap ${
                 isLight
-                  ? 'bg-[#DFCAA6] border-[#B45309]/45 text-[#7C2D12]'
-                  : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+                  ? 'bg-[#DFCAA6] border-[#B45309]/55 text-[#7C2D12]'
+                  : 'bg-amber-950/50 border-amber-500/40 text-amber-300'
               }`}
               title="Warning: Multi-edges between same node pair"
             >
-              <AlertTriangle size={10} aria-hidden="true" />
+              <AlertTriangle size={12} aria-hidden="true" />
               <span>Multi-Edge</span>
             </span>
           )}
@@ -185,38 +183,33 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
 
       {/* Center: Clean Mode & Active Axis/Zoom Lock Status */}
       <div
-        className={`hidden md:inline-flex items-center gap-2 px-2.5 py-0.5 rounded-lg border font-sans whitespace-nowrap shrink-0 ${
-          isLight
-            ? 'bg-[#BAC1CA] border-[#8E97A4] text-[#2D3644]'
-            : 'bg-[var(--bg-main)]/75 border-[var(--border-color)] text-[var(--text-secondary)]'
+        className={`hidden md:inline-flex min-h-8 items-center gap-2 px-2.5 rounded-lg border text-xs leading-none font-sans whitespace-nowrap shrink-0 transition-colors ${boxSurfaceClass} ${
+          isLight ? 'text-[#2D3644]' : 'text-[var(--text-secondary)]'
         }`}
       >
         <span className="inline-flex items-center gap-1.5">
           <ToolIcon
-            size={12}
+            size={13}
             className={`${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} shrink-0`}
           />
           <span className={`font-medium ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
             {toolMeta.label}
           </span>
         </span>
-        <span className={`hidden xl:inline text-[10.5px] ${isLight ? 'text-[#4E5969]' : 'text-[var(--text-muted)]'}`}>
+        <span className={`hidden xl:inline text-[11px] ${isLight ? 'text-[#4E5969]' : 'text-[var(--text-muted)]'}`}>
           · {activeTool === 'select' && isHorizontalPanLocked ? 'Vertical pan only (Up/Down)' : toolMeta.hint}
         </span>
       </div>
 
-      {/* Right: Unified Zoom, Lock Controls & Fit View Dock */}
+      {/* Right: Unified Zoom, Lock Controls & Fit View Dock — matched to TopBar 32px (min-h-8) boxes */}
       <div
         role="toolbar"
         aria-label="Canvas zoom and movement locks"
-        className="flex items-center gap-1.5 shrink-0"
+        className="flex items-center gap-1 sm:gap-1.5 shrink-0"
       >
         <div
-          className={`inline-flex items-center rounded-lg border p-0.5 transition-colors ${
-            isLight
-              ? 'bg-[#BAC1CA] border-[#8E97A4] shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
-              : 'bg-[var(--bg-main)]/90 border-[var(--border-color)] shadow-sm'
-          }`}
+          data-testid="footer-zoom-lock-box"
+          className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border transition-colors shrink-0 ${boxSurfaceClass}`}
         >
           {/* Zoom Controls Group */}
           <div role="group" aria-label="Zoom controls" className="inline-flex items-center gap-0.5">
@@ -226,7 +219,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
               aria-label="Zoom Out"
               aria-disabled={isZoomLocked}
               title={isZoomLocked ? 'Zoom locked (Z) — unlock to zoom out' : 'Zoom Out'}
-              className={zoomActionClass}
+              className={zoomIconBtnClass}
             >
               <ZoomOut size={13} aria-hidden="true" />
             </button>
@@ -236,14 +229,14 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
               aria-label="Reset zoom to 100%"
               aria-disabled={isZoomLocked}
               title={isZoomLocked ? 'Zoom locked (Z) — unlock to reset' : 'Reset Zoom to 100%'}
-              className={`min-h-[26px] sm:min-h-[28px] min-w-[38px] sm:min-w-[44px] px-1 text-center font-mono text-[10.5px] sm:text-[11px] font-medium tabular-nums rounded-md transition-colors ${focusRing} ${
+              className={`min-h-[24px] min-w-[38px] sm:min-w-[44px] px-1.5 flex items-center justify-center rounded-[5px] border border-transparent font-mono text-xs leading-none font-medium tabular-nums transition-all cursor-pointer toolbar-focus ${
                 isZoomLocked
                   ? isLight
-                    ? 'text-[#6D7787] hover:bg-[#AFB6C1]/60'
-                    : 'text-[var(--text-muted)] hover:bg-white/[0.04]'
+                    ? 'text-[#2D3644]/60 hover:bg-[#9DA5B1]/70'
+                    : 'text-[var(--text-disabled)] hover:bg-[var(--bg-hover)]/60'
                   : isLight
-                    ? 'text-[#111318] hover:bg-[#AEB6C2]/80'
-                    : 'text-[var(--text-primary)] hover:bg-white/[0.08]'
+                    ? 'text-[#111318] hover:bg-[#9DA5B1]'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
               }`}
             >
               {Math.round(zoomScale * 100)}%
@@ -254,7 +247,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
               aria-label="Zoom In"
               aria-disabled={isZoomLocked}
               title={isZoomLocked ? 'Zoom locked (Z) — unlock to zoom in' : 'Zoom In'}
-              className={zoomActionClass}
+              className={zoomIconBtnClass}
             >
               <ZoomIn size={13} aria-hidden="true" />
             </button>
@@ -263,7 +256,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`h-4 mx-0.5 sm:mx-1 border-l ${isLight ? 'border-[#8E97A4]' : 'border-[var(--border-color)]'}`}
+            className={`w-[1px] h-4 mx-0.5 shrink-0 ${isLight ? 'bg-[#8E97A4]' : 'bg-[var(--border-color)]'}`}
           />
 
           {/* Locks Group: Zoom Lock + Horizontal Pan Lock (Up/Down Only) side by side */}
@@ -280,20 +273,20 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
                     ? 'Canvas zoom locked (Z) — click to unlock'
                     : 'Lock canvas zoom (Z)'
                 }
-                className={`inline-flex items-center justify-center gap-1 min-h-[26px] min-w-[26px] sm:min-h-[28px] sm:min-w-[28px] px-1.5 lg:px-2 rounded-md border font-sans text-[10.5px] font-medium transition-colors ${focusRing} ${
+                className={`min-h-[24px] min-w-[26px] flex items-center justify-center gap-1.5 px-1.5 lg:px-2.5 rounded-[5px] border text-xs leading-none font-sans font-medium transition-all cursor-pointer toolbar-focus toolbar-hit ${
                   isZoomLocked
                     ? isLight
-                      ? 'bg-[#DFCAA6] border-[#B45309]/55 text-[#7C2D12] font-semibold'
-                      : 'bg-amber-500/18 border-amber-500/50 text-amber-300 font-semibold'
+                      ? 'bg-[#DFCAA6] border-[#B45309] text-[#7C2D12] font-semibold'
+                      : 'bg-amber-500/20 border-amber-500/55 text-amber-300 font-semibold shadow-sm'
                     : isLight
-                      ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AEB6C2]/80'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.08]'
+                      ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
                 {isZoomLocked ? (
-                  <Lock size={12} aria-hidden="true" />
+                  <Lock size={13} aria-hidden="true" />
                 ) : (
-                  <Unlock size={12} aria-hidden="true" />
+                  <Unlock size={13} aria-hidden="true" />
                 )}
                 <span className="hidden lg:inline">Zoom</span>
               </button>
@@ -311,19 +304,19 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
                     ? 'Left/Right pan locked — Up/Down only (H) • Click to unlock'
                     : 'Lock left/right pan — Up/Down only (H)'
                 }
-                className={`inline-flex items-center justify-center gap-1 min-h-[26px] min-w-[26px] sm:min-h-[28px] sm:min-w-[28px] px-1.5 lg:px-2 rounded-md border font-sans text-[10.5px] font-medium transition-colors ${focusRing} ${
+                className={`min-h-[24px] min-w-[26px] flex items-center justify-center gap-1.5 px-1.5 lg:px-2.5 rounded-[5px] border text-xs leading-none font-sans font-medium transition-all cursor-pointer toolbar-focus toolbar-hit ${
                   isHorizontalPanLocked
                     ? isLight
-                      ? 'bg-[#9DBDF0] border-[#1D4ED8]/55 text-[#1E3A8A] font-semibold'
-                      : 'bg-[var(--color-accent)]/20 border-[var(--color-accent)]/55 text-[var(--color-accent)] font-semibold'
+                      ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] font-semibold'
+                      : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] font-semibold shadow-sm'
                     : isLight
-                      ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AEB6C2]/80'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.08]'
+                      ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
-                <ArrowUpDown size={12} aria-hidden="true" />
+                <ArrowUpDown size={13} aria-hidden="true" />
                 {isHorizontalPanLocked && (
-                  <Lock size={10} aria-hidden="true" className="hidden sm:inline opacity-85" />
+                  <Lock size={11} aria-hidden="true" className="hidden sm:inline opacity-90" />
                 )}
                 <span className="hidden lg:inline">Up/Down</span>
               </button>
@@ -331,19 +324,20 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           </div>
         </div>
 
-        {/* Standalone Fit View Action Button */}
+        {/* Standalone Fit View Action Button — exact 32px (min-h-8) TopBar standalone button size */}
         <button
           type="button"
+          data-testid="footer-fit-btn"
           onClick={onFitView}
           aria-label="Fit graph to view"
           title="Fit Graph to View (F)"
-          className={`inline-flex items-center justify-center gap-1.5 min-h-[28px] min-w-[28px] sm:min-h-[30px] sm:min-w-[30px] px-2 sm:px-2.5 rounded-lg border font-sans text-[11px] font-medium transition-colors ${focusRing} ${
+          className={`min-h-8 min-w-8 flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-lg border text-xs leading-none font-sans font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 toolbar-focus toolbar-hit ${
             isLight
-              ? 'bg-[#BAC1CA] hover:bg-[#AEB6C2] text-[#111318] border-[#8E97A4] shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
-              : 'bg-[var(--bg-main)]/90 hover:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-color)] shadow-sm'
+              ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
+              : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
           }`}
         >
-          <Maximize2 size={12} aria-hidden="true" />
+          <Maximize2 size={13} aria-hidden="true" />
           <span className="hidden sm:inline">Fit</span>
         </button>
       </div>

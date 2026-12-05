@@ -9,7 +9,6 @@ import {
   Trash2,
   HelpCircle,
   LayoutGrid,
-  Download,
   Sliders,
   PanelBottom,
   PanelRight,
@@ -58,7 +57,6 @@ interface TopBarProps {
   onApplyLayout: (layout: LayoutMode) => void;
   onClearGraph: () => void;
   onToggleIndexMode: () => void;
-  onOpenExportModal: () => void;
   onOpenShareModal?: () => void;
   onOpenShortcutsModal: () => void;
   isInspectorOpen: boolean;
@@ -86,7 +84,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   onApplyLayout,
   onClearGraph,
   onToggleIndexMode,
-  onOpenExportModal,
   onOpenShareModal,
   onOpenShortcutsModal,
   isInspectorOpen,
@@ -712,7 +709,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-color)]'}`}
           />
 
-          <div data-tour="actions-cluster" role="group" aria-label="Share, export, and inspector controls" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div data-tour="actions-cluster" role="group" aria-label="Share and inspector controls" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Share Link Button */}
             {onOpenShareModal && (
               <button
@@ -730,22 +727,6 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <span className="hidden sm:inline">Share</span>
               </button>
             )}
-
-            {/* Export & Actions */}
-            <button
-              type="button"
-              onClick={onOpenExportModal}
-              aria-label="Export graph and code"
-              className={`min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 border text-xs leading-none font-medium rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                isLight
-                  ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] border-[#1D4ED8] text-[#E2E8F0]'
-                  : 'bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] border-[var(--action-primary-border)] text-[var(--action-primary-text)] shadow-sm'
-              }`}
-              title="Export C++, Python, Text, Image"
-            >
-              <Download size={13} aria-hidden="true" />
-              <span className="hidden sm:inline">Export</span>
-            </button>
 
             <button
               type="button"

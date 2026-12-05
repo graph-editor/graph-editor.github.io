@@ -145,11 +145,11 @@ const TOUR_STEPS: TourStepConfig[] = [
   },
   {
     id: 'export-theme',
-    eyebrow: '06 · EXPORT, SHARE & THEMES',
-    title: 'Export, Share Links & Three Workspace Themes',
+    eyebrow: '06 · SHARE & THEMES',
+    title: 'Share Links & Three Workspace Themes',
     description:
-      'Export 2x PNG, vector SVG, Adjacency Matrices, and C++/Python templates, share compressed URL links, or cycle between Charcoal Studio, Dark Black OLED, and glare-free Soft White themes.',
-    hint: 'Activity: Cycle through Charcoal, Dark Black OLED, and Soft White themes or finish to start building.',
+      'Share compressed URL links cleanly or cycle between Charcoal Studio, Dark Black OLED, and glare-free Matte Light themes.',
+    hint: 'Activity: Cycle through Charcoal, Dark Black OLED, and Matte Light themes or finish to start building.',
     activityLabel: 'Cycle Workspace Theme',
     preferredSide: 'bottom',
     getSelector: () => '[data-tour="actions-cluster"]',

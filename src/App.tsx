@@ -34,7 +34,6 @@ import { Link2 } from 'lucide-react';
 const PropertiesInspector = lazy(() => import('./components/PropertiesInspector').then(m => ({ default: m.PropertiesInspector })));
 
 const AlgorithmControls = lazy(() => import('./components/AlgorithmControls').then(m => ({ default: m.AlgorithmControls })));
-const ExportModal = lazy(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })));
 const ShortcutsModal = lazy(() => import('./components/ShortcutsModal').then(m => ({ default: m.ShortcutsModal })));
 const LandingPage = lazy(() => import('./components/LandingPage').then(m => ({ default: m.LandingPage })));
 const DownloadModal = lazy(() => import('./components/DownloadModal').then(m => ({ default: m.DownloadModal })));
@@ -146,7 +145,7 @@ export function App() {
     return 'editor';
   });
   // Centralized Modal Management (Mutually exclusive: only 1 modal can ever be open at a time, eliminating overlaps)
-  type ActiveModal = 'export' | 'share' | 'shortcuts' | 'download' | 'import' | null;
+  type ActiveModal = 'share' | 'shortcuts' | 'download' | 'import' | null;
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
   const openModal = useCallback((modal: ActiveModal) => {
@@ -1155,112 +1154,6 @@ export function App() {
     commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
-  // Add single node by custom label/identifier (e.g. from LeftPanel)
-  const handleAddSingleNode = (name?: string, explicitWeight?: string | number) => {
-    const activeIdx = Math.max(0, tabs.findIndex(t => t.id === activeTabId));
-    const activeTab = tabs[activeIdx];
-    const prefix = tabs.length > 1 ? `${activeTab.id}:` : '';
-    const tabNodes = data.nodes.filter(n => (n.graphIndex ?? 0) === activeIdx);
-
-    let raw = name?.trim();
-    let weight: string | number | undefined = explicitWeight;
-
-    if (raw) {
-      const bracketMatch = raw.match(/^([^\s[\]]+)\s*\[([^\]]+)\]$/);
-      const assignMatch = raw.match(/^([^\s:=[\]]+)\s*[:=]\s*(.+)$/);
-      if (bracketMatch || assignMatch) {
-        raw = (bracketMatch ? bracketMatch[1] : assignMatch![1]).trim();
-        let rawW = (bracketMatch ? bracketMatch[2] : assignMatch![2]).trim();
-        if ((rawW.startsWith("'") && rawW.endsWith("'")) || (rawW.startsWith('"') && rawW.endsWith('"'))) {
-          rawW = rawW.slice(1, -1);
-        }
-        const numW = Number(rawW);
-        weight = !isNaN(numW) && rawW !== '' ? numW : rawW;
-      }
-    }
-
-    const existingLabels = new Set(
-      tabNodes.map(n => n.label || (n.id.includes(':') ? n.id.slice(n.id.indexOf(':') + 1) : n.id))
-    );
-
-    if (!raw) {
-      const existingNums = tabNodes
-        .map(n => n.label || (n.id.includes(':') ? n.id.slice(n.id.indexOf(':') + 1) : n.id))
-        .filter(id => /^-?\d+$/.test(id))
-        .map(Number)
-        .filter(n => !isNaN(n));
-      let nextNum = settings.isZeroIndexed ? 0 : 1;
-      if (existingNums.length > 0) {
-        nextNum = Math.max(...existingNums) + 1;
-      }
-      while (existingLabels.has(String(nextNum))) {
-        nextNum++;
-      }
-      raw = String(nextNum);
-    }
-
-    // Ensure uniqueness if collision occurs
-    let finalLabel = raw;
-    let counter = 1;
-    while (existingLabels.has(finalLabel)) {
-      finalLabel = `${raw}_${counter++}`;
-    }
-    const finalId = `${prefix}${finalLabel}`;
-
-    const center = canvasRef.current?.getVisibleCenter() ?? { x: 400, y: 300 };
-    let posX = center.x + (Math.random() - 0.5) * 60;
-    let posY = center.y + (Math.random() - 0.5) * 60;
-
-    // Check collision with existing nodes and offset in a spiral to find a clear spot
-    let collision = true;
-    let attempts = 0;
-    while (collision && attempts < 25) {
-      collision = data.nodes.some(n => {
-        const dx = n.x - posX;
-        const dy = n.y - posY;
-        return dx * dx + dy * dy < 55 * 55;
-      });
-      if (collision) {
-        const angle = (attempts * 137.5 * Math.PI) / 180;
-        const dist = 65 * Math.sqrt(attempts + 1);
-        posX = center.x + Math.cos(angle) * dist;
-        posY = center.y + Math.sin(angle) * dist;
-      }
-      attempts++;
-    }
-
-    const newNode: GraphNode = {
-      id: finalId,
-      label: finalLabel,
-      nodeType: detectNodeType(finalLabel),
-      weight,
-      value: weight,
-      index: tabNodes.length + (settings.isZeroIndexed ? 0 : 1),
-      graphIndex: activeIdx,
-      x: posX,
-      y: posY,
-      color: '#3b82f6',
-    };
-
-    const nextSettings = settings.nodeCountPreserved !== undefined
-      ? { ...settings, nodeCountPreserved: undefined }
-      : settings;
-    if (nextSettings !== settings) setSettings(nextSettings);
-
-    const nextData = {
-      ...data,
-      nodes: [...data.nodes, newNode],
-    };
-    setData(nextData);
-    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
-    handleSelectNode(newNode.id);
-    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
-
-    setTimeout(() => {
-      canvasRef.current?.ensureNodeVisible(newNode.id);
-    }, 20);
-  };
-
   // Visual Edge Addition
   const handleAddEdge = (sourceId: string, targetId: string) => {
     const activeIdx = Math.max(0, tabs.findIndex(t => t.id === activeTabId));
@@ -2232,7 +2125,6 @@ export function App() {
         onApplyLayout={handleApplyLayout}
         onClearGraph={handleClearGraph}
         onToggleIndexMode={handleToggleIndexMode}
-        onOpenExportModal={() => openModal('export')}
         onOpenShareModal={() => openModal('share')}
         onOpenShortcutsModal={() => openModal('shortcuts')}
         isInspectorOpen={isInspectorOpen && hasSelection}
@@ -2299,7 +2191,6 @@ export function App() {
             });
           }}
           onSetCustomNodeCount={handleSetCustomNodeCount}
-          onAddSingleNode={handleAddSingleNode}
           onToggleHeaderMode={handleToggleHeaderMode}
           theme={theme}
           tabs={tabs}
@@ -2504,18 +2395,6 @@ export function App() {
 
       {/* Mutually Exclusive Modals (Lazy loaded + Guaranteed Zero Overlap via document.body Portal) */}
       <Suspense fallback={null}>
-        {activeModal === 'export' && (
-          <ExportModal
-            data={data}
-            settings={settings}
-            notes={tabs.length > 1 ? notes.filter(n => (n.graphIndex ?? 0) === activeGraphIndex) : notes}
-            texts={tabs.length > 1 ? texts.filter(t => (t.graphIndex ?? 0) === activeGraphIndex) : texts}
-            strokes={tabs.length > 1 ? strokes.filter(s => (s.graphIndex ?? 0) === activeGraphIndex) : strokes}
-            onClose={closeModal}
-            theme={theme}
-          />
-        )}
-
         {activeModal === 'share' && (
           <ShareModal
             data={data}
