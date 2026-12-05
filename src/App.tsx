@@ -465,6 +465,82 @@ export function App() {
     });
   }, [showLockToast]);
 
+  const [isFullPageMode, setIsFullPageMode] = useState(false);
+  const preFullPagePanelsRef = useRef<{ leftCollapsed: boolean; inspectorOpen: boolean } | null>(null);
+  const enteredBrowserFullscreenRef = useRef(false);
+  const isFullPageModeRef = useRef(false);
+  isFullPageModeRef.current = isFullPageMode;
+
+  const exitFullPageMode = useCallback((skipExitBrowserFullscreen = false) => {
+    setIsFullPageMode(false);
+    const prevPanels = preFullPagePanelsRef.current;
+    preFullPagePanelsRef.current = null;
+    enteredBrowserFullscreenRef.current = false;
+    if (prevPanels) {
+      setIsLeftPanelCollapsed(prevPanels.leftCollapsed);
+      setIsInspectorOpen(prevPanels.inspectorOpen);
+    }
+    if (!skipExitBrowserFullscreen && typeof document !== 'undefined' && document.fullscreenElement) {
+      try {
+        const res = document.exitFullscreen?.();
+        if (res && typeof (res as Promise<void>).catch === 'function') {
+          (res as Promise<void>).catch(() => {});
+        }
+      } catch {}
+    }
+  }, []);
+
+  const enterFullPageMode = useCallback(() => {
+    if (!preFullPagePanelsRef.current) {
+      preFullPagePanelsRef.current = {
+        leftCollapsed: isLeftPanelCollapsed,
+        inspectorOpen: isInspectorOpen,
+      };
+    }
+    setIsFullPageMode(true);
+    setIsLeftPanelCollapsed(true);
+    setIsInspectorOpen(false);
+    if (typeof document !== 'undefined' && !document.fullscreenElement) {
+      try {
+        const req = document.documentElement.requestFullscreen?.();
+        if (req && typeof (req as Promise<void>).then === 'function') {
+          (req as Promise<void>)
+            .then(() => {
+              enteredBrowserFullscreenRef.current = true;
+            })
+            .catch(() => {
+              enteredBrowserFullscreenRef.current = false;
+            });
+        } else {
+          enteredBrowserFullscreenRef.current = Boolean(document.fullscreenElement);
+        }
+      } catch {
+        enteredBrowserFullscreenRef.current = false;
+      }
+    } else if (typeof document !== 'undefined' && document.fullscreenElement) {
+      enteredBrowserFullscreenRef.current = true;
+    }
+  }, [isLeftPanelCollapsed, isInspectorOpen]);
+
+  const handleToggleFullPageMode = useCallback(() => {
+    if (isFullPageModeRef.current) {
+      exitFullPageMode(false);
+    } else {
+      enterFullPageMode();
+    }
+  }, [enterFullPageMode, exitFullPageMode]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && isFullPageModeRef.current && enteredBrowserFullscreenRef.current) {
+        exitFullPageMode(true);
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, [exitFullPageMode]);
+
   // Theme mode: 'dark' (Default) | 'black' (Dark Black #000000) | 'matt_black' | 'jet_black' | 'pure_black' | 'onyx' | 'light'
   const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof window !== 'undefined') {
@@ -2040,6 +2116,9 @@ export function App() {
       } else if (key === ' ') {
         e.preventDefault();
         setIsPhysicsActive(prev => !prev);
+      } else if (key === 'f' && e.shiftKey) {
+        e.preventDefault();
+        handleToggleFullPageMode();
       } else if (key === 'f') {
         canvasRef.current?.fitView();
       } else if (key === 'z') {
@@ -2061,7 +2140,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, handleToggleHorizontalPanLock, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
+  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, handleToggleHorizontalPanLock, handleToggleFullPageMode, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   const selectedNode = useMemo(() => {
     if (selectedNodeId) return data.nodes.find(n => n.id === selectedNodeId) || null;
@@ -2174,6 +2253,8 @@ export function App() {
           });
         }}
         onStartTour={() => handleOpenTourWelcomeOrStart(true)}
+        isFullPageMode={isFullPageMode}
+        onToggleFullPageMode={handleToggleFullPageMode}
       />
 
       {/* Main Workspace: Left Panel, Center Canvas Area, Bottom/Right Docked Inspector */}

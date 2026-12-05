@@ -27,6 +27,8 @@ import {
   PanelLeft,
   Pencil,
   Compass,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { CanvasTool, GraphSettings, LayoutMode, ThemeMode } from '../types/graph';
 import { BrandMark } from './BrandLogo';
@@ -78,6 +80,8 @@ interface TopBarProps {
   isLeftPanelCollapsed?: boolean;
   onToggleLeftPanel?: () => void;
   onStartTour?: () => void;
+  isFullPageMode?: boolean;
+  onToggleFullPageMode?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -108,6 +112,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   isLeftPanelCollapsed = false,
   onToggleLeftPanel,
   onStartTour,
+  isFullPageMode = false,
+  onToggleFullPageMode,
 }) => {
   const themeMeta = getThemeMeta(theme);
   const isLight = themeMeta.isLight;
@@ -285,7 +291,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   // Fallback roving tabindex + ArrowLeft/ArrowRight navigation when native focusgroup is unsupported
   useEffect(() => {
     return attachToolbarRovingFocusFallback(toolbarRef.current);
-  }, [isLeftPanelCollapsed, isInspectorOpen, activeTool, onToggleLeftPanel, onToggleTracerPosition, onOpenShareModal, onToggleTheme, onSelectTheme]);
+  }, [isLeftPanelCollapsed, isInspectorOpen, activeTool, onToggleLeftPanel, onToggleTracerPosition, onOpenShareModal, onToggleTheme, onSelectTheme, isFullPageMode, onToggleFullPageMode]);
 
   const surfaceBoxClass = isLight
     ? 'bg-[#e6e6e8] border-[#cfcfd4]'
@@ -843,6 +849,31 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <Compass size={13} aria-hidden="true" />
                 <span className="hidden xl:inline">Tour</span>
+              </button>
+            )}
+
+            {onToggleFullPageMode && (
+              <button
+                type="button"
+                data-testid="topbar-fullpage-btn"
+                aria-pressed={isFullPageMode}
+                onClick={onToggleFullPageMode}
+                className={`min-h-8 flex items-center justify-center gap-1 px-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${surfaceBoxClass} ${
+                  isFullPageMode ? activeTextClass : defaultTextHoverClass
+                }`}
+                title={
+                  isFullPageMode
+                    ? 'Exit Full Page Mode (Shift+F / Esc)'
+                    : 'Full Page Mode — Fullscreen & Collapse Sidebars (Shift+F)'
+                }
+                aria-label={isFullPageMode ? 'Exit full page mode' : 'Enter full page mode'}
+              >
+                {isFullPageMode ? (
+                  <Minimize2 size={13} aria-hidden="true" />
+                ) : (
+                  <Maximize2 size={13} aria-hidden="true" />
+                )}
+                <span className="hidden xl:inline">{isFullPageMode ? 'Exit Full' : 'Full Page'}</span>
               </button>
             )}
 

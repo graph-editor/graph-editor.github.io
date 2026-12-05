@@ -51,6 +51,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, theme =
     { key: 'Del / Backspace', desc: 'Delete selected node, edge, or canvas text' },
     { key: 'Space', desc: 'Toggle force physics play/pause' },
     { key: 'F', desc: 'Fit graph to view / center' },
+    { key: 'Shift + F', desc: 'Toggle Full Page mode (fullscreen & collapse sidebars)' },
     { key: 'Z', desc: 'Lock / unlock canvas zoom' },
     { key: 'H', desc: 'Lock left/right pan (up/down move only)' },
     { key: 'D', desc: 'Toggle Directed / Undirected' },
