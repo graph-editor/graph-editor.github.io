@@ -3446,16 +3446,28 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     colors.add('#f59e0b'); // active / relax
     colors.add('#8b5cf6'); // purple
     colors.add('#ec4899'); // pink
+    Object.values(CANVAS_THEME_PALETTES).forEach(palette => {
+      colors.add(palette.edgeDefault.toLowerCase());
+      colors.add(palette.edgeHover.toLowerCase());
+      colors.add(palette.edgeSelect.toLowerCase());
+      colors.add(palette.lassoAccent.toLowerCase());
+    });
     LIGHT_ARROWHEAD_HEXES.forEach(c => colors.add(c.toLowerCase()));
 
     CP_PALETTE.forEach(p => {
       if (p.color) colors.add(p.color.toLowerCase());
     });
     data.edges.forEach(e => {
-      if (e.color) colors.add(e.color.toLowerCase());
+      if (e.color) {
+        colors.add(e.color.toLowerCase());
+        colors.add(resolveLightEdgeStroke(e.color).toLowerCase());
+      }
     });
     currentStep?.highlightedEdges.forEach(h => {
-      if (h.color) colors.add(h.color.toLowerCase());
+      if (h.color) {
+        colors.add(h.color.toLowerCase());
+        colors.add(resolveLightEdgeStroke(h.color).toLowerCase());
+      }
     });
     return Array.from(colors);
   }, [data.edges, currentStep]);
