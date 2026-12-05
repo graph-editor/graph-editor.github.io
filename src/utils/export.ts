@@ -6,6 +6,7 @@ import {
   resolveCanvasTextInkColor,
 } from './canvasTextTheme';
 import { LIGHT_PAPER_INK_PALETTE } from './lightTheme';
+import { DEFAULT_THEME, getThemeMeta } from './themes';
 
 export function generateCppAdjacencyList(data: GraphData, settings: GraphSettings): string {
   const isZero = settings.isZeroIndexed;
@@ -257,8 +258,9 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
   const texts = options?.texts || [];
   if (notes.length === 0 && texts.length === 0) return;
 
-  const isLight = options?.theme === 'light';
-  const isBlack = options?.theme === 'black';
+  const resolvedTheme = options?.theme ?? DEFAULT_THEME;
+  const isLight = resolvedTheme === 'light';
+  const themeMeta = getThemeMeta(resolvedTheme);
   const svgNs = 'http://www.w3.org/2000/svg';
   const vx = Number(clone.getAttribute('data-view-x') ?? 0) || 0;
   const vy = Number(clone.getAttribute('data-view-y') ?? 0) || 0;
@@ -284,11 +286,8 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
     card.setAttribute('width', String(w));
     card.setAttribute('height', String(h));
     card.setAttribute('rx', '10');
-    card.setAttribute(
-      'fill',
-      isLight ? 'rgba(255, 255, 255, 0.96)' : isBlack ? 'rgba(10, 10, 12, 0.88)' : 'rgba(37, 37, 35, 0.92)'
-    );
-    card.setAttribute('stroke', isLight ? LIGHT_PAPER_INK_PALETTE.border : isBlack ? '#27272a' : '#3f3f39');
+    card.setAttribute('fill', themeMeta.noteFill);
+    card.setAttribute('stroke', themeMeta.noteStroke);
     card.setAttribute('stroke-width', '1');
     layer.appendChild(card);
 
@@ -298,7 +297,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
     titleEl.setAttribute('font-size', '11');
     titleEl.setAttribute('font-weight', '600');
     titleEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
-    titleEl.setAttribute('fill', isLight ? LIGHT_PAPER_INK_PALETTE.inkSecondary : isBlack ? '#a1a1aa' : '#c79d63');
+    titleEl.setAttribute('fill', isLight ? LIGHT_PAPER_INK_PALETTE.inkSecondary : resolvedTheme === 'dark' ? '#c79d63' : '#ffffff');
     titleEl.textContent = note.title || 'Note';
     layer.appendChild(titleEl);
 
@@ -306,7 +305,7 @@ function appendAnnotationsLayerToSvg(clone: SVGSVGElement, options?: ExportDiagr
       const bodyEl = document.createElementNS(svgNs, 'text');
       bodyEl.setAttribute('font-size', String(fontSize));
       bodyEl.setAttribute('font-family', CANVAS_TEXT_SANS_STACK);
-      bodyEl.setAttribute('fill', isLight ? LIGHT_PAPER_INK_PALETTE.inkPrimary : isBlack ? '#f5f5f5' : '#f0eee9');
+      bodyEl.setAttribute('fill', isLight ? LIGHT_PAPER_INK_PALETTE.inkPrimary : '#ffffff');
       bodyLines.forEach((line, idx) => {
         const tspan = document.createElementNS(svgNs, 'tspan');
         tspan.setAttribute('x', String(note.x + 12));
@@ -388,14 +387,7 @@ async function serializeSvgWithFonts(svgElement: SVGSVGElement, options?: Export
   clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
   // Guarantee solid canvas background in standalone SVG exports (prevents transparent paste issues)
-  const exportBgColor =
-    options?.theme === 'light'
-      ? LIGHT_PAPER_INK_PALETTE.canvasBg
-      : options?.theme === 'black'
-      ? '#000000'
-      : options?.theme === 'dark'
-      ? '#1e1e1d'
-      : null;
+  const exportBgColor = options?.theme ? getThemeMeta(options.theme).exportBg : null;
   if (exportBgColor) {
     clone.style.backgroundColor = exportBgColor;
     const svgNs = 'http://www.w3.org/2000/svg';
@@ -472,12 +464,7 @@ export async function exportPngFromSvg(
           return;
         }
 
-        context.fillStyle =
-          options?.theme === 'light'
-            ? LIGHT_PAPER_INK_PALETTE.canvasBg
-            : options?.theme === 'black'
-            ? '#000000'
-            : '#1e1e1d';
+        context.fillStyle = getThemeMeta(options?.theme ?? DEFAULT_THEME).exportBg;
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
 

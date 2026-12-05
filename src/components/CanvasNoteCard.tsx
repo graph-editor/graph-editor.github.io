@@ -176,10 +176,10 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
       }}
       onDoubleClick={e => e.stopPropagation()}
       onTouchStart={e => e.stopPropagation()}
-      className={`group pointer-events-auto absolute rounded-lg border backdrop-blur-md transition-shadow flex flex-col overflow-hidden ${
+        className={`group pointer-events-auto absolute rounded-lg border backdrop-blur-md transition-shadow flex flex-col overflow-hidden text-[var(--text-primary)] ${
         isLight
-          ? 'bg-[#C5CBD3]/96 border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)] focus-within:border-[#1D4ED8] focus-within:ring-1 focus-within:ring-[#1D4ED8]/20'
-          : 'bg-[var(--bg-surface)]/94 border-[var(--border-color)] text-[var(--text-primary)] shadow-[0_14px_38px_rgba(0,0,0,0.75)] ring-1 ring-white/5 focus-within:border-[var(--color-accent)]/70 focus-within:ring-[var(--color-accent)]/30'
+          ? 'bg-[#f2f2f2]/96 border-[#cfcfd4] shadow-[0_1px_3px_rgba(15,23,42,0.08)] focus-within:border-[#1D4ED8] focus-within:ring-1 focus-within:ring-[#1D4ED8]/20'
+          : 'bg-[var(--bg-surface)]/94 border-[var(--border-color)] shadow-[0_14px_38px_rgba(0,0,0,0.75)] ring-1 ring-white/5 focus-within:border-[var(--color-accent)]/70 focus-within:ring-[var(--color-accent)]/30'
       } ${
         isDragging || isResizing
           ? isLight
@@ -201,16 +201,14 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           handleStartDrag(e.touches[0].clientX, e.touches[0].clientY);
         }}
         className={`flex items-center justify-between px-2.5 py-1.5 select-none cursor-grab active:cursor-grabbing ${
-          isLight ? 'bg-[#AAB1BC]/95' : 'bg-[var(--bg-surface-elevated)]/95'
+          isLight ? 'bg-[#e6e6e8]/95' : 'bg-[var(--bg-surface-elevated)]/95'
         } ${
-          isMinimized ? '' : isLight ? 'border-b border-[#8E97A4]' : 'border-b border-[var(--border-subtle)]'
+          isMinimized ? '' : isLight ? 'border-b border-[#cfcfd4]' : 'border-b border-[var(--border-subtle)]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <span
-            className={`p-0.5 rounded transition-colors shrink-0 ${
-              isLight ? 'text-slate-500 group-hover:text-slate-900' : 'text-neutral-300 group-hover:text-white'
-            }`}
+            className="p-0.5 rounded transition-colors shrink-0 text-[var(--text-primary)]"
             title="Drag to move note"
           >
             <Move size={13} strokeWidth={2} />
@@ -228,11 +226,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
             onMouseDown={e => e.stopPropagation()}
             onClick={e => e.stopPropagation()}
             spellCheck={false}
-            className={`w-full min-w-0 bg-transparent text-[11px] font-medium tracking-wide focus:outline-none select-text ${
-              isLight
-                ? 'text-[#111318] placeholder:text-[#2D3644] focus:text-[#111318]'
-                : 'text-neutral-200 placeholder:text-neutral-400 focus:text-white'
-            }`}
+            className="w-full min-w-0 bg-transparent text-[11px] font-medium tracking-wide focus:outline-none select-text text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]"
           />
         </div>
 
@@ -242,32 +236,26 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
         >
           {!isMinimized && (
             <div className={`flex items-center rounded-md border overflow-hidden mr-1 ${
-              isLight ? 'border-[#8E97A4] bg-[#C5CBD3]' : 'border-neutral-800/90 bg-black/60'
+              isLight ? 'border-[#cfcfd4] bg-[#f2f2f2]' : 'border-neutral-800/90 bg-black/60'
             }`}>
               <button
                 type="button"
                 onClick={() => handleChangeFontSize(-2)}
                 disabled={fontSize <= MIN_FONT_SIZE}
-                className={`px-1.5 py-0.5 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer ${
-                  isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
-                }`}
+                className="px-1.5 py-0.5 disabled:opacity-30 bg-transparent transition-colors cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
                 title="Decrease text size (-)"
                 aria-label="Decrease note text size"
               >
                 <Minus size={11} strokeWidth={2.5} />
               </button>
-              <span className={`px-1 text-[10px] font-mono select-none min-w-[20px] text-center ${
-                isLight ? 'text-[#2D3644]' : 'text-neutral-400'
-              }`}>
+              <span className="px-1 text-[10px] font-mono select-none min-w-[20px] text-center text-[var(--text-primary)]">
                 {fontSize}
               </span>
               <button
                 type="button"
                 onClick={() => handleChangeFontSize(2)}
                 disabled={fontSize >= MAX_FONT_SIZE}
-                className={`px-1.5 py-0.5 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer ${
-                  isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
-                }`}
+                className="px-1.5 py-0.5 disabled:opacity-30 bg-transparent transition-colors cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
                 title="Increase text size (+)"
                 aria-label="Increase note text size"
               >
@@ -279,11 +267,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           <button
             type="button"
             onClick={handleToggleMinimize}
-            className={`p-1 touch-target-compact flex items-center justify-center rounded-md border border-transparent transition-colors cursor-pointer shrink-0 ${
-              isLight
-                ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1] hover:border-slate-300'
-                : 'text-neutral-300 hover:text-white hover:bg-neutral-800 hover:border-neutral-700'
-            }`}
+            className="p-1 touch-target-compact flex items-center justify-center rounded-md border border-transparent bg-transparent transition-colors cursor-pointer shrink-0 text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
             title={isMinimized ? 'Restore Note' : 'Minimize Note'}
             aria-label={isMinimized ? 'Restore Note' : 'Minimize Note'}
           >
@@ -293,11 +277,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           <button
             type="button"
             onClick={() => onDeleteNote(note.id)}
-            className={`p-1 touch-target-compact flex items-center justify-center rounded-md border border-transparent transition-colors cursor-pointer shrink-0 ${
-              isLight
-                ? 'text-[#2D3644] hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200'
-                : 'text-neutral-300 hover:text-white hover:bg-neutral-800 hover:border-neutral-700'
-            }`}
+            className="p-1 touch-target-compact flex items-center justify-center rounded-md border border-transparent bg-transparent transition-colors cursor-pointer shrink-0 text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
             title="Delete Note"
             aria-label="Delete Note"
           >
@@ -332,22 +312,14 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
                 ? { height: `${note.height}px` }
                 : { fieldSizing: 'content' as any, minHeight: '82px', maxHeight: '380px' }),
             }}
-            className={`w-full px-3 pt-2.5 pb-4 pr-5 bg-transparent leading-relaxed font-mono focus:outline-none resize-none select-text overflow-y-auto ${
-              isLight
-                ? 'text-[#111318] placeholder:text-[#2D3644]'
-                : 'text-neutral-200 placeholder:text-neutral-500'
-            }`}
+            className="w-full px-3 pt-2.5 pb-4 pr-5 bg-transparent leading-relaxed font-mono focus:outline-none resize-none select-text overflow-y-auto text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]"
           />
 
           {/* Corner Resize Grip */}
           <div
             onMouseDown={handleStartResize}
             onTouchStart={handleStartResizeTouch}
-            className={`absolute bottom-0 right-0 w-7 h-7 sm:w-5 sm:h-5 touch-none cursor-nwse-resize rounded-tl-md transition-colors flex items-end justify-end p-1 ${
-              isLight
-                ? 'text-slate-400 hover:text-slate-700 hover:bg-[#9DA5B1]/80'
-                : 'text-neutral-400 hover:text-white hover:bg-neutral-800/75'
-            }`}
+            className="absolute bottom-0 right-0 w-7 h-7 sm:w-5 sm:h-5 touch-none cursor-nwse-resize rounded-tl-md bg-transparent transition-colors flex items-end justify-end p-1 text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
             title="Drag to resize note"
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">

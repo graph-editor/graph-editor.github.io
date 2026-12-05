@@ -29,6 +29,7 @@ import { WhiteboardToolbar } from './components/WhiteboardToolbar';
 import { useGraphHistory, HistoryState } from './hooks/useGraphHistory';
 import { parseGraphFromHash } from './utils/share';
 import { loadSavedState, saveStateToStorage, SavedGraphState } from './utils/storage';
+import { DEFAULT_THEME, getNextThemeMode, getThemeMeta, isValidThemeMode } from './utils/themes';
 import { Link2 } from 'lucide-react';
 
 const PropertiesInspector = lazy(() => import('./components/PropertiesInspector').then(m => ({ default: m.PropertiesInspector })));
@@ -158,6 +159,10 @@ export function App() {
 
   const [tourPhase, setTourPhase] = useState<TourPhase>('idle');
   const [tourStepIndex, setTourStepIndex] = useState<number>(0);
+  const [requestedLeftTab, setRequestedLeftTab] = useState<{ tab: 'editor' | 'algorithms' | 'presets'; seq: number } | null>(null);
+  const handleSwitchLeftTab = useCallback((tab: 'editor' | 'algorithms' | 'presets') => {
+    setRequestedLeftTab(prev => ({ tab, seq: (prev?.seq ?? 0) + 1 }));
+  }, []);
 
   // Trigger classical welcome banner once for first-time newcomers entering the editor directly
   useEffect(() => {
@@ -460,23 +465,24 @@ export function App() {
     });
   }, [showLockToast]);
 
-  // Theme mode: 'dark' (Charcoal Studio) | 'black' (Dark Black OLED) | 'light' (Soft Off-White)
+  // Theme mode: 'dark' (Default) | 'black' (Dark Black #000000) | 'matt_black' | 'jet_black' | 'pure_black' | 'onyx' | 'light'
   const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('cp_graph_theme');
-      if (saved === 'dark' || saved === 'black' || saved === 'light') return saved;
+      const saved = localStorage.getItem('cp_graph_theme_v2');
+      if (isValidThemeMode(saved)) return saved;
     }
-    return 'dark';
+    return DEFAULT_THEME;
   });
 
   const handleToggleTheme = useCallback(() => {
-    setTheme(prev => (prev === 'dark' ? 'black' : prev === 'black' ? 'light' : 'dark'));
+    setTheme(prev => getNextThemeMode(prev));
   }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('cp_graph_theme', theme);
+      localStorage.setItem('cp_graph_theme_v2', theme);
       document.documentElement.setAttribute('data-theme', theme);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getThemeMeta(theme).hex);
       if (theme === 'light') {
         document.documentElement.classList.add('light');
         document.documentElement.classList.remove('dark');
@@ -2127,6 +2133,8 @@ export function App() {
         onToggleIndexMode={handleToggleIndexMode}
         onOpenShareModal={() => openModal('share')}
         onOpenShortcutsModal={() => openModal('shortcuts')}
+        isShareOpen={activeModal === 'share'}
+        isShortcutsOpen={activeModal === 'shortcuts'}
         isInspectorOpen={isInspectorOpen && hasSelection}
         onToggleInspector={() => {
           if (isInspectorOpen && hasSelection) {
@@ -2150,6 +2158,7 @@ export function App() {
         onOpenDownloadModal={() => openModal('download')}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        onSelectTheme={setTheme}
         canUndo={canUndo || hasPendingHistory}
         canRedo={canRedo}
         onUndo={handleUndo}
@@ -2202,6 +2211,7 @@ export function App() {
           onOpenImportModal={() => openModal('import')}
           onAddNote={handleAddNote}
           onAddText={handleAddText}
+          requestedTab={requestedLeftTab}
         />
 
         {/* Center Workspace (Canvas + Bottom Docked Inspector + Floating Algorithm Controls) */}
@@ -2445,6 +2455,7 @@ export function App() {
             settings={settings}
             isPhysicsActive={isPhysicsActive}
             isAlgorithmOpen={Boolean(algorithmSteps && algorithmSteps.length > 0)}
+            isInspectorOpen={isInspectorOpen}
             onStartTour={() => {
               setTourStepIndex(0);
               setTourPhase('active');
@@ -2492,6 +2503,27 @@ export function App() {
                 setIsInspectorOpen(false);
               }
             }}
+            onSwitchLeftTab={handleSwitchLeftTab}
+            onAddSampleText={handleAddText}
+            onInspectFirstNode={() => {
+              if (data.nodes.length > 0) {
+                handleSelectNode(data.nodes[0].id);
+              } else {
+                handleRawTextChange('1 2 4\n1 3 2\n2 3 1');
+                setTimeout(() => setIsInspectorOpen(true), 120);
+              }
+            }}
+            onGenerateSamplePreset={() => {
+              void import('./utils/generators').then(g => {
+                const res = g.generateRandomTree({
+                  n: 7,
+                  weighted: settings.isWeighted,
+                  isZeroIndexed: settings.isZeroIndexed,
+                });
+                handleLoadPreset(res.data, res.settings);
+              });
+            }}
+            onFitView={() => canvasRef.current?.fitView()}
           />
         )}
       </Suspense>

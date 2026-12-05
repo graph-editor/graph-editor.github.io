@@ -131,20 +131,20 @@ export const ImportModal: React.FC<ImportModalProps> = ({
       aria-labelledby="import-modal-title"
     >
       <div
-        className={`border rounded-2xl w-full max-w-xl max-h-modal-viewport overflow-hidden flex flex-col transition-colors ${
-          isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+        className={`border rounded-2xl w-full max-w-xl max-h-modal-viewport overflow-hidden flex flex-col transition-colors text-[var(--text-primary)] ${
+          isLight ? 'bg-[#f2f2f2] border-[#cfcfd4] shadow-[0_1px_3px_rgba(15,23,42,0.08)]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] shadow-2xl'
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b shrink-0 ${
-            isLight ? 'border-[#8E97A4] bg-[#C5CBD3]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
+            isLight ? 'border-[#cfcfd4] bg-[#f2f2f2]' : 'border-[var(--border-color)] bg-[var(--bg-main)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles size={18} className={`${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} shrink-0`} />
-            <h3 id="import-modal-title" className={`text-sm font-semibold truncate ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
+            <Sparkles size={18} className="text-[var(--text-primary)] shrink-0" />
+            <h3 id="import-modal-title" className="text-sm font-semibold truncate text-[var(--text-primary)]">
               Import LeetCode &amp; Multi-Testcase CP Input
             </h3>
           </div>
@@ -153,9 +153,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             onClick={onClose}
             aria-label="Close import modal"
             title="Close modal (Esc)"
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-            }`}
+            className="p-1.5 rounded-lg bg-transparent transition-colors cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
           >
             <X size={16} />
           </button>
@@ -165,7 +163,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
         <div className="p-4 sm:p-5 flex-1 flex flex-col space-y-3.5 overflow-y-auto overscroll-contain">
           {/* Quick Sample Chips */}
           <div>
-            <label className={`text-[11px] font-medium block mb-1.5 ${isLight ? 'text-[#2D3644]' : 'text-neutral-400'}`}>
+            <label className="text-[11px] font-medium block mb-1.5 text-[var(--text-primary)]">
               Paste sample template or custom input:
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -174,9 +172,9 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                 onClick={() => setInputText(SAMPLE_LEETCODE)}
                 className={`text-[10.5px] px-2 py-1 rounded-md border transition-colors cursor-pointer ${
                   isLight
-                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
-                    : 'bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-neutral-300'
-                }`}
+                    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
               >
                 LeetCode [[u,v]]
               </button>
@@ -185,9 +183,9 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                 onClick={() => setInputText(SAMPLE_WEIGHTED_LEETCODE)}
                 className={`text-[10.5px] px-2 py-1 rounded-md border transition-colors cursor-pointer ${
                   isLight
-                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
-                    : 'bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-neutral-300'
-                }`}
+                    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
               >
                 LeetCode Weighted
               </button>
@@ -196,20 +194,20 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                 onClick={() => setInputText(SAMPLE_PARENT_ARRAY)}
                 className={`text-[10.5px] px-2 py-1 rounded-md border transition-colors cursor-pointer ${
                   isLight
-                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
-                    : 'bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-neutral-300'
-                }`}
+                    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
               >
                 Parent Array [-1,0,0...]
               </button>
               <button
                 type="button"
                 onClick={() => setInputText(SAMPLE_MULTI_TESTCASE)}
-                className={`text-[10.5px] px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                className={`text-[10.5px] px-2 py-1 rounded-md border transition-colors cursor-pointer font-medium ${
                   isLight
-                    ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] border-[#5E8FE0] text-[#1D4ED8] font-medium'
-                    : 'bg-blue-950/40 hover:bg-blue-900/50 border-blue-500/30 text-blue-300 font-medium'
-                }`}
+                    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
               >
                 Multi-Testcase (T=2)
               </button>
@@ -219,7 +217,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
           {/* Text Area */}
           <div
             className={`flex-1 min-h-[160px] flex flex-col border rounded-xl overflow-hidden focus-within:border-[#1D4ED8] ${
-              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-neutral-950 border-neutral-800'
+              isLight ? 'bg-[#e6e6e8] border-[#cfcfd4]' : 'bg-neutral-950 border-neutral-800'
             }`}
           >
             <textarea
@@ -228,27 +226,25 @@ export const ImportModal: React.FC<ImportModalProps> = ({
               onChange={e => setInputText(e.target.value)}
               placeholder={`Paste any format:\n• LeetCode: [[0,1],[1,2],[2,0]]\n• Parent Array: parent = [-1, 0, 0, 1, 1, 2]\n• Multi-Testcase CP: First line T, followed by T testcases\n• Standard edges: u v [w]`}
               spellCheck={false}
-              className={`w-full flex-1 p-3 bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed ${
-                isLight ? 'text-[#111318] placeholder:text-[#2D3644]' : 'text-neutral-100 placeholder:text-neutral-600'
-              }`}
+              className="w-full flex-1 p-3 bg-transparent text-xs font-mono focus:outline-none resize-none leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-disabled)]"
             />
           </div>
 
           {/* Live Detection Info Badge */}
           {detection && (
             <div
-              className={`p-2.5 rounded-lg border flex items-center justify-between text-xs transition-all shrink-0 ${
+              className={`p-2.5 rounded-lg border flex items-center justify-between text-xs transition-all shrink-0 text-[var(--text-primary)] ${
                 detection.type === 'multi'
                   ? isLight
-                    ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
-                    : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+                    ? 'bg-[#dbeafe] border-[#60a5fa]'
+                    : 'bg-emerald-950/40 border-emerald-500/30'
                   : isLight
-                  ? 'bg-[#9DBDF0] border-[#5E8FE0] text-[#1D4ED8]'
-                  : 'bg-blue-950/40 border-blue-500/30 text-blue-300'
+                  ? 'bg-[#dbeafe] border-[#60a5fa]'
+                  : 'bg-blue-950/40 border-blue-500/30'
               }`}
             >
               <div className="flex items-center gap-2">
-                <Check size={14} className={isLight ? 'text-[#1D4ED8]' : detection.type === 'multi' ? 'text-emerald-500' : 'text-blue-500'} />
+                <Check size={14} className="text-[var(--text-primary)]" />
                 <span className="font-medium">{detection.label}</span>
               </div>
               <span className="text-[10px] font-mono opacity-80">
@@ -261,7 +257,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
         {/* Footer Actions */}
         <div
           className={`flex flex-wrap items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t shrink-0 ${
-            isLight ? 'border-[#8E97A4] bg-[#C5CBD3]' : 'border-neutral-800 bg-neutral-950/80'
+            isLight ? 'border-[#cfcfd4] bg-[#f2f2f2]' : 'border-neutral-800 bg-neutral-950/80'
           }`}
         >
           <button
@@ -269,9 +265,9 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             onClick={onClose}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
               isLight
-                ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800'
-            }`}
+                ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+            } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
           >
             Cancel
           </button>
@@ -279,10 +275,14 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             type="button"
             disabled={!detection}
             onClick={handleImport}
-            className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white rounded-lg transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+              isLight
+                ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+            } ${
               detection
-                ? isLight ? 'bg-[#1D4ED8] hover:bg-[#1D4ED8]' : 'bg-blue-600 hover:bg-blue-500 shadow-sm'
-                : 'bg-neutral-700 opacity-50 cursor-not-allowed'
+                ? 'text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)] cursor-pointer'
+                : 'opacity-45 cursor-not-allowed'
             }`}
           >
             <span>{detection?.type === 'multi' ? 'Split into Tabs' : 'Import to Active Graph'}</span>

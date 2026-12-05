@@ -165,4 +165,12 @@ export type AlgorithmType =
 
 export type InputFormat = 'edge_list' | 'parent_array' | 'adj_matrix' | 'adj_list';
 
-export type ThemeMode = 'dark' | 'black' | 'light';
+export type ThemeMode =
+  | 'dark'
+  | 'black'
+  | 'matt_black'
+  | 'jet_black'
+  | 'pure_black'
+  | 'onyx'
+  | 'charcoal'
+  | 'light';

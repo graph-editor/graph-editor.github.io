@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from './BrandLogo';
 import { AlgorithmType, CanvasTool, GraphSettings, ThemeMode } from '../types/graph';
+import { getThemeMeta } from '../utils/themes';
 
 export type TourPhase = 'idle' | 'welcome' | 'active';
 
@@ -22,6 +23,7 @@ export interface GuidedTourProps {
   settings: GraphSettings;
   isPhysicsActive: boolean;
   isAlgorithmOpen: boolean;
+  isInspectorOpen?: boolean;
   onStartTour: () => void;
   onStepChange: (nextIndex: number) => void;
   onDismissTour: (completed?: boolean) => void;
@@ -34,6 +36,11 @@ export interface GuidedTourProps {
   onSelectTool: (tool: CanvasTool) => void;
   onToggleTheme: () => void;
   onEnsureLeftPanelOpen: (open: boolean) => void;
+  onSwitchLeftTab?: (tab: 'editor' | 'algorithms' | 'presets') => void;
+  onAddSampleText?: () => void;
+  onInspectFirstNode?: () => void;
+  onGenerateSamplePreset?: () => void;
+  onFitView?: () => void;
 }
 
 interface SpotRect {
@@ -48,16 +55,19 @@ interface TourStepConfig {
   eyebrow: string;
   title: string;
   description: string;
+  highlights: string[];
+  shortcut?: string;
   hint: string;
   activityLabel: string;
   preferredSide: 'right' | 'left' | 'bottom' | 'top';
-  getSelector: (isDesktop: boolean, isAlgoOpen: boolean) => string;
+  getSelector: (isDesktop: boolean, state: { isAlgoOpen: boolean; isInspectorOpen: boolean }) => string;
   prepare?: (ctx: TourPrepContext) => void;
 }
 
 interface TourPrepContext {
   isDesktop: boolean;
   onEnsureLeftPanelOpen: (open: boolean) => void;
+  onSwitchLeftTab?: (tab: 'editor' | 'algorithms' | 'presets') => void;
   onCloseAlgorithm: () => void;
   onSelectTool: (tool: CanvasTool) => void;
 }
@@ -67,26 +77,60 @@ const SAMPLE_ACTIVATION_DELAY_MS = 260;
 const TOUR_STEPS: TourStepConfig[] = [
   {
     id: 'edge-input',
-    eyebrow: '01 · TEXT & EDGE LISTS',
-    title: 'Instant Text-to-Graph Parsing',
+    eyebrow: '01 · TEXT EDITOR & QUICK COPY',
+    title: 'Multi-Tabs, Formats & 1-Click Copy',
     description:
-      'Visualizes graphs and trees from text/edge lists with live synchronization. Paste u v pairs, weighted triples, LeetCode 2D arrays, or adjacency matrices without manual N & M headers.',
-    hint: 'Activity: Type in the highlighted editor or click below to load a weighted network.',
-    activityLabel: 'Load Weighted Graph',
+      'Write or paste graphs cleanly and watch the canvas sync in real time. Supports multiple independent tabs (+ New) and automatic multi-testcase (T) splitting.',
+    highlights: [
+      'Formats: u v [w] edges, N M headers, LeetCode arrays, Parent Arrays & Adjacency Matrices',
+      '1-Click Copy: Copy All (N M + edges), Copy Node count (N), Copy Edge count (M), or Copy Edges List',
+      'Customize Nodes (N) directly or reset to Auto, and track highlighted lines when selecting edges',
+    ],
+    hint: 'Activity: Edit text directly or click below to load a sample weighted graph.',
+    activityLabel: 'Load Weighted Graph Sample',
     preferredSide: 'right',
-    getSelector: () => '[data-tour="edge-textarea"]',
-    prepare: ({ onEnsureLeftPanelOpen, onCloseAlgorithm }) => {
+    getSelector: isDesktop => (isDesktop ? '[data-tour="edge-textarea"]' : '[data-tour="canvas-stage"]'),
+    prepare: ({ onCloseAlgorithm, onEnsureLeftPanelOpen, onSwitchLeftTab }) => {
       onCloseAlgorithm();
+      onSwitchLeftTab?.('editor');
       onEnsureLeftPanelOpen(true);
     },
   },
   {
-    id: 'graph-config',
-    eyebrow: '02 · TOPOLOGY & LAYOUTS',
-    title: 'Indexing, Directions & Auto-Layout',
+    id: 'notes-text',
+    eyebrow: '02 · NOTES & TEACHING TEXT',
+    title: 'Sticky Notes & Borderless Canvas Labels',
     description:
-      'Toggle 0-based or 1-based indexing, flip Directed and Weighted edges, and arrange diagrams cleanly using Force, Hierarchical Tree, DAG, Bipartite, Circular, or Grid layouts.',
-    hint: 'Activity: Toggle Directed or switch Layouts above, or run the preset activity below.',
+      'Annotate proofs, complexity bounds, and recurrence relations right beside your graph using collapsible Sticky Notes or borderless Floating Text.',
+    highlights: [
+      'Note Cards: Movable, resizable, minimizable cards with titles & font-size controls',
+      'Floating Text (T): Sans or Monospace font, Bold, S/M/L presets, alignment & soft readability backdrop',
+      'Included automatically in compressed Share URLs and SVG / PNG image exports',
+    ],
+    shortcut: 'T',
+    hint: 'Activity: Click Note or Text in the panel, or drop a sample teaching label now.',
+    activityLabel: 'Add Sample Canvas Text',
+    preferredSide: 'right',
+    getSelector: isDesktop => (isDesktop ? '[data-tour="notes-text-actions"]' : '[data-tour="canvas-stage"]'),
+    prepare: ({ isDesktop, onCloseAlgorithm, onEnsureLeftPanelOpen, onSwitchLeftTab }) => {
+      onCloseAlgorithm();
+      onSwitchLeftTab?.('editor');
+      if (isDesktop) onEnsureLeftPanelOpen(true);
+    },
+  },
+  {
+    id: 'graph-config',
+    eyebrow: '03 · TOPOLOGY, HISTORY & LAYOUTS',
+    title: '0/1-Indexing, Directed, Weighted & 6 Layouts',
+    description:
+      'Configure graph rules and history from the top toolbar without rewriting your edge list manually.',
+    highlights: [
+      'Indexing (I): Shift all vertices cleanly between 0-Idx and 1-Idx; Undo/Redo (Ctrl+Z / Ctrl+Y)',
+      'Edge Rules (D / W): Flip Directed/Undirected arrows and Weighted/Unweighted labels',
+      '6 Auto-Layouts: Organic Force, Hierarchical Tree, Topological DAG, Bipartite, Circular & Grid',
+    ],
+    shortcut: 'I · D · Ctrl+Z',
+    hint: 'Activity: Toggle Directed or switch Layouts above, or apply Directed Tree below.',
     activityLabel: 'Apply Directed Tree Layout',
     preferredSide: 'bottom',
     getSelector: () => '[data-tour="graph-config"]',
@@ -97,11 +141,17 @@ const TOUR_STEPS: TourStepConfig[] = [
   },
   {
     id: 'canvas-physics',
-    eyebrow: '03 · CANVAS & FORCE PHYSICS',
-    title: 'Drag-and-Drop & Physics Simulation',
+    eyebrow: '04 · INTERACTIVE CANVAS & PHYSICS',
+    title: 'Drag, Double-Click, Edge Connect & Force',
     description:
-      'Drag any vertex smoothly across the canvas, double-click empty space to drop a node, zoom or fit to screen, and toggle organic physics springs.',
-    hint: 'Activity: Drag a node directly inside the canvas, or activate Force Physics below.',
+      'Build or refine topologies directly on the interactive canvas with smooth pan/zoom and optional spring-force physics.',
+    highlights: [
+      'Double-click empty canvas to create a vertex; Shift+Drag from node to node to connect an edge',
+      'Drag nodes smoothly anywhere or press C to re-center; press Delete to remove selected items',
+      'Spacebar toggles live Organic Force physics without blocking manual node pinning',
+    ],
+    shortcut: 'Space · C · Del',
+    hint: 'Activity: Drag a vertex directly on the canvas or toggle Force Physics below.',
     activityLabel: 'Toggle Force Physics',
     preferredSide: 'top',
     getSelector: () => '[data-tour="canvas-stage"]',
@@ -110,31 +160,84 @@ const TOUR_STEPS: TourStepConfig[] = [
     },
   },
   {
-    id: 'algorithms',
-    eyebrow: '04 · ALGORITHM TRACER',
-    title: 'Shortest Path, MST & Adjacency Matrix',
+    id: 'inspector',
+    eyebrow: '05 · NODE & EDGE TRACER',
+    title: 'Properties Inspector & Degree Tracer',
     description:
-      'Trace 17+ classic algorithms step-by-step — Dijkstra shortest path, BFS/DFS, Kruskal & Prim MST, Tarjan SCC, Topological Sort, and Tree DP — with live queue inspection.',
-    hint: 'Activity: Launch Dijkstra Shortest Path live on this graph to inspect step playback.',
+      'Click any node or edge — or select a subgraph with Lasso — to inspect properties, customize colors, and jump between connected neighbors.',
+    highlights: [
+      'Nodes: Edit IDs (Int, Char, Bool, String), node Weight/Value, In/Out degree & Set as Tree Root',
+      'Neighbors & Algo: Click adjacent chips to trace paths, or launch Trace BFS / Trace DFS from any node',
+      'Dockable Bottom or Right panel with batch color & weight editing for multi-selections',
+    ],
+    hint: 'Activity: Click any vertex on the canvas or inspect the first vertex now.',
+    activityLabel: 'Open Node Tracer Inspector',
+    preferredSide: 'left',
+    getSelector: (_isDesktop, { isInspectorOpen }) =>
+      isInspectorOpen ? '[data-tour="inspector-panel"]' : '[data-tour="actions-cluster"]',
+    prepare: ({ isDesktop, onEnsureLeftPanelOpen }) => {
+      if (!isDesktop) onEnsureLeftPanelOpen(false);
+    },
+  },
+  {
+    id: 'algorithms',
+    eyebrow: '06 · CP ALGORITHM TRACER',
+    title: '17+ Step-by-Step Graph & Tree Algorithms',
+    description:
+      'Animate textbook Competitive Programming algorithms live on your graph with Play/Pause, step scrubbers, playback speed, and queue/table inspection.',
+    highlights: [
+      'Shortest Paths & Search: BFS, DFS & Cycles, Dijkstra, Bellman-Ford, Topological Sort',
+      'Connectivity, MST & Matching: Tarjan SCC, Bridges/Articulation, Kruskal, Prim, Bipartite, Kuhn, Eulerian',
+      'Tree Algorithms & DP: Tree Diameter, Binary Lifting LCA, Subtree Size/Depth DP, MIS DP & Centroid',
+    ],
+    hint: 'Activity: Choose any algorithm on the left or run Dijkstra Shortest Path below.',
     activityLabel: 'Run Dijkstra Shortest Path',
     preferredSide: 'right',
-    getSelector: (isDesktop, isAlgoOpen) =>
+    getSelector: (isDesktop, { isAlgoOpen }) =>
       isAlgoOpen
         ? '[data-tour="algo-player"]'
         : isDesktop
-        ? '[data-tour="left-tab-algorithms"]'
+        ? '[data-tour="left-panel"]'
         : '[data-tour="canvas-stage"]',
-    prepare: ({ isDesktop, onEnsureLeftPanelOpen }) => {
+    prepare: ({ isDesktop, onEnsureLeftPanelOpen, onSwitchLeftTab }) => {
+      onSwitchLeftTab?.('algorithms');
+      if (isDesktop) onEnsureLeftPanelOpen(true);
+    },
+  },
+  {
+    id: 'presets',
+    eyebrow: '07 · PRESETS & STRESS GENERATORS',
+    title: 'Customizable Trees, DAGs, Cliques & Grids',
+    description:
+      'Quickly generate structured test graphs with configurable Vertices (N), Edges (M), and random integer weights [1..10].',
+    highlights: [
+      '7 Built-in Families: Bamboo / Line, Star, Random Tree, Random DAG, Complete K_n, Grid Lattice & Cycle',
+      'Adjust Vertices (3–25) and DAG Edges (2–35) live with optional weighted generation',
+      'Applies matching layout automatically and keeps 0-based or 1-based indexing consistent',
+    ],
+    hint: 'Activity: Pick any generator on the left or generate a Random Tree preset now.',
+    activityLabel: 'Generate Random Tree Preset',
+    preferredSide: 'right',
+    getSelector: isDesktop => (isDesktop ? '[data-tour="left-panel"]' : '[data-tour="canvas-stage"]'),
+    prepare: ({ isDesktop, onCloseAlgorithm, onEnsureLeftPanelOpen, onSwitchLeftTab }) => {
+      onCloseAlgorithm();
+      onSwitchLeftTab?.('presets');
       if (isDesktop) onEnsureLeftPanelOpen(true);
     },
   },
   {
     id: 'whiteboard',
-    eyebrow: '05 · WHITEBOARD & LASSO',
-    title: 'Pen, Highlighter, Laser & Lasso',
+    eyebrow: '08 · WHITEBOARD INK, LASER & LASSO',
+    title: 'Pen, Highlighter, Laser Pointer & Lasso',
     description:
-      'Teach and annotate right on your graph using the freehand vector Pen & Highlighter (P), fading Laser Pointer (K), or Lasso multi-select (L) alongside Floating Canvas Text.',
-    hint: 'Activity: Switch to Whiteboard Pen & Laser tools to draw or point on canvas.',
+      'Switch pointer modes in the top bar for multi-selection, teaching overlays, and live code-walkthrough presentations.',
+    highlights: [
+      'Lasso (L / Shift+Drag): Circle multiple nodes & edges to move, recolor, or batch-edit together',
+      'Pen & Highlighter (P / X): Draw smooth freehand SVG vector ink in 6 adaptive colors & S/M/L sizes',
+      'Laser Pointer (K): Temporary glowing Red, Cyan, or Amber beam that vanishes cleanly after release',
+    ],
+    shortcut: 'V · L · P · K',
+    hint: 'Activity: Click Lasso, Pen, or Laser above, or activate the Laser Pointer below.',
     activityLabel: 'Try Whiteboard Laser Pointer',
     preferredSide: 'bottom',
     getSelector: () => '[data-tour="tools-cluster"]',
@@ -144,17 +247,45 @@ const TOUR_STEPS: TourStepConfig[] = [
     },
   },
   {
-    id: 'export-theme',
-    eyebrow: '06 · SHARE & THEMES',
-    title: 'Share Links & Three Workspace Themes',
+    id: 'footer-controls',
+    eyebrow: '09 · FOOTER TELEMETRY, LOCKS & ZOOM',
+    title: 'Live Graph Properties, Zoom Lock & Pan Lock',
     description:
-      'Share compressed URL links cleanly or cycle between Charcoal Studio, Dark Black OLED, and glare-free Matte Light themes.',
-    hint: 'Activity: Cycle through Charcoal, Dark Black OLED, and Matte Light themes or finish to start building.',
+      'Track structural invariants at a glance and stabilize your canvas while scrolling or zooming complex diagrams.',
+    highlights: [
+      'Live Metrics & Badges: Vertex/Edge/Component counts plus auto Tree, DAG, Bipartite & warning pills',
+      'Zoom Lock (Z): Freeze scroll/pinch zoom level; Reset to 100% or Fit Graph to View (F) anytime',
+      'Up/Down Pan Lock (H): Restrict movement to vertical scrolling only (great for tall DP trees)',
+    ],
+    shortcut: 'Z · H · F',
+    hint: 'Activity: Toggle Zoom or Up/Down locks in the footer, or Fit Graph below.',
+    activityLabel: 'Fit Graph to Screen (F)',
+    preferredSide: 'top',
+    getSelector: () => '[data-tour="footer-status"]',
+    prepare: ({ isDesktop, onEnsureLeftPanelOpen, onSelectTool }) => {
+      onSelectTool('select');
+      if (!isDesktop) onEnsureLeftPanelOpen(false);
+    },
+  },
+  {
+    id: 'export-theme',
+    eyebrow: '10 · SHARE, SHORTCUTS & 8 THEMES',
+    title: 'Share Links, Shortcuts & Dark/Light Themes',
+    description:
+      'Collaborate via self-contained Share links, browse keyboard shortcuts, and switch across 8 workspace themes.',
+    highlights: [
+      'Share Link: Encodes graph, tabs, layout, notes, text, ink strokes & active theme into one URL',
+      '8 Themes: Dark (default), Dark Black (#000000), Matt Black (#28282B), Jet Black (#343434), Black (#000000), Onyx (#353935), Charcoal (#36454F) & White (#f2f2f2)',
+      'Press ? anytime to open Keyboard & Mouse Shortcuts or replay this guided tour',
+    ],
+    shortcut: '?',
+    hint: 'Activity: Switch themes via the Theme menu above or cycle themes below.',
     activityLabel: 'Cycle Workspace Theme',
     preferredSide: 'bottom',
     getSelector: () => '[data-tour="actions-cluster"]',
-    prepare: ({ isDesktop, onEnsureLeftPanelOpen, onSelectTool }) => {
+    prepare: ({ isDesktop, onEnsureLeftPanelOpen, onSelectTool, onSwitchLeftTab }) => {
       onSelectTool('select');
+      onSwitchLeftTab?.('editor');
       if (!isDesktop) onEnsureLeftPanelOpen(false);
     },
   },
@@ -176,8 +307,8 @@ function computeCardPosition(
       : { left: `${left}px`, bottom: '12px', width: `${w}px` };
   }
 
-  const cardW = Math.min(392, vw - 32);
-  const approxCardH = 290;
+  const cardW = Math.min(420, vw - 32);
+  const approxCardH = 380;
   const gap = 16;
   const pad = 16;
 
@@ -243,6 +374,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
   settings,
   isPhysicsActive,
   isAlgorithmOpen,
+  isInspectorOpen = false,
   onStartTour,
   onStepChange,
   onDismissTour,
@@ -254,6 +386,11 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
   onSelectTool,
   onToggleTheme,
   onEnsureLeftPanelOpen,
+  onSwitchLeftTab,
+  onAddSampleText,
+  onInspectFirstNode,
+  onGenerateSamplePreset,
+  onFitView,
 }) => {
   const isLight = theme === 'light';
   const welcomeDialogRef = useRef<HTMLDialogElement>(null);
@@ -336,10 +473,11 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     currentStep.prepare?.({
       isDesktop,
       onEnsureLeftPanelOpen,
+      onSwitchLeftTab,
       onCloseAlgorithm,
       onSelectTool,
     });
-  }, [phase, safeIndex, currentStep, onEnsureLeftPanelOpen, onCloseAlgorithm, onSelectTool]);
+  }, [phase, safeIndex, currentStep, onEnsureLeftPanelOpen, onSwitchLeftTab, onCloseAlgorithm, onSelectTool]);
 
   // Measure target bounding rect with smooth settling after drawer transitions
   const measureSpot = useCallback(() => {
@@ -348,7 +486,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     const vh = window.innerHeight;
     setViewport({ w: vw, h: vh });
 
-    const selector = currentStep.getSelector(vw >= 1024, isAlgorithmOpen);
+    const selector = currentStep.getSelector(vw >= 1024, {
+      isAlgoOpen: isAlgorithmOpen,
+      isInspectorOpen,
+    });
     const el = document.querySelector<HTMLElement>(selector);
     if (!el) {
       setSpot(null);
@@ -395,7 +536,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
       window.removeEventListener('resize', measureSpot);
       window.removeEventListener('scroll', measureSpot, true);
     };
-  }, [phase, safeIndex, isAlgorithmOpen, measureSpot]);
+  }, [phase, safeIndex, isAlgorithmOpen, isInspectorOpen, measureSpot]);
 
   // Auto-detect organic user interaction inside the spotlighted area
   useEffect(() => {
@@ -406,13 +547,16 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     if (currentStep.id === 'canvas-physics' && isPhysicsActive) {
       markCompleted('canvas-physics');
     }
+    if (currentStep.id === 'inspector' && isInspectorOpen) {
+      markCompleted('inspector');
+    }
     if (currentStep.id === 'algorithms' && isAlgorithmOpen) {
       markCompleted('algorithms');
     }
     if (currentStep.id === 'whiteboard' && (activeTool === 'pen' || activeTool === 'laser' || activeTool === 'lasso')) {
       markCompleted('whiteboard');
     }
-  }, [phase, currentStep.id, settings.isDirected, settings.layout, isPhysicsActive, isAlgorithmOpen, activeTool, markCompleted]);
+  }, [phase, currentStep.id, settings.isDirected, settings.layout, isPhysicsActive, isInspectorOpen, isAlgorithmOpen, activeTool, markCompleted]);
 
   // Detect real canvas drag during Step 3 & text editing during Step 1
   useEffect(() => {
@@ -481,6 +625,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         onLoadTourWeightedSample();
         markCompleted('edge-input');
         break;
+      case 'notes-text':
+        onAddSampleText?.();
+        markCompleted('notes-text');
+        break;
       case 'graph-config':
         onApplyDirectedTree();
         markCompleted('graph-config');
@@ -489,13 +637,25 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         onTogglePhysics();
         markCompleted('canvas-physics');
         break;
+      case 'inspector':
+        onInspectFirstNode?.();
+        markCompleted('inspector');
+        break;
       case 'algorithms':
         onRunAlgorithm('dijkstra');
         markCompleted('algorithms');
         break;
+      case 'presets':
+        onGenerateSamplePreset?.();
+        markCompleted('presets');
+        break;
       case 'whiteboard':
         onSelectTool('laser');
         markCompleted('whiteboard');
+        break;
+      case 'footer-controls':
+        onFitView?.();
+        markCompleted('footer-controls');
         break;
       case 'export-theme':
         onToggleTheme();
@@ -505,10 +665,14 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
   }, [
     currentStep.id,
     onLoadTourWeightedSample,
+    onAddSampleText,
     onApplyDirectedTree,
     onTogglePhysics,
+    onInspectFirstNode,
     onRunAlgorithm,
+    onGenerateSamplePreset,
     onSelectTool,
+    onFitView,
     onToggleTheme,
     markCompleted,
   ]);
@@ -536,32 +700,26 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
       className="m-auto p-0 bg-transparent border-0 max-w-md w-[calc(100vw-24px)] backdrop:bg-black/65 backdrop:backdrop-blur-sm open:animate-fade-in"
     >
       <div
-        className={`rounded-2xl border overflow-y-auto max-h-[90vh] transition-colors ${
+        className={`rounded-2xl border overflow-y-auto max-h-[90vh] transition-colors text-[var(--text-primary)] ${
           isLight
-            ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
-            : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+            ? 'bg-[#f2f2f2] border-[#cfcfd4] shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
+            : 'bg-[var(--bg-surface)] border-[var(--border-color)] shadow-2xl'
         }`}
       >
         <div
           className={`px-6 pt-6 pb-4 border-b flex items-start justify-between gap-4 ${
-            isLight ? 'bg-[#C5CBD3] border-[#8E97A4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#f2f2f2] border-[#cfcfd4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           <div className="flex items-center gap-3">
             <BrandMark size={40} className={`rounded-xl ${isLight ? '' : 'shadow-md shadow-black/25'}`} />
             <div>
-              <div
-                className={`text-[10px] font-mono uppercase tracking-[0.16em] font-semibold ${
-                  isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'
-                }`}
-              >
+              <div className="text-[10px] font-mono uppercase tracking-[0.16em] font-semibold text-[var(--text-primary)]">
                 First-Time Guided Overview
               </div>
               <h1
                 id="welcome-tour-title"
-                className={`text-lg font-bold tracking-tight mt-0.5 ${
-                  isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'
-                }`}
+                className="text-lg font-bold tracking-tight mt-0.5 text-[var(--text-primary)]"
               >
                 Welcome to CP Graph
               </h1>
@@ -571,42 +729,38 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             type="button"
             onClick={() => onDismissTour(false)}
             aria-label="Skip welcome banner"
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isLight
-                ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-            }`}
+            className="p-1.5 rounded-lg bg-transparent transition-colors cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          <p className={`text-xs sm:text-[13px] leading-relaxed ${isLight ? 'text-[#334155]' : 'text-[var(--text-secondary)]'}`}>
+          <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--text-primary)]">
             Visualizes graphs and trees from text/edge lists with drag-and-drop nodes, physics force layout,
             step-by-step shortest path &amp; MST algorithms, and built-in whiteboard drawing tools.
           </p>
 
           <div
-            className={`rounded-xl border p-3.5 space-y-2 text-xs ${
-              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+            className={`rounded-xl border p-3.5 space-y-2 text-xs text-[var(--text-primary)] ${
+              isLight ? 'bg-[#e6e6e8] border-[#cfcfd4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}
           >
-            <div className={`flex items-center gap-2 font-semibold ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
-              <Compass size={14} className={isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} aria-hidden="true" />
-              <span>6 Interactive Hands-On Stops (~45 sec)</span>
+            <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
+              <Compass size={14} aria-hidden="true" />
+              <span>{TOUR_STEPS.length} Complete Feature Tour Stops</span>
             </div>
-            <ul className={`space-y-1 text-[11.5px] pl-5 list-disc ${isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'}`}>
-              <li>Parse live edge lists &amp; load weighted templates</li>
-              <li>Switch Directed, Tree/DAG layouts &amp; Physics force</li>
-              <li>Trace Dijkstra Shortest Path, use Laser Pointer &amp; export</li>
+            <ul className="space-y-1 text-[11.5px] pl-5 list-disc text-[var(--text-primary)]">
+              <li>Multi-tabs, smart input formats, 1-click Copy &amp; Notes / Floating Text</li>
+              <li>0/1-Indexing, 6 Auto-Layouts, Force Physics &amp; Node/Edge Tracer Inspector</li>
+              <li>17+ CP Algorithms, Presets, Whiteboard Ink / Laser, Locks &amp; 8 Themes</li>
             </ul>
           </div>
         </div>
 
         <div
           className={`px-6 py-4 border-t flex flex-wrap items-center justify-between gap-2.5 ${
-            isLight ? 'bg-[#C5CBD3] border-[#8E97A4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#f2f2f2] border-[#cfcfd4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           <button
@@ -614,9 +768,9 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             onClick={() => onDismissTour(false)}
             className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
               isLight
-                ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-            }`}
+                ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+            } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
           >
             Skip for Now
           </button>
@@ -625,11 +779,11 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             type="button"
             autoFocus
             onClick={onStartTour}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
+            className={`px-4 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 ${
               isLight
-                ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]'
-                : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)] shadow-md'
-            }`}
+                ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+            } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
           >
             <Sparkles size={14} aria-hidden="true" />
             <span>Begin Virtual Tour</span>
@@ -644,13 +798,10 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
   if (phase === 'welcome') return createPortal(welcomeModal, document.body);
 
   // Active Spotlight + Classical Interactive Card
-  const spotlightBorderColor = isLight ? '#2563eb' : theme === 'black' ? '#38bdf8' : '#c79d63';
-  const scrimRgba = isLight ? 'rgba(15, 23, 42, 0.52)' : theme === 'black' ? 'rgba(0, 0, 0, 0.78)' : 'rgba(8, 8, 7, 0.68)';
-  const spotlightGlowRgba = isLight
-    ? 'rgba(37, 99, 235, 0.25)'
-    : theme === 'black'
-    ? 'rgba(56, 189, 248, 0.28)'
-    : 'rgba(199, 157, 99, 0.28)';
+  const themeMeta = getThemeMeta(theme);
+  const spotlightBorderColor = themeMeta.spotlightBorder;
+  const scrimRgba = themeMeta.scrimRgba;
+  const spotlightGlowRgba = themeMeta.spotlightGlowRgba;
   const isLastStep = safeIndex === TOUR_STEPS.length - 1;
 
   return createPortal(
@@ -721,34 +872,30 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
           transition: 'left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1)',
           ...cardPosStyle,
         }}
-        className={`tour-card-transition pointer-events-auto rounded-2xl border overflow-y-auto max-h-[calc(100vh-20px)] ${
+        className={`tour-card-transition pointer-events-auto rounded-2xl border overflow-y-auto max-h-[calc(100vh-20px)] text-[var(--text-primary)] ${
           isLight
-            ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
-            : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)] shadow-[0_24px_64px_rgba(0,0,0,0.82)]'
+            ? 'bg-[#f2f2f2] border-[#cfcfd4] shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
+            : 'bg-[var(--bg-surface)] border-[var(--border-color)] shadow-[0_24px_64px_rgba(0,0,0,0.82)]'
         }`}
       >
         {/* Top Classical Step Header */}
         <div
           className={`px-4 py-3 border-b flex items-center justify-between gap-2 ${
-            isLight ? 'bg-[#C5CBD3] border-[#8E97A4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#f2f2f2] border-[#cfcfd4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span
-              className={`text-[10px] font-mono uppercase tracking-[0.14em] font-bold truncate ${
-                isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'
-              }`}
-            >
+            <span className="text-[10px] font-mono uppercase tracking-[0.14em] font-bold truncate text-[var(--text-primary)]">
               {currentStep.eyebrow}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className={`text-[10.5px] font-mono px-2 py-0.5 rounded border ${
+              className={`text-[10.5px] font-mono px-2 py-0.5 rounded border text-[var(--text-primary)] ${
                 isLight
-                  ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]'
-                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
+                  ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
               }`}
             >
               {String(safeIndex + 1).padStart(2, '0')} / {String(TOUR_STEPS.length).padStart(2, '0')}
@@ -758,11 +905,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               onClick={() => onDismissTour(false)}
               aria-label="Close virtual tour"
               title="Exit Tour (Esc)"
-              className={`p-1 rounded-md transition-colors cursor-pointer ${
-                isLight
-                  ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-              }`}
+              className="p-1 rounded-md bg-transparent transition-colors cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
             >
               <X size={14} />
             </button>
@@ -770,7 +913,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         </div>
 
         {/* Fine Hairline Step Progress Bar */}
-        <div className={`h-[2px] w-full ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-subtle)]'}`}>
+        <div className={`h-[2px] w-full ${isLight ? 'bg-[#cfcfd4]' : 'bg-[var(--border-subtle)]'}`}>
           <div
             className={`h-full transition-all duration-300 ${
               isLight ? 'bg-[#1D4ED8]' : 'bg-[var(--color-accent)]'
@@ -782,22 +925,36 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         {/* Feature Description & Interactive Activity Box */}
         <div className="p-4 space-y-3">
           <div>
-            <h2 className={`text-sm font-bold tracking-tight ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>
-              {currentStep.title}
-            </h2>
-            <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-[#334155]' : 'text-[var(--text-secondary)]'}`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
+                {currentStep.title}
+              </h2>
+              {currentStep.shortcut && (
+                <kbd
+                  className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold shrink-0 text-[var(--text-primary)] ${
+                    isLight ? 'bg-[#e6e6e8] border-[#cfcfd4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                  }`}
+                >
+                  {currentStep.shortcut}
+                </kbd>
+              )}
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-primary)]">
               {currentStep.description}
             </p>
+            {currentStep.highlights.length > 0 && (
+              <ul className="mt-2 space-y-1 text-[11px] leading-snug pl-4 list-disc text-[var(--text-primary)]">
+                {currentStep.highlights.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div
             className={`rounded-xl border p-3 space-y-2.5 ${
-              isCompleted
-                ? isLight
-                  ? 'bg-[#9DBDF0]/60 border-[#5E8FE0]'
-                  : 'bg-[var(--badge-ok-bg)]/60 border-[var(--badge-ok-border)]'
-                : isLight
-                ? 'bg-[#AAB1BC] border-[#8E97A4]'
+              isLight
+                ? 'bg-[#e6e6e8] border-[#cfcfd4]'
                 : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}
           >
@@ -805,12 +962,8 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               <span
                 className={`text-[11px] leading-snug ${
                   isCompleted
-                    ? isLight
-                      ? 'text-[#1D4ED8] font-medium'
-                      : 'text-[var(--badge-ok-text)] font-medium'
-                    : isLight
-                    ? 'text-[#2D3644]'
-                    : 'text-[var(--text-secondary)]'
+                    ? 'text-[var(--ui-text-active)] font-medium'
+                    : 'text-[var(--text-primary)]'
                 }`}
               >
                 {isCompleted ? 'Activity completed — nicely done! Try modifying again or advance.' : currentStep.hint}
@@ -818,7 +971,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
               {isCompleted && (
                 <CheckCircle2
                   size={15}
-                  className={`${isLight ? 'text-[#1D4ED8]' : 'text-[#34d399]'} shrink-0 mt-0.5`}
+                  className="text-[var(--ui-text-active)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
               )}
@@ -827,14 +980,14 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             <button
               type="button"
               onClick={handleRunStepActivity}
-              className={`w-full py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
+              className={`w-full py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98] ${
+                isLight
+                  ? 'bg-[#f2f2f2] border-[#cfcfd4]'
+                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              } ${
                 isCompleted
-                  ? isLight
-                    ? 'bg-[#C5CBD3] border-[#1D4ED8] text-[#1D4ED8] hover:bg-[#9DBDF0]'
-                    : 'bg-[var(--action-primary)] border-[var(--action-primary-border)] text-[var(--text-primary)] hover:bg-[var(--action-primary-hover)]'
-                  : isLight
-                  ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] hover:bg-[#8EB2EC]'
-                  : 'bg-[var(--accent-soft-bg)] border-[var(--color-accent)]/50 text-[var(--accent-soft-text)] hover:brightness-115'
+                  ? 'text-[var(--ui-text-active)]'
+                  : 'text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]'
               }`}
             >
               <Play size={12} className="fill-current" aria-hidden="true" />
@@ -846,7 +999,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         {/* Footer Controls */}
         <div
           className={`px-4 py-2.5 border-t flex items-center justify-between gap-2 ${
-            isLight ? 'bg-[#C5CBD3] border-[#8E97A4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+            isLight ? 'bg-[#f2f2f2] border-[#cfcfd4]' : 'bg-[var(--bg-main)] border-[var(--border-color)]'
           }`}
         >
           {/* Step dots */}
@@ -866,7 +1019,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                       ? 'w-1.5 bg-[#93C5FD]'
                       : 'w-1.5 bg-[#34d399]'
                     : isLight
-                    ? 'w-1.5 bg-[#9199A6] hover:bg-[#2D3644]'
+                    ? 'w-1.5 bg-[#c4c4c9] hover:bg-[#52525b]'
                     : 'w-1.5 bg-[var(--border-color)] hover:bg-[var(--text-disabled)]'
                 }`}
                 title={`Jump to Step ${idx + 1}: ${st.title}`}
@@ -881,9 +1034,9 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                 onClick={() => onStepChange(safeIndex - 1)}
                 className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
                   isLight
-                    ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
-                }`}
+                    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+                } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
               >
                 <ArrowLeft size={12} aria-hidden="true" />
                 <span>Back</span>
@@ -896,11 +1049,11 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
                 if (isLastStep) onDismissTour(true);
                 else onStepChange(safeIndex + 1);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
+              className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 ${
                 isLight
-                  ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#E2E8F0]'
-                  : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-[var(--color-accent-ink)] shadow-sm'
-              }`}
+                  ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              } text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]`}
             >
               <span>{isLastStep ? 'Finish Tour' : 'Next'}</span>
               {!isLastStep && <ArrowRight size={12} aria-hidden="true" />}

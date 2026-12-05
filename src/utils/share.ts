@@ -1,3 +1,4 @@
+import { isValidThemeMode } from './themes';
 import { GraphData, GraphSettings, GraphNode, GraphEdge, GraphNote, GraphTextItem, GraphStroke, InkColor, InkMode, NoteColor, CanvasTextAlign, ThemeMode } from '../types/graph';
 import { serializeGraphToCPInput, detectNodeType } from './parser';
 import { sanitizeInkColor } from './ink';
@@ -423,10 +424,9 @@ export async function parseGraphFromHash(hash: string): Promise<{
         .filter(st => st.points.length > 0)
     : [];
 
-  const parsedTheme: ThemeMode | undefined =
-    payload.theme === 'dark' || payload.theme === 'black' || payload.theme === 'light'
-      ? payload.theme
-      : undefined;
+  const parsedTheme: ThemeMode | undefined = isValidThemeMode(payload.theme)
+    ? payload.theme
+    : undefined;
 
   return {
     data,

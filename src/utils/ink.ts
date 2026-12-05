@@ -28,7 +28,7 @@ export function resolveInkStrokeWidth(mode: InkMode, size: InkSizePreset): numbe
 
 export function resolveInkStrokeColor(color: InkColor, theme: ThemeMode): string {
   const isLight = theme === 'light';
-  const isBlack = theme === 'black';
+  const isBlack = theme !== 'light' && theme !== 'dark';
   switch (color) {
     case 'ink':
       return isLight ? LIGHT_PAPER_INK_PALETTE.inkPrimary : isBlack ? '#f8fafc' : '#f0eee9';

@@ -31,6 +31,7 @@ import {
 import { CanvasTool, GraphSettings, LayoutMode, ThemeMode } from '../types/graph';
 import { BrandMark } from './BrandLogo';
 import { attachToolbarRovingFocusFallback } from '../utils/toolbarRovingFocus';
+import { THEME_CONFIGS, THEME_ORDER, getThemeMeta } from '../utils/themes';
 
 const LaserPointerIcon: React.FC<{ size?: number }> = ({ size = 13 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -40,13 +41,13 @@ const LaserPointerIcon: React.FC<{ size?: number }> = ({ size = 13 }) => (
   </svg>
 );
 
-const LAYOUT_OPTIONS: { id: LayoutMode; label: string; iconClass: string; lightIconClass: string; Icon: React.ComponentType<{ size?: number; className?: string }>; desc: string }[] = [
-  { id: 'force', label: 'Organic Force', Icon: Sparkles, iconClass: 'text-blue-400', lightIconClass: 'text-[#2D3644]', desc: 'Physics simulation' },
-  { id: 'tree', label: 'Hierarchical Tree', Icon: GitBranch, iconClass: 'text-emerald-400', lightIconClass: 'text-[#2D3644]', desc: 'Rooted tree layers' },
-  { id: 'dag', label: 'Topological DAG', Icon: Workflow, iconClass: 'text-indigo-400', lightIconClass: 'text-[#2D3644]', desc: 'Dependency hierarchy' },
-  { id: 'bipartite', label: 'Bipartite Columns', Icon: Columns, iconClass: 'text-amber-400', lightIconClass: 'text-[#2D3644]', desc: 'Two partitioned sets' },
-  { id: 'circular', label: 'Circular Ring', Icon: Circle, iconClass: 'text-purple-400', lightIconClass: 'text-[#2D3644]', desc: 'Radial chord ring' },
-  { id: 'grid', label: 'Grid Lattice', Icon: LayoutGrid, iconClass: 'text-cyan-400', lightIconClass: 'text-[#2D3644]', desc: 'Row-column matrix' },
+const LAYOUT_OPTIONS: { id: LayoutMode; label: string; Icon: React.ComponentType<{ size?: number; className?: string }>; desc: string }[] = [
+  { id: 'force', label: 'Organic Force', Icon: Sparkles, desc: 'Physics simulation' },
+  { id: 'tree', label: 'Hierarchical Tree', Icon: GitBranch, desc: 'Rooted tree layers' },
+  { id: 'dag', label: 'Topological DAG', Icon: Workflow, desc: 'Dependency hierarchy' },
+  { id: 'bipartite', label: 'Bipartite Columns', Icon: Columns, desc: 'Two partitioned sets' },
+  { id: 'circular', label: 'Circular Ring', Icon: Circle, desc: 'Radial chord ring' },
+  { id: 'grid', label: 'Grid Lattice', Icon: LayoutGrid, desc: 'Row-column matrix' },
 ];
 
 interface TopBarProps {
@@ -59,6 +60,8 @@ interface TopBarProps {
   onToggleIndexMode: () => void;
   onOpenShareModal?: () => void;
   onOpenShortcutsModal: () => void;
+  isShareOpen?: boolean;
+  isShortcutsOpen?: boolean;
   isInspectorOpen: boolean;
   onToggleInspector: () => void;
   tracerPosition?: 'right' | 'bottom';
@@ -67,6 +70,7 @@ interface TopBarProps {
   onOpenDownloadModal?: () => void;
   theme?: ThemeMode;
   onToggleTheme?: () => void;
+  onSelectTheme?: (theme: ThemeMode) => void;
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
@@ -86,6 +90,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleIndexMode,
   onOpenShareModal,
   onOpenShortcutsModal,
+  isShareOpen = false,
+  isShortcutsOpen = false,
   isInspectorOpen,
   onToggleInspector,
   tracerPosition = 'right',
@@ -94,6 +100,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenDownloadModal,
   theme = 'dark',
   onToggleTheme,
+  onSelectTheme,
   canUndo = false,
   canRedo = false,
   onUndo,
@@ -102,18 +109,26 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleLeftPanel,
   onStartTour,
 }) => {
-  const isLight = theme === 'light';
-  const layoutUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const layoutTriggerId = `layout-trigger-${layoutUid}`;
-  const layoutMenuId = `layout-menu-${layoutUid}`;
-  const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
+  const themeMeta = getThemeMeta(theme);
+  const isLight = themeMeta.isLight;
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const layoutTriggerId = `layout-trigger-${uid}`;
+  const layoutMenuId = `layout-menu-${uid}`;
+  const themeTriggerId = `theme-trigger-${uid}`;
+  const themeMenuId = `theme-menu-${uid}`;
+  const [openDropdown, setOpenDropdown] = useState<'layout' | 'theme' | null>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top?: number; bottom?: number; left: number; maxHeight: number } | null>(null);
   const [scrollCue, setScrollCue] = useState<{ left: boolean; right: boolean }>({ left: false, right: false });
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
+  const themeTriggerRef = useRef<HTMLButtonElement>(null);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const focusFirstMenuItemRef = useRef(false);
+
+  const isLayoutDropdownOpen = openDropdown === 'layout';
+  const isThemeDropdownOpen = openDropdown === 'theme';
 
   const updateScrollCue = useCallback(() => {
     const el = headerRef.current;
@@ -135,50 +150,55 @@ export const TopBar: React.FC<TopBarProps> = ({
     };
   }, [updateScrollCue]);
 
-  const updateDropdownPos = useCallback(() => {
-    if (triggerButtonRef.current) {
-      const rect = triggerButtonRef.current.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.visualViewport?.height || window.innerHeight;
-      const menuWidth = Math.min(224, vw - 16);
-      const estMenuHeight = 290;
-      let left = rect.left;
-      if (left + menuWidth > vw - 8) {
-        left = vw - menuWidth - 8;
-      }
-      if (left < 8) left = 8;
+  const computePopoverPosition = useCallback((triggerEl: HTMLButtonElement | null, maxMenuWidth: number, estMenuHeight: number) => {
+    if (!triggerEl) return;
+    const rect = triggerEl.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.visualViewport?.height || window.innerHeight;
+    const menuWidth = Math.min(maxMenuWidth, vw - 16);
+    let left = rect.left;
+    if (left + menuWidth > vw - 8) {
+      left = vw - menuWidth - 8;
+    }
+    if (left < 8) left = 8;
 
-      const spaceBelow = vh - rect.bottom - 12;
-      const spaceAbove = rect.top - 12;
-      if (spaceBelow < estMenuHeight && spaceAbove > spaceBelow) {
-        setDropdownPos({
-          bottom: vh - rect.top + 6,
-          left,
-          maxHeight: Math.max(160, spaceAbove),
-        });
-      } else {
-        setDropdownPos({
-          top: rect.bottom + 6,
-          left,
-          maxHeight: Math.max(180, spaceBelow),
-        });
-      }
+    const spaceBelow = vh - rect.bottom - 12;
+    const spaceAbove = rect.top - 12;
+    if (spaceBelow < estMenuHeight && spaceAbove > spaceBelow) {
+      setDropdownPos({
+        bottom: vh - rect.top + 6,
+        left,
+        maxHeight: Math.max(160, spaceAbove),
+      });
+    } else {
+      setDropdownPos({
+        top: rect.bottom + 6,
+        left,
+        maxHeight: Math.max(180, spaceBelow),
+      });
     }
   }, []);
 
-  const toggleDropdown = () => {
-    if (!isLayoutDropdownOpen) {
-      updateDropdownPos();
-      setIsLayoutDropdownOpen(true);
+  const toggleMenu = (kind: 'layout' | 'theme') => {
+    if (openDropdown !== kind) {
+      const triggerEl = kind === 'layout' ? triggerButtonRef.current : themeTriggerRef.current;
+      computePopoverPosition(
+        triggerEl,
+        kind === 'layout' ? 224 : 184,
+        kind === 'layout' ? 290 : 280
+      );
+      setOpenDropdown(kind);
     } else {
       focusFirstMenuItemRef.current = false;
-      setIsLayoutDropdownOpen(false);
+      setOpenDropdown(null);
     }
   };
 
   useEffect(() => {
-    if (!isLayoutDropdownOpen) return;
-    const menuEl = dropdownMenuRef.current;
+    if (!openDropdown) return;
+    const activeTriggerRef = openDropdown === 'layout' ? triggerButtonRef : themeTriggerRef;
+    const activeMenuRef = openDropdown === 'layout' ? dropdownMenuRef : themeMenuRef;
+    const menuEl = activeMenuRef.current;
 
     if (focusFirstMenuItemRef.current && menuEl) {
       focusFirstMenuItemRef.current = false;
@@ -195,39 +215,43 @@ export const TopBar: React.FC<TopBarProps> = ({
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
       if (
-        triggerButtonRef.current &&
-        !triggerButtonRef.current.contains(target) &&
-        dropdownMenuRef.current &&
-        !dropdownMenuRef.current.contains(target)
+        activeTriggerRef.current &&
+        !activeTriggerRef.current.contains(target) &&
+        activeMenuRef.current &&
+        !activeMenuRef.current.contains(target)
       ) {
-        setIsLayoutDropdownOpen(false);
+        setOpenDropdown(null);
       }
     };
     const handleResize = () => {
-      setIsLayoutDropdownOpen(false);
+      setOpenDropdown(null);
     };
     const handleScroll = (e: Event) => {
       const target = e.target as Node | null;
-      if (target && dropdownMenuRef.current && dropdownMenuRef.current.contains(target)) {
+      if (target && activeMenuRef.current && activeMenuRef.current.contains(target)) {
         return;
       }
       if (target && headerRef.current && headerRef.current.contains(target)) {
-        updateDropdownPos();
+        computePopoverPosition(
+          activeTriggerRef.current,
+          openDropdown === 'layout' ? 224 : 184,
+          openDropdown === 'layout' ? 290 : 280
+        );
         return;
       }
-      setIsLayoutDropdownOpen(false);
+      setOpenDropdown(null);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
-        setIsLayoutDropdownOpen(false);
-        triggerButtonRef.current?.focus();
+        setOpenDropdown(null);
+        activeTriggerRef.current?.focus();
         return;
       }
       if (e.key === 'Tab') {
-        setIsLayoutDropdownOpen(false);
+        setOpenDropdown(null);
         return;
       }
       if (!supportsNativeFocusGroup && menuEl && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
@@ -256,20 +280,118 @@ export const TopBar: React.FC<TopBarProps> = ({
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
     };
-  }, [isLayoutDropdownOpen, updateDropdownPos]);
+  }, [openDropdown, computePopoverPosition]);
 
   // Fallback roving tabindex + ArrowLeft/ArrowRight navigation when native focusgroup is unsupported
   useEffect(() => {
     return attachToolbarRovingFocusFallback(toolbarRef.current);
-  }, [isLeftPanelCollapsed, isInspectorOpen, activeTool, onToggleLeftPanel, onToggleTracerPosition, onOpenShareModal, onToggleTheme]);
+  }, [isLeftPanelCollapsed, isInspectorOpen, activeTool, onToggleLeftPanel, onToggleTracerPosition, onOpenShareModal, onToggleTheme, onSelectTheme]);
+
+  const surfaceBoxClass = isLight
+    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]';
+  const defaultTextHoverClass =
+    'text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]';
+  const activeTextClass =
+    'text-[var(--ui-text-active)] font-semibold';
 
   const activeLayout = LAYOUT_OPTIONS.find(l => l.id === settings.layout) || LAYOUT_OPTIONS[0];
+
+  const renderDropdownPortal = (params: {
+    menuRef: React.RefObject<HTMLDivElement | null>;
+    menuId: string;
+    triggerId: string;
+    title: string;
+    subtitle?: string;
+    maxWidth?: number;
+    groupLabel: string;
+    children: React.ReactNode;
+  }) => {
+    if (!dropdownPos) return null;
+    const widthPx = params.maxWidth ?? 224;
+    return createPortal(
+      <div
+        ref={params.menuRef}
+        id={params.menuId}
+        aria-labelledby={params.triggerId}
+        {...({ focusgroup: 'menu nomemory' } as Record<string, string>)}
+        style={{
+          position: 'fixed',
+          ...(dropdownPos.top !== undefined ? { top: `${dropdownPos.top}px` } : {}),
+          ...(dropdownPos.bottom !== undefined ? { bottom: `${dropdownPos.bottom}px` } : {}),
+          left: `${dropdownPos.left}px`,
+          width: `min(${widthPx}px, calc(100vw - 16px))`,
+          maxHeight: `${dropdownPos.maxHeight}px`,
+          zIndex: 9999,
+        }}
+        className={`backdrop-blur-xl border rounded-xl p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 pointer-events-auto overflow-y-auto overscroll-contain text-[var(--text-primary)] ${
+          isLight
+            ? 'bg-[#f2f2f2] border-[#cfcfd4] shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
+            : 'bg-[var(--bg-surface)]/98 border-[var(--border-color)] shadow-2xl'
+        }`}
+      >
+        <div
+          className={`px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] border-b mb-1 flex items-center justify-between text-[var(--text-primary)] ${
+            isLight ? 'border-[#cfcfd4]' : 'border-[var(--border-subtle)]'
+          }`}
+        >
+          <span>{params.title}</span>
+          {params.subtitle && (
+            <span className="text-[9px] font-normal tracking-normal text-[var(--text-muted)]">{params.subtitle}</span>
+          )}
+        </div>
+        <div role="group" aria-label={params.groupLabel} className="space-y-0.5">
+          {params.children}
+        </div>
+      </div>,
+      document.body
+    );
+  };
+
+  const renderMenuOption = (params: {
+    key: string;
+    isSelected: boolean;
+    leading: React.ReactNode;
+    label: string;
+    desc?: string;
+    onSelect: () => void;
+  }) => (
+    <button
+      key={params.key}
+      type="button"
+      role="menuitemradio"
+      aria-checked={params.isSelected}
+      onClick={params.onSelect}
+      className={`group w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
+        params.isSelected ? activeTextClass : defaultTextHoverClass
+      }`}
+    >
+      <div className="flex items-center gap-2.5 min-w-0">
+        {params.leading}
+        <div className="text-left min-w-0">
+          <div className="leading-tight truncate">{params.label}</div>
+          {params.desc && (
+            <div
+              className={`text-[9.5px] transition-colors ${
+                params.isSelected
+                  ? 'text-[var(--ui-text-active)] opacity-85'
+                  : 'text-[var(--text-muted)] group-hover:text-[var(--ui-text-active)]'
+              }`}
+            >
+              {params.desc}
+            </div>
+          )}
+        </div>
+      </div>
+      {params.isSelected && <Check size={13} aria-hidden="true" className="shrink-0 ml-2" />}
+    </button>
+  );
   return (
     <div className="relative shrink-0 z-30">
     <header
       ref={headerRef}
-      className={`min-h-13 border-b safe-x safe-top flex items-center justify-between select-none shrink-0 gap-1.5 sm:gap-2 relative transition-colors overflow-x-auto no-scrollbar scroll-smooth ${
-        isLight ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-primary)]'
+      className={`min-h-13 border-b safe-x safe-top flex items-center justify-between select-none shrink-0 gap-1.5 sm:gap-2 relative transition-colors overflow-x-auto no-scrollbar scroll-smooth text-[var(--text-primary)] ${
+        isLight ? 'bg-[#f2f2f2] border-[#cfcfd4]' : 'bg-[var(--bg-surface)] border-[var(--border-color)]'
       }`}
     >
       <h1 className="sr-only">Graph Editor — Online Node &amp; Edge Graph Visualizer</h1>
@@ -282,14 +404,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             onClick={onToggleLeftPanel}
             aria-label="Toggle editor and algorithm panel"
             aria-expanded={!isLeftPanelCollapsed}
-            className={`sm:hidden flex items-center justify-center min-h-8 min-w-8 rounded-lg border transition-colors cursor-pointer toolbar-focus toolbar-hit shrink-0 ${
-              !isLeftPanelCollapsed
-                ? isLight
-                  ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8]'
-                  : 'bg-blue-600 text-white border-blue-500 shadow-xs'
-                : isLight
-                ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+            className={`sm:hidden flex items-center justify-center min-h-8 min-w-8 rounded-lg border transition-colors cursor-pointer toolbar-focus toolbar-hit shrink-0 ${surfaceBoxClass} ${
+              !isLeftPanelCollapsed ? activeTextClass : defaultTextHoverClass
             }`}
             title={!isLeftPanelCollapsed ? 'Close Editor Panel' : 'Open Editor & Algorithms'}
           >
@@ -306,27 +422,20 @@ export const TopBar: React.FC<TopBarProps> = ({
               onGoHome?.();
             }
           }}
-          className={`flex items-center gap-1.5 sm:gap-2 min-h-8 toolbar-focus rounded-lg shrink-0 ${onGoHome ? 'cursor-pointer hover:opacity-85 transition-opacity' : ''}`}
+          className={`group flex items-center gap-1.5 sm:gap-2 min-h-8 toolbar-focus rounded-lg shrink-0 ${onGoHome ? 'cursor-pointer' : ''}`}
           title={onGoHome ? 'About CP Graph & Desktop Downloads' : 'CP Graph Editor'}
         >
           <span className="sr-only">About CP Graph Visualizer &amp; Editor</span>
           <BrandMark size={32} className={`${isLight ? '' : 'shadow-md shadow-black/25'} rounded-lg`} />
-          <div className="flex items-center gap-1.5">
-            <span className={`font-bold text-sm tracking-tight font-sans hidden sm:inline leading-none ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>CP Graph</span>
-            <span className={`text-[9.5px] leading-none border font-mono font-medium px-1.5 py-1 rounded hidden md:inline ${
-              isLight
-                ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#5E8FE0]'
-                : 'bg-[var(--accent-soft-bg)] text-[var(--color-accent-strong)] border-[var(--color-accent)]/35'
-            }`}>
-              PRO
-            </span>
-          </div>
+          <span className="font-bold text-sm tracking-tight font-sans hidden sm:inline leading-none transition-colors text-[var(--text-primary)] group-hover:text-[var(--ui-text-active)]">
+            CP Graph
+          </span>
         </a>
 
         <span
           role="separator"
           aria-orientation="vertical"
-          className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-color)]'}`}
+          className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#cfcfd4]' : 'bg-[var(--border-color)]'}`}
         />
       </div>
 
@@ -346,7 +455,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             role="group"
             aria-label="Canvas pointer mode"
             className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border transition-colors shrink-0 ${
-              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#e6e6e8] border-[#cfcfd4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}
           >
             <button
@@ -354,14 +463,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-pressed={activeTool === 'select'}
               aria-label="Move tool"
               onClick={() => onSelectTool('select')}
-              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium border transition-all cursor-pointer toolbar-focus ${
-                activeTool === 'select'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] font-semibold shadow-sm'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
+                activeTool === 'select' ? activeTextClass : defaultTextHoverClass
               }`}
               title="Move & Drag Nodes (V)"
             >
@@ -374,14 +477,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-pressed={activeTool === 'lasso'}
               aria-label="Lasso selection tool"
               onClick={() => onSelectTool('lasso')}
-              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium border transition-all cursor-pointer toolbar-focus ${
-                activeTool === 'lasso'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] shadow-sm font-semibold'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
+                activeTool === 'lasso' ? activeTextClass : defaultTextHoverClass
               }`}
               title="Lasso Select Nodes & Edges (L or Shift+Drag)"
             >
@@ -394,14 +491,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-pressed={activeTool === 'pen' || activeTool === 'eraser'}
               aria-label="Pen drawing tool"
               onClick={() => onSelectTool(activeTool === 'pen' || activeTool === 'eraser' ? 'select' : 'pen')}
-              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium border transition-all cursor-pointer toolbar-focus ${
-                activeTool === 'pen' || activeTool === 'eraser'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-[var(--color-accent)] border-transparent text-[var(--color-accent-ink)] shadow-sm font-semibold'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
+                activeTool === 'pen' || activeTool === 'eraser' ? activeTextClass : defaultTextHoverClass
               }`}
               title="Whiteboard Pen, Highlighter & Eraser (P)"
             >
@@ -414,14 +505,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-pressed={activeTool === 'laser'}
               aria-label="Laser pointer tool"
               onClick={() => onSelectTool(activeTool === 'laser' ? 'select' : 'laser')}
-              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium border transition-all cursor-pointer toolbar-focus ${
-                activeTool === 'laser'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-rose-600 border-transparent text-white shadow-sm font-semibold'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2 rounded-[5px] text-xs leading-none font-medium border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
+                activeTool === 'laser' ? activeTextClass : defaultTextHoverClass
               }`}
               title="Laser Pointer (K) — draws like a pen, vanishes 3s after release"
             >
@@ -435,21 +520,19 @@ export const TopBar: React.FC<TopBarProps> = ({
             role="group"
             aria-label="History controls"
             className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border transition-colors shrink-0 ${
-              isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+              isLight ? 'bg-[#e6e6e8] border-[#cfcfd4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
             }`}
           >
             <button
               type="button"
               onClick={() => canUndo && onUndo?.()}
               aria-disabled={!canUndo}
-              className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] text-xs font-medium transition-all toolbar-focus toolbar-hit ${
+              className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] text-xs font-medium bg-transparent transition-colors toolbar-focus toolbar-hit ${
                 !canUndo
                   ? isLight
                     ? 'text-[#2D3644] cursor-not-allowed opacity-50'
                     : 'text-[var(--text-disabled)] cursor-not-allowed opacity-45'
-                  : isLight
-                  ? 'text-[#111318] hover:bg-[#9DA5B1] cursor-pointer active:scale-95'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer active:scale-95'
+                  : `${defaultTextHoverClass} cursor-pointer active:scale-95`
               }`}
               title="Undo (Ctrl+Z)"
               aria-label="Undo"
@@ -461,14 +544,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               onClick={() => canRedo && onRedo?.()}
               aria-disabled={!canRedo}
-              className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] text-xs font-medium transition-all toolbar-focus toolbar-hit ${
+              className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] text-xs font-medium bg-transparent transition-colors toolbar-focus toolbar-hit ${
                 !canRedo
                   ? isLight
                     ? 'text-[#2D3644] cursor-not-allowed opacity-50'
                     : 'text-[var(--text-disabled)] cursor-not-allowed opacity-45'
-                  : isLight
-                  ? 'text-[#111318] hover:bg-[#9DA5B1] cursor-pointer active:scale-95'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer active:scale-95'
+                  : `${defaultTextHoverClass} cursor-pointer active:scale-95`
               }`}
               title="Redo (Ctrl+Y or Ctrl+Shift+Z)"
               aria-label="Redo"
@@ -486,14 +567,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={settings.isZeroIndexed}
               onClick={onToggleIndexMode}
-              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-mono font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                settings.isZeroIndexed
-                  ? isLight
-                    ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] font-semibold'
-                    : 'bg-purple-950/40 border-purple-500/40 text-purple-300'
-                  : isLight
-                  ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-mono font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${surfaceBoxClass} ${
+                settings.isZeroIndexed ? activeTextClass : defaultTextHoverClass
               }`}
               title="Toggle 0-indexed / 1-indexed"
             >
@@ -507,14 +582,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={settings.isDirected}
               onClick={() => onUpdateSettings({ isDirected: !settings.isDirected })}
-              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                settings.isDirected
-                  ? isLight
-                    ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] font-semibold'
-                    : 'bg-[var(--accent-soft-bg)] border-[var(--color-accent)]/55 text-[var(--accent-soft-text)]'
-                  : isLight
-                  ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${surfaceBoxClass} ${
+                settings.isDirected ? activeTextClass : defaultTextHoverClass
               }`}
               title="Toggle Directed / Undirected (D)"
             >
@@ -528,14 +597,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={settings.isWeighted}
               onClick={() => onUpdateSettings({ isWeighted: !settings.isWeighted })}
-              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                settings.isWeighted
-                  ? isLight
-                    ? 'bg-[#9DBDF0] border-[#1D4ED8] text-[#1D4ED8] font-semibold'
-                    : 'bg-[var(--badge-ok-bg)] border-[var(--badge-ok-border)] text-[var(--badge-ok-text)]'
-                  : isLight
-                  ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-8 flex items-center justify-center gap-1 px-2 sm:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${surfaceBoxClass} ${
+                settings.isWeighted ? activeTextClass : defaultTextHoverClass
               }`}
               title="Toggle Edge Weights (W)"
             >
@@ -550,14 +613,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                 ref={triggerButtonRef}
                 id={layoutTriggerId}
                 type="button"
-                onClick={toggleDropdown}
+                onClick={() => toggleMenu('layout')}
                 onKeyDown={e => {
                   if (e.key === 'ArrowDown') {
                     e.preventDefault();
                     focusFirstMenuItemRef.current = true;
                     if (!isLayoutDropdownOpen) {
-                      updateDropdownPos();
-                      setIsLayoutDropdownOpen(true);
+                      computePopoverPosition(triggerButtonRef.current, 224, 290);
+                      setOpenDropdown('layout');
                     } else {
                       dropdownMenuRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
                     }
@@ -566,147 +629,146 @@ export const TopBar: React.FC<TopBarProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isLayoutDropdownOpen}
                 aria-controls={isLayoutDropdownOpen ? layoutMenuId : undefined}
-                className={`min-h-8 flex items-center justify-center gap-1 text-xs leading-none font-medium rounded-lg border px-2 sm:px-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                  isLight
-                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] text-[#111318] border-[#8E97A4]'
-                    : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--text-disabled)] shadow-sm'
+                className={`min-h-8 flex items-center justify-center gap-1 text-xs leading-none font-medium rounded-lg border px-2 sm:px-2.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${surfaceBoxClass} ${
+                  isLayoutDropdownOpen ? activeTextClass : defaultTextHoverClass
                 }`}
                 title="Auto-organize graph layout"
               >
                 <span aria-hidden="true" className="flex items-center">
-                  <activeLayout.Icon size={13} className={`${isLight ? activeLayout.lightIconClass : activeLayout.iconClass} shrink-0`} />
+                  <activeLayout.Icon size={13} className="shrink-0" />
                 </span>
                 <span className="max-w-[70px] sm:max-w-[88px] 2xl:max-w-none truncate">{activeLayout.label}</span>
                 <ChevronDown
                   size={11}
                   aria-hidden="true"
-                  className={`transition-transform shrink-0 ${isLayoutDropdownOpen ? (isLight ? 'rotate-180 text-[#1D4ED8]' : 'rotate-180 text-[var(--color-accent)]') : isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'}`}
+                  className={`transition-transform shrink-0 ${isLayoutDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 
-              {isLayoutDropdownOpen && dropdownPos && createPortal(
-                <div
-                  ref={dropdownMenuRef}
-                  id={layoutMenuId}
-                  aria-labelledby={layoutTriggerId}
-                  {...({ focusgroup: 'menu nomemory' } as Record<string, string>)}
-                  style={{
-                    position: 'fixed',
-                    ...(dropdownPos.top !== undefined ? { top: `${dropdownPos.top}px` } : {}),
-                    ...(dropdownPos.bottom !== undefined ? { bottom: `${dropdownPos.bottom}px` } : {}),
-                    left: `${dropdownPos.left}px`,
-                    width: 'min(224px, calc(100vw - 16px))',
-                    maxHeight: `${dropdownPos.maxHeight}px`,
-                    zIndex: 9999,
-                  }}
-                  className={`backdrop-blur-xl border rounded-xl p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 pointer-events-auto overflow-y-auto overscroll-contain ${
-                    isLight
-                      ? 'bg-[#C5CBD3] border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
-                      : 'bg-[var(--bg-surface)]/98 border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
-                  }`}
-                >
-                  <div className={`px-2 py-1 text-[10px] font-semibold uppercase tracking-wider border-b mb-1 flex items-center justify-between ${
-                    isLight ? 'text-[#2D3644] border-[#8E97A4]' : 'text-[var(--color-accent)] border-[var(--border-subtle)]'
-                  }`}>
-                    <span>Graph Layouts</span>
-                    <span className={`text-[9px] font-normal ${isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'}`}>Auto-arrange</span>
-                  </div>
-                  <div role="group" aria-label="Graph layout options" className="space-y-0.5">
-                    {LAYOUT_OPTIONS.map(opt => {
-                      const isSelected = settings.layout === opt.id;
-                      const OptIcon = opt.Icon;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          role="menuitemradio"
-                          aria-checked={isSelected}
-                          onClick={() => {
-                            onApplyLayout(opt.id);
-                            setIsLayoutDropdownOpen(false);
-                            triggerButtonRef.current?.focus();
-                          }}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer toolbar-focus ${
-                            isSelected
-                              ? isLight
-                                ? 'bg-[#9DBDF0] text-[#1D4ED8] font-semibold border border-[#1D4ED8]'
-                                : 'bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)] font-semibold border border-[var(--color-accent)]/45'
-                              : isLight
-                              ? 'text-[#111318] hover:bg-[#AAB1BC] border border-transparent'
-                              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-transparent'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <OptIcon
-                              size={13}
-                              className={`${isLight ? (isSelected ? 'text-[#1D4ED8]' : opt.lightIconClass) : opt.iconClass} shrink-0`}
-                            />
-                            <div className="text-left">
-                              <div className="leading-tight">{opt.label}</div>
-                              <div className={`text-[9.5px] ${isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'}`}>{opt.desc}</div>
-                            </div>
-                          </div>
-                          {isSelected && <Check size={13} aria-hidden="true" className={`${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} shrink-0 ml-1`} />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>,
-                document.body
-              )}
+              {isLayoutDropdownOpen && renderDropdownPortal({
+                menuRef: dropdownMenuRef,
+                menuId: layoutMenuId,
+                triggerId: layoutTriggerId,
+                title: 'Graph Layouts',
+                subtitle: 'Auto-arrange',
+                groupLabel: 'Graph layout options',
+                children: LAYOUT_OPTIONS.map(opt => {
+                  const OptIcon = opt.Icon;
+                  return renderMenuOption({
+                    key: opt.id,
+                    isSelected: settings.layout === opt.id,
+                    leading: <OptIcon size={13} className="shrink-0" />,
+                    label: opt.label,
+                    desc: opt.desc,
+                    onSelect: () => {
+                      onApplyLayout(opt.id);
+                      setOpenDropdown(null);
+                      triggerButtonRef.current?.focus();
+                    },
+                  });
+                }),
+              })}
             </div>
 
-            {/* Theme Switcher: Charcoal Dark, Dark Black OLED & Soft Off-White */}
-            {onToggleTheme && (
-              <button
-                data-tour="theme-toggle"
-                type="button"
-                aria-pressed={theme !== 'dark'}
-                onClick={onToggleTheme}
-                aria-label={
-                  theme === 'dark'
-                    ? 'Theme: Charcoal Studio. Switch to Dark Black OLED theme'
-                    : theme === 'black'
-                    ? 'Theme: Dark Black OLED. Switch to Soft White theme'
-                    : 'Theme: Soft Off-White. Switch to Charcoal Studio theme'
-                }
-                className={`min-h-8 min-w-8 flex items-center justify-center gap-1.5 px-2 2xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                  isLight
-                    ? 'bg-[#AAB1BC] hover:bg-[#9DA5B1] border-[#8E97A4] text-[#111318]'
-                    : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] border-[var(--border-color)] text-[var(--text-primary)] shadow-2xs'
-                }`}
-                title={
-                  theme === 'dark'
-                    ? 'Theme: Charcoal Studio (Click for Dark Black OLED)'
-                    : theme === 'black'
-                    ? 'Theme: Dark Black OLED (Click for Paper & Ink Light)'
-                    : 'Theme: Paper & Ink White (Click for Charcoal Studio)'
-                }
-              >
-                {theme === 'light' ? (
-                  <>
-                    <Sun size={13} className="text-[#1D4ED8] shrink-0" aria-hidden="true" />
-                    <span className="hidden 2xl:inline font-medium">Soft White</span>
-                  </>
-                ) : theme === 'black' ? (
-                  <>
-                    <Moon size={13} className="text-sky-400 fill-sky-400/25 shrink-0" aria-hidden="true" />
-                    <span className="hidden 2xl:inline font-medium">Dark Black</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon size={13} className="text-[var(--color-accent)] shrink-0" aria-hidden="true" />
-                    <span className="hidden 2xl:inline font-medium">Charcoal</span>
-                  </>
-                )}
-              </button>
+            {/* Theme Selector Dropdown: Dark, Dark Black, Matt Black, Jet Black, Black, Onyx & Soft White */}
+            {(onSelectTheme || onToggleTheme) && (
+              <div className="relative flex items-center">
+                <button
+                  ref={themeTriggerRef}
+                  id={themeTriggerId}
+                  data-tour="theme-toggle"
+                  type="button"
+                  onClick={() => (onSelectTheme ? toggleMenu('theme') : onToggleTheme?.())}
+                  onKeyDown={e => {
+                    if (onSelectTheme && e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      focusFirstMenuItemRef.current = true;
+                      if (!isThemeDropdownOpen) {
+                        computePopoverPosition(themeTriggerRef.current, 184, 280);
+                        setOpenDropdown('theme');
+                      } else {
+                        themeMenuRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+                      }
+                    }
+                  }}
+                  aria-haspopup={onSelectTheme ? 'menu' : undefined}
+                  aria-expanded={onSelectTheme ? isThemeDropdownOpen : undefined}
+                  aria-controls={onSelectTheme && isThemeDropdownOpen ? themeMenuId : undefined}
+                  aria-label={`Theme: ${themeMeta.label} (${themeMeta.hex}). Select theme`}
+                  className={`min-h-8 min-w-8 flex items-center justify-center gap-1.5 px-2 2xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${surfaceBoxClass} ${
+                    isThemeDropdownOpen ? activeTextClass : defaultTextHoverClass
+                  }`}
+                  title={`Theme: ${themeMeta.label} (${themeMeta.hex})`}
+                >
+                  {themeMeta.isLight ? (
+                    <Sun size={13} className="shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Moon size={13} className="shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="hidden 2xl:inline font-medium">{themeMeta.label}</span>
+                  {onSelectTheme && (
+                    <ChevronDown
+                      size={11}
+                      aria-hidden="true"
+                      className={`transition-transform shrink-0 ${isThemeDropdownOpen ? 'rotate-180' : ''}`}
+                    />
+                  )}
+                </button>
+
+                {onSelectTheme && isThemeDropdownOpen && renderDropdownPortal({
+                  menuRef: themeMenuRef,
+                  menuId: themeMenuId,
+                  triggerId: themeTriggerId,
+                  title: 'Theme',
+                  maxWidth: 184,
+                  groupLabel: 'Theme options',
+                  children: THEME_ORDER.map(id => {
+                    const opt = THEME_CONFIGS[id];
+                    const isSelected = theme === opt.id;
+                    return (
+                      <React.Fragment key={opt.id}>
+                        {opt.id === 'light' && (
+                          <div
+                            role="separator"
+                            className={`my-1 border-t ${isLight ? 'border-[#cfcfd4]' : 'border-[var(--border-subtle)]'}`}
+                          />
+                        )}
+                        {renderMenuOption({
+                          key: opt.id,
+                          isSelected,
+                          leading: (
+                            <span
+                              className="w-3 h-3 rounded-full shrink-0 border transition-colors"
+                              style={{
+                                backgroundColor: opt.hex,
+                                borderColor: isSelected
+                                  ? 'var(--ui-text-active)'
+                                  : isLight
+                                  ? 'rgba(0, 0, 0, 0.22)'
+                                  : 'rgba(255, 255, 255, 0.24)',
+                              }}
+                              aria-hidden="true"
+                            />
+                          ),
+                          label: opt.label,
+                          onSelect: () => {
+                            onSelectTheme(opt.id);
+                            setOpenDropdown(null);
+                            themeTriggerRef.current?.focus();
+                          },
+                        })}
+                      </React.Fragment>
+                    );
+                  }),
+                })}
+              </div>
             )}
           </div>
 
           <span
             role="separator"
             aria-orientation="vertical"
-            className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#9DA5B1]' : 'bg-[var(--border-color)]'}`}
+            className={`w-[1px] h-5 shrink-0 hidden sm:block ${isLight ? 'bg-[#cfcfd4]' : 'bg-[var(--border-color)]'}`}
           />
 
           <div data-tour="actions-cluster" role="group" aria-label="Share and inspector controls" className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -716,10 +778,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 type="button"
                 onClick={onOpenShareModal}
                 aria-label="Share graph link"
-                className={`min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-all border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${
-                  isLight
-                    ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] border-[#5E8FE0] text-[#1D4ED8]'
-                    : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-hover)] border-[var(--border-color)] text-[var(--accent-soft-text)] shadow-xs'
+                className={`min-h-8 flex items-center justify-center gap-1.5 px-2 xl:px-2.5 rounded-lg text-xs leading-none font-medium transition-colors border cursor-pointer whitespace-nowrap shrink-0 toolbar-focus ${surfaceBoxClass} ${
+                  isShareOpen ? activeTextClass : defaultTextHoverClass
                 }`}
                 title="Share Graph via Compressed URL Link"
               >
@@ -731,11 +791,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onClearGraph}
-              className={`min-h-8 min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${
-                isLight
-                  ? 'border-[#8E97A4] bg-[#AAB1BC] text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2] hover:border-[#FECACA]'
-                  : 'border-[var(--clear-border)] bg-[var(--clear-bg)] text-[var(--clear-text)] hover:text-[var(--text-primary)] hover:bg-[var(--clear-hover-bg)] hover:border-[var(--color-accent)]/60'
-              }`}
+              className={`min-h-8 min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${surfaceBoxClass} ${defaultTextHoverClass}`}
               title="Clear Graph"
               aria-label="Clear Graph"
             >
@@ -745,22 +801,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             <div
               role="group"
               aria-label="Tracer panel controls"
-              className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border shrink-0 ${
-                isLight ? 'bg-[#AAB1BC] border-[#8E97A4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
-              }`}
+              className={`min-h-8 p-[3px] flex items-center gap-0.5 rounded-lg border shrink-0 ${surfaceBoxClass}`}
             >
               <button
                 type="button"
                 aria-pressed={isInspectorOpen}
                 onClick={onToggleInspector}
-                className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] border transition-colors cursor-pointer toolbar-focus ${
-                  isInspectorOpen
-                    ? isLight
-                      ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8]'
-                      : 'bg-[var(--color-accent)]/20 text-[var(--accent-soft-text)] border-[var(--color-accent)]/45'
-                    : isLight
-                    ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
+                  isInspectorOpen ? activeTextClass : defaultTextHoverClass
                 }`}
                 title={`Toggle Node Tracer (${tracerPosition === 'bottom' ? 'Bottom Dock' : 'Side Dock'})`}
                 aria-label="Toggle Node Tracer"
@@ -771,16 +819,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button
                   type="button"
                   onClick={onToggleTracerPosition}
-                  className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] border border-transparent transition-colors cursor-pointer toolbar-focus ${
-                    isLight ? 'text-[#1D4ED8] hover:bg-[#9DA5B1]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-                  }`}
+                  className={`min-h-[24px] min-w-[26px] flex items-center justify-center rounded-[5px] border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${defaultTextHoverClass}`}
                   title={`Switch Tracer to ${tracerPosition === 'bottom' ? 'Side Dock' : 'Bottom Dock'}`}
                   aria-label="Switch Tracer Position"
                 >
                   {tracerPosition === 'bottom' ? (
-                    <PanelBottom size={14} className={isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} aria-hidden="true" />
+                    <PanelBottom size={14} aria-hidden="true" />
                   ) : (
-                    <PanelRight size={14} className={isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} aria-hidden="true" />
+                    <PanelRight size={14} aria-hidden="true" />
                   )}
                 </button>
               )}
@@ -791,15 +837,11 @@ export const TopBar: React.FC<TopBarProps> = ({
                 type="button"
                 data-tour-replay="true"
                 onClick={onStartTour}
-                className={`min-h-8 flex items-center justify-center gap-1 px-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${
-                  isLight
-                    ? 'border-[#8E97A4] bg-[#AAB1BC] text-[#111318] hover:bg-[#9DA5B1]'
-                    : 'border-[var(--border-color)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-                }`}
+                className={`min-h-8 flex items-center justify-center gap-1 px-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${surfaceBoxClass} ${defaultTextHoverClass}`}
                 title="Take Interactive Guided Tour"
                 aria-label="Take interactive virtual tour"
               >
-                <Compass size={13} className={isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'} aria-hidden="true" />
+                <Compass size={13} aria-hidden="true" />
                 <span className="hidden xl:inline">Tour</span>
               </button>
             )}
@@ -807,10 +849,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onOpenShortcutsModal}
-              className={`min-h-8 min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${
-                isLight
-                  ? 'border-[#8E97A4] bg-[#AAB1BC] text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]'
-                  : 'border-[var(--border-color)] bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+              className={`min-h-8 min-w-8 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 toolbar-focus toolbar-hit ${surfaceBoxClass} ${
+                isShortcutsOpen ? activeTextClass : defaultTextHoverClass
               }`}
               title="Keyboard & Mouse Shortcuts"
               aria-label="Keyboard and touch shortcuts"
@@ -825,7 +865,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r to-transparent ${
-          isLight ? 'from-[#C5CBD3]/95' : 'from-[var(--bg-surface)]/95'
+          isLight ? 'from-[#f2f2f2]/95' : 'from-[var(--bg-surface)]/95'
         }`}
       />
     )}
@@ -833,7 +873,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l to-transparent ${
-          isLight ? 'from-[#C5CBD3]/95' : 'from-[var(--bg-surface)]/95'
+          isLight ? 'from-[#f2f2f2]/95' : 'from-[var(--bg-surface)]/95'
         }`}
       />
     )}

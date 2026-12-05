@@ -82,16 +82,16 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
   return (
     <div
       data-tour="algo-player"
-      className={`backdrop-blur-xl border rounded-2xl p-3 sm:p-4 lg:p-5 select-none w-full max-h-full overflow-y-auto overscroll-contain animate-slide-up ${
-      isLight ? 'bg-[#C5CBD3]/98 border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : 'bg-[var(--bg-surface)]/96 border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl'
+      className={`backdrop-blur-xl border rounded-2xl p-3 sm:p-4 lg:p-5 select-none w-full max-h-full overflow-y-auto overscroll-contain animate-slide-up text-[var(--text-primary)] ${
+      isLight ? 'bg-[#f2f2f2]/98 border-[#cfcfd4] shadow-[0_1px_3px_rgba(15,23,42,0.08)]' : 'bg-[var(--bg-surface)]/96 border-[var(--border-color)] shadow-2xl'
     }`}>
       {/* Top Header Row: Indicator Dot + Title + Step Badge | Speed + Close */}
-      <div className={`flex flex-wrap items-center justify-between gap-2 pb-2 border-b ${isLight ? 'border-[#8E97A4]' : 'border-[var(--border-color)]'}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-2 pb-2 border-b ${isLight ? 'border-[#cfcfd4]' : 'border-[var(--border-color)]'}`}>
         <div className="flex items-center gap-2 min-w-0">
           <span className={`w-2.5 h-2.5 rounded-full ${isLight ? 'bg-[#1D4ED8]' : 'bg-emerald-500'} shrink-0`} />
-          <h3 className={`font-bold text-xs sm:text-sm tracking-tight truncate font-sans ${isLight ? 'text-[#111318]' : 'text-[var(--text-primary)]'}`}>{currentStep.title}</h3>
-          <span className={`text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full font-mono font-medium shrink-0 ${
-            isLight ? 'bg-[#AAB1BC] border border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]'
+          <h3 className="font-bold text-xs sm:text-sm tracking-tight truncate font-sans text-[var(--text-primary)]">{currentStep.title}</h3>
+          <span className={`text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full font-mono font-medium shrink-0 text-[var(--text-primary)] ${
+            isLight ? 'bg-[#e6e6e8] border border-[#cfcfd4]' : 'bg-[var(--bg-surface-elevated)]'
           }`}>
             Step {currentStepIndex + 1} / {totalSteps}
           </span>
@@ -99,31 +99,29 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
           {/* Speed Selector Pill */}
-          <div className={`relative flex items-center border rounded-lg px-2 sm:px-2.5 py-1 text-xs ${
-            isLight ? 'bg-[#AAB1BC] border-[#8E97A4] text-[#111318]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)]'
+          <div className={`relative flex items-center border rounded-lg px-2 sm:px-2.5 py-1 text-xs text-[var(--text-primary)] ${
+            isLight ? 'bg-[#e6e6e8] border-[#cfcfd4]' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
           }`}>
-            <Gauge size={13} className={`mr-1 sm:mr-1.5 ${isLight ? 'text-[#1D4ED8]' : 'text-[var(--color-accent)]'}`} />
+            <Gauge size={13} className="mr-1 sm:mr-1.5" />
             <select
               value={speed}
               onChange={e => setSpeed(Number(e.target.value))}
               aria-label="Playback speed"
-              className={`bg-transparent text-[11px] sm:text-xs focus:outline-none cursor-pointer pr-4 appearance-none font-mono ${
-                isLight ? 'text-[#111318] font-medium' : 'text-[var(--text-primary)]'
+              className={`bg-transparent text-[11px] sm:text-xs focus:outline-none cursor-pointer pr-4 appearance-none font-mono text-[var(--text-primary)] ${
+                isLight ? 'font-medium' : ''
               }`}
             >
-              <option value={300} className={isLight ? 'bg-[#C5CBD3] text-[#111318]' : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'}>Fast (0.3s)</option>
-              <option value={800} className={isLight ? 'bg-[#C5CBD3] text-[#111318]' : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'}>Normal (0.8s)</option>
-              <option value={1500} className={isLight ? 'bg-[#C5CBD3] text-[#111318]' : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'}>Slow (1.5s)</option>
+              <option value={300} className={isLight ? 'bg-[#f2f2f2] text-[var(--text-primary)]' : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'}>Fast (0.3s)</option>
+              <option value={800} className={isLight ? 'bg-[#f2f2f2] text-[var(--text-primary)]' : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'}>Normal (0.8s)</option>
+              <option value={1500} className={isLight ? 'bg-[#f2f2f2] text-[var(--text-primary)]' : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'}>Slow (1.5s)</option>
             </select>
-            <ChevronDown size={12} className={`pointer-events-none absolute right-2 ${isLight ? 'text-[#2D3644]' : 'text-[var(--text-muted)]'}`} />
+            <ChevronDown size={12} className="pointer-events-none absolute right-2 text-[var(--text-primary)]" />
           </div>
 
           {/* Close Button */}
           <button
             onClick={onClose}
-            className={`p-1.5 rounded-lg transition-colors touch-target-compact flex items-center justify-center cursor-pointer ${
-              isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#9DA5B1]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-            }`}
+            className="p-1.5 rounded-lg bg-transparent transition-colors touch-target-compact flex items-center justify-center cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
             title="Close Tracer (Esc)"
             aria-label="Close Algorithm Tracer"
           >
@@ -133,13 +131,13 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
       </div>
 
       {/* Description Text */}
-      <div className={`pt-2 pb-1.5 sm:pt-2.5 sm:pb-2 text-xs leading-relaxed min-h-[32px] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 ${
-        isLight ? 'text-[#334155] font-mono' : 'text-[var(--text-secondary)]'
+      <div className={`pt-2 pb-1.5 sm:pt-2.5 sm:pb-2 text-xs leading-relaxed min-h-[32px] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[var(--text-primary)] ${
+        isLight ? 'font-mono' : ''
       }`}>
         <span className="min-w-0">{currentStep.description}</span>
         {currentStep.dataStructureView && currentStep.dataStructureView.items.length > 0 && (
-          <span className={`inline-block self-start sm:self-auto text-[11px] font-mono px-2 py-0.5 rounded border max-w-full truncate shrink-0 ${
-            isLight ? 'text-[#1D4ED8] bg-[#9DBDF0] border-[#5E8FE0] font-semibold' : 'text-[var(--accent-soft-text)] bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+          <span className={`inline-block self-start sm:self-auto text-[11px] font-mono px-2 py-0.5 rounded border max-w-full truncate shrink-0 text-[var(--text-primary)] ${
+            isLight ? 'bg-[#e6e6e8] border-[#cfcfd4] font-semibold' : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
           }`}>
             {currentStep.dataStructureView.name}: [{currentStep.dataStructureView.items.slice(0, 5).join(', ')}]
           </span>
@@ -160,7 +158,7 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
             }}
             aria-label="Algorithm step progress"
             style={{
-              background: `linear-gradient(to right, ${isLight ? '#1D4ED8' : 'var(--color-accent)'} 0%, ${isLight ? '#1D4ED8' : 'var(--color-accent)'} ${progressPercent}%, ${isLight ? '#8E97A4' : 'var(--border-color)'} ${progressPercent}%, ${isLight ? '#8E97A4' : 'var(--border-color)'} 100%)`,
+              background: `linear-gradient(to right, ${isLight ? '#1D4ED8' : 'var(--color-accent)'} 0%, ${isLight ? '#1D4ED8' : 'var(--color-accent)'} ${progressPercent}%, ${isLight ? '#cfcfd4' : 'var(--border-color)'} ${progressPercent}%, ${isLight ? '#cfcfd4' : 'var(--border-color)'} 100%)`,
             }}
             className={`w-full h-2 sm:h-1.5 rounded-lg appearance-none cursor-pointer focus:outline-none ${isLight ? 'accent-[#1D4ED8]' : 'accent-[var(--color-accent)]'}`}
           />
@@ -171,9 +169,7 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
       <div className="flex items-center justify-center gap-2 sm:gap-3 pt-1">
         <button
           onClick={handleReset}
-          className={`p-2 rounded-xl transition-colors touch-target flex items-center justify-center cursor-pointer ${
-            isLight ? 'text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-          }`}
+          className="p-2 rounded-xl bg-transparent transition-colors touch-target flex items-center justify-center cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
           title="Reset to Step 1"
           aria-label="Reset to first step"
         >
@@ -183,9 +179,7 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
         <button
           onClick={handlePrev}
           disabled={currentStepIndex === 0}
-          className={`p-2 disabled:opacity-30 rounded-xl transition-colors touch-target flex items-center justify-center cursor-pointer ${
-            isLight ? 'text-[#111318] hover:bg-[#AAB1BC]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-          }`}
+          className="p-2 disabled:opacity-30 rounded-xl bg-transparent transition-colors touch-target flex items-center justify-center cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
           title="Previous Step"
           aria-label="Previous step"
         >
@@ -194,10 +188,14 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
 
         <button
           onClick={() => setIsPlaying(!isPlaying)}
-          className={`w-11 h-11 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all transform active:scale-95 cursor-pointer ${
+          className={`w-11 h-11 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-colors transform active:scale-95 cursor-pointer ${
             isLight
-              ? 'bg-[#9DBDF0] hover:bg-[#8EB2EC] border-[#1D4ED8] text-[#1D4ED8]'
-              : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] border-transparent text-[var(--color-accent-ink)] shadow-lg shadow-black/30'
+              ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+              : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]'
+          } ${
+            isPlaying
+              ? 'text-[var(--ui-text-active)]'
+              : 'text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]'
           }`}
           title={isPlaying ? 'Pause' : 'Play'}
           aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
@@ -208,9 +206,7 @@ export const AlgorithmControls: React.FC<AlgorithmControlsProps> = ({
         <button
           onClick={handleNext}
           disabled={currentStepIndex === totalSteps - 1}
-          className={`p-2 disabled:opacity-30 rounded-xl transition-colors touch-target flex items-center justify-center cursor-pointer ${
-            isLight ? 'text-[#111318] hover:bg-[#AAB1BC]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-          }`}
+          className="p-2 disabled:opacity-30 rounded-xl bg-transparent transition-colors touch-target flex items-center justify-center cursor-pointer text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]"
           title="Next Step"
           aria-label="Next step"
         >

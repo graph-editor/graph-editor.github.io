@@ -62,11 +62,18 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
   if (!isInkContext && !isLaserContext) return null;
 
   const surfaceCls = isLight
-    ? 'bg-[#C5CBD3]/95 border-[#8E97A4] text-[#111318] shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
+    ? 'bg-[#f2f2f2]/95 border-[#cfcfd4] text-[var(--text-primary)] shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
     : 'bg-[var(--bg-surface)]/95 border-[var(--border-color)] text-[var(--text-primary)] shadow-2xl';
-  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-[#8E97A4]' : 'border-[var(--border-color)]'}`;
+  const surfaceBoxCls = isLight
+    ? 'bg-[#e6e6e8] border-[#cfcfd4]'
+    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-color)]';
+  const defaultTextHoverCls =
+    'text-[var(--ui-text-default)] hover:text-[var(--ui-text-active)]';
+  const activeTextCls =
+    'text-[var(--ui-text-active)] font-semibold';
+  const sepCls = `w-px h-4 border-l shrink-0 ${isLight ? 'border-[#cfcfd4]' : 'border-[var(--border-color)]'}`;
   const btnBaseCls =
-    'min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium border transition-colors cursor-pointer toolbar-focus';
+    'min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus';
 
   return (
     <div
@@ -90,13 +97,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
               title="Pen (P)"
               onClick={() => onSelectPenMode('pen')}
               className={`${btnBaseCls} ${
-                activeTool === 'pen' && penMode === 'pen'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-blue-600 border-transparent text-white shadow-xs'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
-                  : 'border-transparent text-neutral-300 hover:text-white hover:bg-neutral-800'
+                activeTool === 'pen' && penMode === 'pen' ? activeTextCls : defaultTextHoverCls
               }`}
             >
               <Pencil size={13} aria-hidden="true" />
@@ -110,13 +111,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
               title="Translucent Highlighter"
               onClick={() => onSelectPenMode('highlighter')}
               className={`${btnBaseCls} ${
-                activeTool === 'pen' && penMode === 'highlighter'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-amber-500 border-transparent text-slate-950 font-semibold shadow-xs'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
-                  : 'border-transparent text-neutral-300 hover:text-white hover:bg-neutral-800'
+                activeTool === 'pen' && penMode === 'highlighter' ? activeTextCls : defaultTextHoverCls
               }`}
             >
               <Highlighter size={13} aria-hidden="true" />
@@ -130,13 +125,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
               title="Eraser — drag over strokes to erase (X)"
               onClick={onSelectEraser}
               className={`${btnBaseCls} ${
-                activeTool === 'eraser'
-                  ? isLight
-                    ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8] font-semibold'
-                    : 'bg-rose-600 border-transparent text-white shadow-xs'
-                  : isLight
-                  ? 'border-transparent text-[#2D3644] hover:text-[#111318] hover:bg-[#AAB1BC]'
-                  : 'border-transparent text-neutral-300 hover:text-white hover:bg-neutral-800'
+                activeTool === 'eraser' ? activeTextCls : defaultTextHoverCls
               }`}
             >
               <Eraser size={13} aria-hidden="true" />
@@ -162,14 +151,14 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
                   className={`min-h-[24px] min-w-[24px] rounded-full flex items-center justify-center transition-transform cursor-pointer toolbar-focus ${
                     selected
                       ? isLight
-                        ? 'ring-2 ring-[#1D4ED8] ring-offset-2 ring-offset-[#C5CBD3] scale-105'
+                        ? 'ring-2 ring-[#1D4ED8] ring-offset-2 ring-offset-[#f2f2f2] scale-105'
                         : 'ring-2 ring-white ring-offset-2 ring-offset-neutral-950 scale-105'
                       : 'hover:scale-110 opacity-85 hover:opacity-100'
                   }`}
                 >
                   <span
                     className={`w-4 h-4 rounded-full border ${
-                      isLight ? 'border-[#9199A6]' : 'border-white/25'
+                      isLight ? 'border-[#a1a1aa]' : 'border-white/25'
                     }`}
                     style={{ backgroundColor: hex }}
                     aria-hidden="true"
@@ -193,14 +182,8 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
                   aria-label={`${sz.label} stroke`}
                   title={`${sz.label} stroke`}
                   onClick={() => onSelectPenSize(sz.id)}
-                  className={`min-h-[26px] min-w-[26px] px-1.5 rounded-md border flex items-center justify-center transition-colors cursor-pointer toolbar-focus ${
-                    active
-                      ? isLight
-                        ? 'bg-[#9DBDF0] text-[#1D4ED8] border-[#1D4ED8]'
-                        : 'bg-neutral-800 border-neutral-500 text-white'
-                      : isLight
-                      ? 'border-transparent text-[#2D3644] hover:bg-[#AAB1BC] hover:text-[#111318]'
-                      : 'border-transparent text-neutral-400 hover:bg-neutral-800/80'
+                  className={`min-h-[26px] min-w-[26px] px-1.5 rounded-md border border-transparent bg-transparent flex items-center justify-center transition-colors cursor-pointer toolbar-focus ${
+                    active ? activeTextCls : defaultTextHoverCls
                   }`}
                 >
                   <span
@@ -224,12 +207,10 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
             onClick={() => {
               if (strokeCount > 0) onClearInk();
             }}
-            className={`${btnBaseCls} border-transparent ${
+            className={`${btnBaseCls} ${
               strokeCount === 0
                 ? 'opacity-40 cursor-not-allowed'
-                : isLight
-                ? 'text-[#2D3644] hover:text-[#DC2626] hover:bg-[#FEF2F2]'
-                : 'text-rose-400 hover:bg-rose-950/50'
+                : defaultTextHoverCls
             }`}
           >
             <Trash2 size={13} aria-hidden="true" />
@@ -241,11 +222,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
             aria-label="Done drawing"
             title="Exit drawing mode (Esc)"
             onClick={onExitTool}
-            className={`${btnBaseCls} border-transparent ${
-              isLight
-                ? 'bg-[#1D4ED8] text-[#E2E8F0] hover:bg-[#1E40AF]'
-                : 'bg-neutral-100 text-neutral-950 hover:bg-white'
-            }`}
+            className={`min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium border transition-colors cursor-pointer toolbar-focus ${surfaceBoxCls} ${defaultTextHoverCls}`}
           >
             <Check size={13} aria-hidden="true" />
             <span>Done</span>
@@ -269,7 +246,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
                   className={`min-h-[24px] min-w-[24px] rounded-full flex items-center justify-center cursor-pointer toolbar-focus transition-transform ${
                     selected
                       ? isLight
-                        ? 'ring-2 ring-[#1D4ED8] ring-offset-2 ring-offset-[#C5CBD3] scale-105'
+                        ? 'ring-2 ring-[#1D4ED8] ring-offset-2 ring-offset-[#f2f2f2] scale-105'
                         : 'ring-2 ring-white ring-offset-2 ring-offset-neutral-950 scale-105'
                       : 'opacity-80 hover:opacity-100 hover:scale-110'
                   }`}
@@ -286,7 +263,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
 
           <span role="separator" aria-orientation="vertical" className={sepCls} />
 
-          <span className={`hidden sm:inline text-[11px] font-medium px-1 ${isLight ? 'text-[#2D3644]' : 'text-neutral-300'}`}>
+          <span className="hidden sm:inline text-[11px] font-medium px-1 text-[var(--text-primary)]">
             Draw like a pen · fades gradually on release
           </span>
 
@@ -295,11 +272,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
             aria-label="Exit laser pointer"
             title="Exit laser mode (Esc)"
             onClick={onExitTool}
-            className={`${btnBaseCls} border-transparent ${
-              isLight
-                ? 'bg-[#1D4ED8] text-[#E2E8F0] hover:bg-[#1E40AF]'
-                : 'bg-neutral-100 text-neutral-950 hover:bg-white'
-            }`}
+            className={`min-h-[26px] min-w-[26px] flex items-center justify-center gap-1 px-2 rounded-md text-xs font-medium border transition-colors cursor-pointer toolbar-focus ${surfaceBoxCls} ${defaultTextHoverCls}`}
           >
             <Check size={13} aria-hidden="true" />
             <span>Done</span>
