@@ -486,7 +486,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               className={`min-h-[24px] flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-[5px] text-xs leading-none font-medium border border-transparent bg-transparent transition-colors cursor-pointer toolbar-focus ${
                 activeTool === 'lasso' ? activeTextClass : defaultTextHoverClass
               }`}
-              title="Lasso Select Nodes & Edges (L or Shift+Drag)"
+              title="Lasso Select Nodes, Ink, Notes & Text (L or Shift+Drag)"
             >
               <LassoSelect size={13} aria-hidden="true" />
               <span className="hidden lg:inline">Lasso</span>

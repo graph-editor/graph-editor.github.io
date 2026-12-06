@@ -26,6 +26,7 @@ interface CanvasTextItemProps {
   viewScale: number;
   theme?: ThemeMode;
   isSelected?: boolean;
+  isLassoSelected?: boolean;
   autoFocus?: boolean;
   onSelect?: (id: string | null) => void;
   onUpdateText: (id: string, updates: Partial<GraphTextItem>) => void;
@@ -56,6 +57,7 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
   viewScale,
   theme = 'dark',
   isSelected = false,
+  isLassoSelected = false,
   autoFocus = false,
   onSelect,
   onUpdateText,
@@ -441,10 +443,10 @@ export const CanvasTextItem: React.FC<CanvasTextItemProps> = ({
       className={`group absolute top-0 left-0 pointer-events-auto rounded-md transition-shadow ${
         isDragging ? 'cursor-grabbing z-30' : isEditing ? 'cursor-text z-30' : 'cursor-grab'
       } ${
-        showToolbar
+        showToolbar || isLassoSelected
           ? isLight
-            ? 'ring-1 ring-dashed ring-blue-500/70'
-            : 'ring-1 ring-dashed ring-blue-400/70'
+            ? 'ring-1 ring-dashed ring-blue-500/80'
+            : 'ring-1 ring-dashed ring-blue-400/80'
           : isEmptyText
           ? isLight
             ? 'ring-1 ring-dashed ring-slate-300'

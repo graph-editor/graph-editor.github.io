@@ -12,6 +12,7 @@ import {
   GraphTextItem,
   CanvasTool,
   GraphStroke,
+  InkPoint,
   InkColor,
   InkMode,
   InkSizePreset,
@@ -306,6 +307,17 @@ export function App() {
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const [selectedEdgeIds, setSelectedEdgeIds] = useState<string[]>([]);
+  const [selectedStrokeIds, setSelectedStrokeIds] = useState<string[]>([]);
+  const [selectedNoteIds, setSelectedNoteIds] = useState<string[]>([]);
+  const [selectedTextIds, setSelectedTextIds] = useState<string[]>([]);
+
+  const clearMultiSelection = useCallback(() => {
+    setSelectedNodeIds([]);
+    setSelectedEdgeIds([]);
+    setSelectedStrokeIds([]);
+    setSelectedNoteIds([]);
+    setSelectedTextIds([]);
+  }, []);
 
   // Panels: collapsed below lg (<1024px) so mobile & portrait iPads preserve full canvas
   const [isLeftPanelCollapsed, setIsLeftPanelCollapsed] = useState<boolean>(
@@ -402,10 +414,9 @@ export function App() {
     if (textId) {
       setSelectedNodeId(null);
       setSelectedEdgeId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
+      clearMultiSelection();
     }
-  }, [newlyAddedTextId]);
+  }, [newlyAddedTextId, clearMultiSelection]);
 
   // Zoom scale reported by Canvas, Canvas Zoom Lock & Horizontal (Left/Right) Pan Lock
   const [zoomScale, setZoomScale] = useState<number>(1);
@@ -448,22 +459,30 @@ export function App() {
   const handleToggleZoomLock = useCallback(() => {
     setIsZoomLocked(prev => {
       const next = !prev;
-      showLockToast(next ? 'Canvas zoom locked (Z)' : 'Canvas zoom unlocked');
+      showLockToast(
+        next
+          ? isHorizontalPanLocked
+            ? 'Zoom & Left/Right locked — wheel scrolls up/down only'
+            : 'Canvas zoom locked (Z)'
+          : 'Canvas zoom unlocked'
+      );
       return next;
     });
-  }, [showLockToast]);
+  }, [showLockToast, isHorizontalPanLocked]);
 
   const handleToggleHorizontalPanLock = useCallback(() => {
     setIsHorizontalPanLocked(prev => {
       const next = !prev;
       showLockToast(
         next
-          ? 'Left/Right pan locked — Up/Down only (H)'
+          ? isZoomLocked
+            ? 'Zoom & Left/Right locked — wheel scrolls up/down only'
+            : 'Left/Right pan locked — Up/Down only (H)'
           : 'Horizontal canvas pan unlocked'
       );
       return next;
     });
-  }, [showLockToast]);
+  }, [showLockToast, isZoomLocked]);
 
   const [isFullPageMode, setIsFullPageMode] = useState(false);
   const preFullPagePanelsRef = useRef<{ leftCollapsed: boolean; inspectorOpen: boolean } | null>(null);
@@ -698,8 +717,7 @@ export function App() {
       setSelectedEdgeId(nextSelectedEdgeId);
       setSelectedTextId(nextSelectedTextId);
       setNewlyAddedTextId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
+      clearMultiSelection();
       setAlgorithmSteps(null);
 
       // Restore caret inside focused history-backed textboxes instead of jumping to end
@@ -1001,8 +1019,7 @@ export function App() {
     setSelectedEdgeId(null);
     setSelectedTextId(null);
     setNewlyAddedTextId(null);
-    setSelectedNodeIds([]);
-    setSelectedEdgeIds([]);
+    clearMultiSelection();
   };
 
   const activeGraphIndex = Math.max(0, tabs.findIndex(t => t.id === activeTabId));
@@ -1330,30 +1347,100 @@ export function App() {
     });
   };
 
+  // Batch transform nodes, handwritten strokes, notes, and text items during lasso drag
+  const handleBatchTransformEntities = useCallback((updates: {
+    nodes?: { id: string; x: number; y: number }[];
+    strokes?: { id: string; points: InkPoint[] }[];
+    notes?: { id: string; x: number; y: number }[];
+    texts?: { id: string; x: number; y: number }[];
+  }) => {
+    const s = stateRef.current;
+    let nextData = s.data;
+    let nextStrokes = s.strokes;
+    let nextNotes = s.notes;
+    let nextTexts = s.texts;
+
+    if (updates.nodes && updates.nodes.length > 0) {
+      const nodeMap = new Map(updates.nodes.map(u => [u.id, u]));
+      nextData = {
+        ...s.data,
+        nodes: s.data.nodes.map(n => {
+          const u = nodeMap.get(n.id);
+          return u ? { ...n, x: u.x, y: u.y, fx: u.x, fy: u.y, vx: 0, vy: 0 } : n;
+        }),
+      };
+      setData(nextData);
+    }
+
+    if (updates.strokes && updates.strokes.length > 0) {
+      const strokeMap = new Map(updates.strokes.map(u => [u.id, u.points]));
+      nextStrokes = s.strokes.map(st => {
+        const pts = strokeMap.get(st.id);
+        return pts ? { ...st, points: pts } : st;
+      });
+      setStrokes(nextStrokes);
+    }
+
+    if (updates.notes && updates.notes.length > 0) {
+      const noteMap = new Map(updates.notes.map(u => [u.id, u]));
+      nextNotes = s.notes.map(nt => {
+        const u = noteMap.get(nt.id);
+        return u ? { ...nt, x: u.x, y: u.y } : nt;
+      });
+      setNotes(nextNotes);
+    }
+
+    if (updates.texts && updates.texts.length > 0) {
+      const textMap = new Map(updates.texts.map(u => [u.id, u]));
+      nextTexts = s.texts.map(tx => {
+        const u = textMap.get(tx.id);
+        return u ? { ...tx, x: u.x, y: u.y } : tx;
+      });
+      setTexts(nextTexts);
+    }
+
+    stateRef.current = {
+      ...s,
+      data: nextData,
+      strokes: nextStrokes,
+      notes: nextNotes,
+      texts: nextTexts,
+    };
+  }, []);
+
+  const handleFinishBatchTransform = useCallback((movedNodeIds: string[]) => {
+    const s = stateRef.current;
+    let nextData = s.data;
+
+    if (movedNodeIds.length > 0) {
+      const idSet = new Set(movedNodeIds);
+      const fixedIds = new Set(s.data.nodes.filter(n => !idSet.has(n.id)).map(n => n.id));
+      const updatedNodes = s.data.nodes.map(n =>
+        idSet.has(n.id) ? { ...n, fx: null, fy: null, vx: 0, vy: 0 } : n
+      );
+      const nextNodes = resolveNodeOverlaps(updatedNodes, 16, 28, fixedIds);
+      nextData = { ...s.data, nodes: nextNodes };
+      setData(nextData);
+      stateRef.current = { ...s, data: nextData };
+    }
+
+    const { text, nextTabs } = syncGraphToText(nextData, s.settings);
+    commitHistory({
+      data: nextData,
+      settings: s.settings,
+      rawText: text,
+      tabs: nextTabs,
+      activeTabId: s.activeTabId,
+      notes: s.notes,
+      texts: s.texts,
+      strokes: s.strokes,
+    });
+  }, [syncGraphToText, commitHistory]);
+
   // Finish dragging multiple nodes: keep non-dragged nodes fixed in place
   const handleFinishDragNodes = useCallback((ids: string[]) => {
-    const idSet = new Set(ids);
-    setData(prev => {
-      const fixedIds = new Set(prev.nodes.filter(n => !idSet.has(n.id)).map(n => n.id));
-      const updatedNodes = prev.nodes.map(n => {
-        if (idSet.has(n.id)) {
-          return {
-            ...n,
-            fx: null,
-            fy: null,
-            vx: 0,
-            vy: 0,
-          };
-        }
-        return n;
-      });
-      const nextNodes = resolveNodeOverlaps(updatedNodes, 16, 28, fixedIds);
-      const nextData = { ...prev, nodes: nextNodes };
-      const { text, nextTabs } = syncGraphToText(nextData, settings);
-      commitHistory({ data: nextData, settings, rawText: text, tabs: nextTabs, activeTabId });
-      return nextData;
-    });
-  }, [settings, activeTabId, commitHistory, syncGraphToText]);
+    handleFinishBatchTransform(ids);
+  }, [handleFinishBatchTransform]);
 
   // Node property update
   const handleUpdateNode = (nodeId: string, updates: Partial<GraphNode>) => {
@@ -1482,14 +1569,26 @@ export function App() {
     commitHistory({ data: nextData, settings, rawText: text, tabs: nextTabs, activeTabId });
   };
 
-  // Batch Multi-Selection Handlers (Lasso / Ctrl-select)
-  const handleBatchSelect = useCallback((nodeIds: string[], edgeIds: string[]) => {
+  // Batch Multi-Selection Handlers (Lasso across nodes, edges, strokes, notes, texts / Ctrl-select)
+  const handleBatchSelect = useCallback((
+    nodeIds: string[],
+    edgeIds: string[],
+    strokeIds: string[] = [],
+    noteIds: string[] = [],
+    textIds: string[] = []
+  ) => {
     setSelectedNodeIds(nodeIds);
     setSelectedEdgeIds(edgeIds);
+    setSelectedStrokeIds(strokeIds);
+    setSelectedNoteIds(noteIds);
+    setSelectedTextIds(textIds);
     if (nodeIds.length > 0 || edgeIds.length > 0) {
       setSelectedTextId(null);
       setNewlyAddedTextId(null);
       setIsInspectorOpen(true);
+    } else if (strokeIds.length > 0 || noteIds.length > 0 || textIds.length > 0) {
+      setSelectedTextId(null);
+      setNewlyAddedTextId(null);
     }
   }, []);
 
@@ -1544,34 +1643,95 @@ export function App() {
     commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
   }, [selectedEdgeIds, selectedEdgeId, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
-  // Batch Delete: Delete all selected nodes and edges together
+  // Batch Delete: Delete all selected nodes, edges, handwritten strokes, notes, and text items atomically
   const handleBatchDelete = useCallback(() => {
-    if (selectedNodeIds.length === 0 && selectedEdgeIds.length === 0) return;
+    if (
+      selectedNodeIds.length === 0 &&
+      selectedEdgeIds.length === 0 &&
+      selectedStrokeIds.length === 0 &&
+      selectedNoteIds.length === 0 &&
+      selectedTextIds.length === 0
+    ) {
+      return;
+    }
+
+    if (noteDebounceTimerRef.current) {
+      clearTimeout(noteDebounceTimerRef.current);
+      noteDebounceTimerRef.current = null;
+    }
+    if (textDebounceTimerRef.current) {
+      clearTimeout(textDebounceTimerRef.current);
+      textDebounceTimerRef.current = null;
+    }
 
     const nodeSet = new Set(selectedNodeIds);
     const edgeSet = new Set(selectedEdgeIds);
+    const strokeSet = new Set(selectedStrokeIds);
+    const noteSet = new Set(selectedNoteIds);
+    const textSet = new Set(selectedTextIds);
 
-    const nextNodes = data.nodes.filter(n => !nodeSet.has(n.id));
-    const nextEdges = data.edges.filter(
+    const s = stateRef.current;
+    const nextNodes = s.data.nodes.filter(n => !nodeSet.has(n.id));
+    const nextEdges = s.data.edges.filter(
       e => !edgeSet.has(e.id) && !nodeSet.has(e.source) && !nodeSet.has(e.target)
     );
+    const nextStrokes = s.strokes.filter(st => !strokeSet.has(st.id));
+    const nextNotes = s.notes.filter(nt => !noteSet.has(nt.id));
+    const nextTexts = s.texts.filter(tx => !textSet.has(tx.id));
 
-    const nextSettings = settings.nodeCountPreserved !== undefined
-      ? { ...settings, nodeCountPreserved: undefined }
-      : settings;
-    if (nextSettings !== settings) setSettings(nextSettings);
+    const nextSettings = s.settings.nodeCountPreserved !== undefined
+      ? { ...s.settings, nodeCountPreserved: undefined }
+      : s.settings;
+    if (nextSettings !== s.settings) setSettings(nextSettings);
 
     const nextData = { nodes: nextNodes, edges: nextEdges };
     setData(nextData);
-    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
-    commitHistory({ data: nextData, settings: nextSettings, rawText: text, tabs: nextTabs, activeTabId });
+    setStrokes(nextStrokes);
+    setNotes(nextNotes);
+    setTexts(nextTexts);
+    stateRef.current = {
+      ...s,
+      data: nextData,
+      settings: nextSettings,
+      notes: nextNotes,
+      texts: nextTexts,
+      strokes: nextStrokes,
+    };
 
-    setSelectedNodeIds([]);
-    setSelectedEdgeIds([]);
+    const { text, nextTabs } = syncGraphToText(nextData, nextSettings);
+    commitHistory({
+      data: nextData,
+      settings: nextSettings,
+      rawText: text,
+      tabs: nextTabs,
+      activeTabId: s.activeTabId,
+      notes: nextNotes,
+      texts: nextTexts,
+      strokes: nextStrokes,
+    });
+
+    clearMultiSelection();
     if (selectedNodeId && nodeSet.has(selectedNodeId)) setSelectedNodeId(null);
     if (selectedEdgeId && edgeSet.has(selectedEdgeId)) setSelectedEdgeId(null);
+    if (selectedTextId && textSet.has(selectedTextId)) setSelectedTextId(null);
+    if (newlyAddedTextId && textSet.has(newlyAddedTextId)) setNewlyAddedTextId(null);
+    if (newlyAddedNoteId && noteSet.has(newlyAddedNoteId)) setNewlyAddedNoteId(null);
     setIsInspectorOpen(false);
-  }, [selectedNodeIds, selectedEdgeIds, data, settings, activeTabId, syncGraphToText, selectedNodeId, selectedEdgeId, commitHistory]);
+  }, [
+    selectedNodeIds,
+    selectedEdgeIds,
+    selectedStrokeIds,
+    selectedNoteIds,
+    selectedTextIds,
+    syncGraphToText,
+    selectedNodeId,
+    selectedEdgeId,
+    selectedTextId,
+    newlyAddedTextId,
+    newlyAddedNoteId,
+    clearMultiSelection,
+    commitHistory,
+  ]);
 
   // Change indexing mode (0-based vs 1-based)
   const handleToggleIndexMode = () => {
@@ -1632,8 +1792,7 @@ export function App() {
       setSelectedEdgeId(null);
       setSelectedTextId(null);
       setNewlyAddedTextId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
+      clearMultiSelection();
       setAlgorithmSteps(null);
       commitHistory({ data: empty, settings: nextSettings, rawText: '', tabs: resetTabs, activeTabId: 'g1', notes: [], texts: [], strokes: [] });
     } else {
@@ -1655,8 +1814,7 @@ export function App() {
       setSelectedEdgeId(null);
       setSelectedTextId(null);
       setNewlyAddedTextId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
+      clearMultiSelection();
       setAlgorithmSteps(null);
       commitHistory({ data: mergedData, settings: nextSettings, rawText: '', tabs: nextTabs, activeTabId, notes: nextNotes, texts: nextTexts, strokes: nextStrokes });
     }
@@ -1803,8 +1961,7 @@ export function App() {
     setNewlyAddedTextId(newText.id);
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
-    setSelectedNodeIds([]);
-    setSelectedEdgeIds([]);
+    clearMultiSelection();
     pushState({ data, settings, rawText, notes, texts: nextTexts });
   }, [computeTabAnnotationSpawn, texts, tabs.length, activeGraphIndex, data, settings, rawText, notes, pushState]);
 
@@ -1862,10 +2019,9 @@ export function App() {
       setSelectedEdgeId(null);
       setSelectedTextId(null);
       setNewlyAddedTextId(null);
-      setSelectedNodeIds([]);
-      setSelectedEdgeIds([]);
+      clearMultiSelection();
     }
-  }, []);
+  }, [clearMultiSelection]);
 
   const handleAddStroke = useCallback((stroke: GraphStroke) => {
     const s = stateRef.current;
@@ -1993,13 +2149,12 @@ export function App() {
       document.activeElement.blur();
     }
 
-    // 2. Clear selections (both node, edge and batch)
+    // 2. Clear selections (node, edge, stroke, note, text and batch)
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
     setSelectedTextId(null);
     setNewlyAddedTextId(null);
-    setSelectedNodeIds([]);
-    setSelectedEdgeIds([]);
+    clearMultiSelection();
 
     // 3. Reset active tool to default select/move mode
     setActiveTool('select');
@@ -2126,7 +2281,13 @@ export function App() {
       } else if (key === 'h') {
         handleToggleHorizontalPanLock();
       } else if (key === 'delete' || key === 'backspace') {
-        if (selectedNodeIds.length > 0 || selectedEdgeIds.length > 0) {
+        if (
+          selectedNodeIds.length > 0 ||
+          selectedEdgeIds.length > 0 ||
+          selectedStrokeIds.length > 0 ||
+          selectedNoteIds.length > 0 ||
+          selectedTextIds.length > 0
+        ) {
           handleBatchDelete();
         } else if (selectedNodeId) {
           handleDeleteNode(selectedNodeId);
@@ -2140,7 +2301,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, handleToggleHorizontalPanLock, handleToggleFullPageMode, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
+  }, [handleCancelAllActions, handleUndo, handleRedo, handleAddText, handleToggleZoomLock, handleToggleHorizontalPanLock, handleToggleFullPageMode, selectedNodeId, selectedEdgeId, selectedTextId, selectedNodeIds, selectedEdgeIds, selectedStrokeIds, selectedNoteIds, selectedTextIds, handleBatchDelete, handleDeleteText, data, settings, activeTabId, syncGraphToText, commitHistory]);
 
   const selectedNode = useMemo(() => {
     if (selectedNodeId) return data.nodes.find(n => n.id === selectedNodeId) || null;
@@ -2337,9 +2498,14 @@ export function App() {
               selectedEdgeId={selectedEdgeId}
               selectedNodeIds={selectedNodeIds}
               selectedEdgeIds={selectedEdgeIds}
+              selectedStrokeIds={selectedStrokeIds}
+              selectedNoteIds={selectedNoteIds}
+              selectedTextIds={selectedTextIds}
               onSelectNode={handleSelectNode}
               onSelectEdge={handleSelectEdge}
               onBatchSelect={handleBatchSelect}
+              onBatchTransformEntities={handleBatchTransformEntities}
+              onFinishBatchTransform={handleFinishBatchTransform}
               onAddNode={handleAddNode}
               onAddEdge={handleAddEdge}
               onUpdateNodePosition={handleUpdateNodePosition}
@@ -2423,8 +2589,7 @@ export function App() {
                 onClose={() => {
                   setSelectedNodeId(null);
                   setSelectedEdgeId(null);
-                  setSelectedNodeIds([]);
-                  setSelectedEdgeIds([]);
+                  clearMultiSelection();
                   setIsInspectorOpen(false);
                 }}
                 theme={theme}
@@ -2458,8 +2623,7 @@ export function App() {
               onClose={() => {
                 setSelectedNodeId(null);
                 setSelectedEdgeId(null);
-                setSelectedNodeIds([]);
-                setSelectedEdgeIds([]);
+                clearMultiSelection();
                 setIsInspectorOpen(false);
               }}
               theme={theme}

@@ -87,6 +87,130 @@ function doesEdgeIntersectPolygon(u: { x: number; y: number }, v: { x: number; y
   return false;
 }
 
+interface WorldRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function doesStrokeIntersectPolygon(stroke: GraphStroke, vs: { x: number; y: number }[]): boolean {
+  const pts = stroke.points;
+  if (pts.length === 0 || vs.length < 3) return false;
+
+  const hitPad = Math.max(4, stroke.width * 0.5);
+  let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+  for (let i = 0; i < vs.length; i++) {
+    if (vs[i].x < pMinX) pMinX = vs[i].x;
+    if (vs[i].x > pMaxX) pMaxX = vs[i].x;
+    if (vs[i].y < pMinY) pMinY = vs[i].y;
+    if (vs[i].y > pMaxY) pMaxY = vs[i].y;
+  }
+
+  let sMinX = pts[0].x, sMaxX = pts[0].x, sMinY = pts[0].y, sMaxY = pts[0].y;
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i];
+    if (p.x < sMinX) sMinX = p.x;
+    if (p.x > sMaxX) sMaxX = p.x;
+    if (p.y < sMinY) sMinY = p.y;
+    if (p.y > sMaxY) sMaxY = p.y;
+  }
+
+  if (
+    sMaxX + hitPad < pMinX ||
+    sMinX - hitPad > pMaxX ||
+    sMaxY + hitPad < pMinY ||
+    sMinY - hitPad > pMaxY
+  ) {
+    return false;
+  }
+
+  for (let i = 0; i < pts.length; i++) {
+    if (isPointOrCircleInPolygon(pts[i], hitPad, vs)) return true;
+  }
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (doesEdgeIntersectPolygon(pts[i], pts[i + 1], vs)) return true;
+  }
+
+  return false;
+}
+
+function doesRectIntersectPolygon(rect: WorldRect, vs: { x: number; y: number }[]): boolean {
+  if (vs.length < 3) return false;
+  const x1 = rect.x;
+  const y1 = rect.y;
+  const x2 = rect.x + rect.w;
+  const y2 = rect.y + rect.h;
+
+  const testPoints = [
+    { x: x1, y: y1 },
+    { x: x2, y: y1 },
+    { x: x2, y: y2 },
+    { x: x1, y: y2 },
+    { x: (x1 + x2) * 0.5, y: (y1 + y2) * 0.5 },
+  ];
+  for (let i = 0; i < testPoints.length; i++) {
+    if (isPointInPolygon(testPoints[i], vs)) return true;
+  }
+
+  for (let i = 0; i < vs.length; i++) {
+    const v = vs[i];
+    if (v.x >= x1 && v.x <= x2 && v.y >= y1 && v.y <= y2) return true;
+  }
+
+  const corners = [
+    { x: x1, y: y1 },
+    { x: x2, y: y1 },
+    { x: x2, y: y2 },
+    { x: x1, y: y2 },
+  ];
+  for (let i = 0; i < 4; i++) {
+    if (doesEdgeIntersectPolygon(corners[i], corners[(i + 1) % 4], vs)) return true;
+  }
+
+  return false;
+}
+
+function getFallbackNoteRect(note: GraphNote): WorldRect {
+  const w = note.width ?? 236;
+  const estimatedLines = Math.max(2, note.text ? note.text.split('\n').length : 2);
+  const linePx = (note.fontSize ?? 13) * 1.65;
+  const h = note.isMinimized ? 34 : (note.height ?? Math.min(380, Math.max(115, 42 + estimatedLines * linePx)));
+  return { x: note.x, y: note.y, w, h };
+}
+
+function getFallbackTextRect(item: GraphTextItem): WorldRect {
+  const fontSize = item.fontSize ?? 16;
+  const lines = (item.text || '').split('\n');
+  const maxLen = Math.max(8, ...lines.map(l => l.length));
+  const w = item.width ?? Math.min(420, Math.max(96, maxLen * fontSize * 0.62 + 24));
+  const h = Math.max(fontSize * 1.35 + 14, lines.length * fontSize * 1.35 + 12);
+  return { x: item.x, y: item.y, w, h };
+}
+
+function measureDomWorldSize(
+  containerEl: HTMLElement | null,
+  attrName: 'canvasNoteRoot' | 'canvasTextRoot',
+  id: string,
+  scale: number
+): { w: number; h: number } | null {
+  if (!containerEl) return null;
+  const selector = attrName === 'canvasNoteRoot' ? '[data-canvas-note-root]' : '[data-canvas-text-root]';
+  const els = containerEl.querySelectorAll<HTMLElement>(selector);
+  for (let i = 0; i < els.length; i++) {
+    if (els[i].dataset[attrName] === id) {
+      const r = els[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        const s = scale || 1;
+        return { w: r.width / s, h: r.height / s };
+      }
+      break;
+    }
+  }
+  return null;
+}
+
 interface LabelBox {
   cx: number;
   cy: number;
@@ -300,33 +424,68 @@ const getMarkerId = (color: string) => {
   return `arrowhead-${clean}`;
 };
 
-// Compute smooth lasso perimeter around any set of selected nodes
-function computeSelectionLassoPolygon(
-  selectedNodes: GraphNode[],
-  getNodeRadius: (n?: GraphNode) => number
-): { x: number; y: number }[] {
-  if (selectedNodes.length === 0) return [];
+// Compute smooth lasso perimeter around any set of selected canvas entities
+function computeSelectionLassoPolygon(params: {
+  nodes: GraphNode[];
+  edges: { u: GraphNode; v: GraphNode }[];
+  strokes: GraphStroke[];
+  notes: WorldRect[];
+  texts: WorldRect[];
+  getNodeRadius: (n?: GraphNode) => number;
+}): { x: number; y: number }[] {
+  const { nodes, edges, strokes, notes, texts, getNodeRadius } = params;
+  const samples: { x: number; y: number }[] = [];
 
-  if (selectedNodes.length === 1) {
-    const n = selectedNodes[0];
-    const r = getNodeRadius(n) + 16;
-    const pts: { x: number; y: number }[] = [];
-    const count = 16;
+  const pushCircleSamples = (cx: number, cy: number, r: number, count: number) => {
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * 2 * Math.PI;
-      pts.push({ x: n.x + r * Math.cos(angle), y: n.y + r * Math.sin(angle) });
+      samples.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
     }
-    return pts;
+  };
+
+  const pushRectSamples = (rect: WorldRect, pad: number) => {
+    samples.push(
+      { x: rect.x - pad, y: rect.y - pad },
+      { x: rect.x + rect.w + pad, y: rect.y - pad },
+      { x: rect.x + rect.w + pad, y: rect.y + rect.h + pad },
+      { x: rect.x - pad, y: rect.y + rect.h + pad }
+    );
+  };
+
+  if (
+    nodes.length === 1 &&
+    strokes.length === 0 &&
+    notes.length === 0 &&
+    texts.length === 0 &&
+    edges.length === 0
+  ) {
+    const n = nodes[0];
+    pushCircleSamples(n.x, n.y, getNodeRadius(n) + 16, 16);
+    return samples;
   }
 
-  const samples: { x: number; y: number }[] = [];
-  selectedNodes.forEach(n => {
-    const r = getNodeRadius(n) + 18;
-    const count = 12;
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * 2 * Math.PI;
-      samples.push({ x: n.x + r * Math.cos(angle), y: n.y + r * Math.sin(angle) });
+  nodes.forEach(n => {
+    pushCircleSamples(n.x, n.y, getNodeRadius(n) + 18, 12);
+  });
+
+  strokes.forEach(stroke => {
+    const pts = stroke.points;
+    if (pts.length === 0) return;
+    const pad = Math.max(14, stroke.width * 0.5 + 12);
+    const step = pts.length > 48 ? Math.ceil(pts.length / 48) : 1;
+    for (let i = 0; i < pts.length; i += step) {
+      pushCircleSamples(pts[i].x, pts[i].y, pad, 8);
     }
+    if (pts.length > 1) {
+      pushCircleSamples(pts[pts.length - 1].x, pts[pts.length - 1].y, pad, 8);
+    }
+  });
+
+  notes.forEach(rect => pushRectSamples(rect, 12));
+  texts.forEach(rect => pushRectSamples(rect, 10));
+
+  edges.forEach(({ u, v }) => {
+    pushCircleSamples((u.x + v.x) * 0.5, (u.y + v.y) * 0.5, 16, 8);
   });
 
   return computeConvexHull(samples);
@@ -616,9 +775,25 @@ interface CanvasProps {
   selectedEdgeId: string | null;
   selectedNodeIds?: string[];
   selectedEdgeIds?: string[];
+  selectedStrokeIds?: string[];
+  selectedNoteIds?: string[];
+  selectedTextIds?: string[];
   onSelectNode: (id: string | null) => void;
   onSelectEdge: (id: string | null) => void;
-  onBatchSelect?: (nodeIds: string[], edgeIds: string[]) => void;
+  onBatchSelect?: (
+    nodeIds: string[],
+    edgeIds: string[],
+    strokeIds?: string[],
+    noteIds?: string[],
+    textIds?: string[]
+  ) => void;
+  onBatchTransformEntities?: (updates: {
+    nodes?: { id: string; x: number; y: number }[];
+    strokes?: { id: string; points: InkPoint[] }[];
+    notes?: { id: string; x: number; y: number }[];
+    texts?: { id: string; x: number; y: number }[];
+  }) => void;
+  onFinishBatchTransform?: (movedNodeIds: string[]) => void;
   onAddNode: (x: number, y: number) => void;
   onAddEdge: (sourceId: string, targetId: string) => void;
   onUpdateNodePosition: (id: string, x: number, y: number, isFixed?: boolean) => void;
@@ -669,9 +844,14 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   selectedEdgeId,
   selectedNodeIds = [],
   selectedEdgeIds = [],
+  selectedStrokeIds = [],
+  selectedNoteIds = [],
+  selectedTextIds = [],
   onSelectNode,
   onSelectEdge,
   onBatchSelect,
+  onBatchTransformEntities,
+  onFinishBatchTransform,
   onAddNode,
   onAddEdge,
   onUpdateNodePosition,
@@ -768,6 +948,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const laserColorRef = useRef(laserColor);
   const activeToolRef = useRef(activeTool);
   const visibleStrokesRef = useRef(visibleStrokes);
+  const visibleNotesRef = useRef(visibleNotes);
+  const visibleTextsRef = useRef(visibleTexts);
   const penModeRef = useRef(penMode);
   const penColorRef = useRef(penColor);
   const activePenWidthRef = useRef(activePenWidth);
@@ -779,6 +961,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   laserColorRef.current = laserColor;
   activeToolRef.current = activeTool;
   visibleStrokesRef.current = visibleStrokes;
+  visibleNotesRef.current = visibleNotes;
+  visibleTextsRef.current = visibleTexts;
   penModeRef.current = penMode;
   penColorRef.current = penColor;
   activePenWidthRef.current = activePenWidth;
@@ -800,6 +984,15 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const batchDragStartPositionsRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const batchStrokeStartPointsRef = useRef<Map<string, InkPoint[]>>(new Map());
+  const batchNoteStartPositionsRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const batchTextStartPositionsRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const clearBatchDragSnapshots = useCallback(() => {
+    batchDragStartPositionsRef.current.clear();
+    batchStrokeStartPointsRef.current.clear();
+    batchNoteStartPositionsRef.current.clear();
+    batchTextStartPositionsRef.current.clear();
+  }, []);
   const dragNodeStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const nodeClickStartPosRef = useRef<{ x: number; y: number; nodeId: string } | null>(null);
   const touchDragActivatedRef = useRef(false);
@@ -817,6 +1010,20 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const isLassoingRef = useRef(false);
   const activeLassoPointsRef = useRef<{ x: number; y: number }[]>([]);
   const [isLassoSelected, setIsLassoSelected] = useState(false);
+
+  const hasAnyExternalSelection =
+    Boolean(selectedNodeId || selectedEdgeId) ||
+    selectedNodeIds.length > 0 ||
+    selectedEdgeIds.length > 0 ||
+    selectedStrokeIds.length > 0 ||
+    selectedNoteIds.length > 0 ||
+    selectedTextIds.length > 0;
+
+  useEffect(() => {
+    if (!hasAnyExternalSelection && isLassoSelected) {
+      setIsLassoSelected(false);
+    }
+  }, [hasAnyExternalSelection, isLassoSelected]);
 
   // Reset lasso & transient whiteboard tool states cleanly on tool change
   useEffect(() => {
@@ -1517,14 +1724,24 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
   const cancelAction = useCallback(() => {
     setConnectSourceId(null);
     if (draggingNodeId) {
-      if (batchDragStartPositionsRef.current.size > 0) {
-        const ids = Array.from(batchDragStartPositionsRef.current.keys());
-        if (onFinishDragNodes) {
-          onFinishDragNodes(ids);
+      const movedNodeIds = Array.from(batchDragStartPositionsRef.current.keys());
+      const hasAnyBatch =
+        movedNodeIds.length > 0 ||
+        batchStrokeStartPointsRef.current.size > 0 ||
+        batchNoteStartPositionsRef.current.size > 0 ||
+        batchTextStartPositionsRef.current.size > 0;
+      if (hasAnyBatch) {
+        if (onFinishBatchTransform) {
+          onFinishBatchTransform(movedNodeIds);
+        } else if (onFinishDragNodes && movedNodeIds.length > 0) {
+          onFinishDragNodes(movedNodeIds);
         } else {
-          ids.forEach(id => onFinishDragNode(id));
+          movedNodeIds.forEach(id => onFinishDragNode(id));
         }
         batchDragStartPositionsRef.current.clear();
+        batchStrokeStartPointsRef.current.clear();
+        batchNoteStartPositionsRef.current.clear();
+        batchTextStartPositionsRef.current.clear();
       } else if (draggingNodeId !== '__lasso_batch__' && !draggingNodeId.startsWith('__graph_box_')) {
         onFinishDragNode(draggingNodeId);
       }
@@ -1679,10 +1896,22 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     return () => cancelAnimationFrame(animId);
   }, [isPhysicsActive, draggingNodeId, onUpdateGraphData]);
 
-  // Mouse wheel zoom
+  // Mouse wheel zoom — or vertical-only scroll when BOTH Zoom Lock and Left/Right Pan Lock are active
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     if (isZoomLockedRef.current) {
+      if (isHorizontalPanLockedRef.current) {
+        const lineScale =
+          e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? (svgRef.current?.clientHeight || 600) * 0.8 : 1;
+        const dy = e.deltaY * lineScale;
+        if (dy !== 0) {
+          setViewTransform(prev => ({
+            ...prev,
+            y: prev.y - dy,
+          }));
+        }
+        return;
+      }
       notifyZoomLocked();
       return;
     }
@@ -1755,11 +1984,11 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     if (e.button === 1 || e.button === 2 || e.altKey || (e.button === 0 && activeTool === 'select')) {
       setIsPanning(true);
       panStartRef.current = { x: e.clientX - viewTransform.x, y: e.clientY - viewTransform.y };
-      if (!e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        if (!e.shiftKey && !e.ctrlKey && !e.metaKey) {
         onSelectNode(null);
         onSelectEdge(null);
         onSelectText?.(null);
-        onBatchSelect?.([], []);
+        onBatchSelect?.([], [], [], [], []);
         setIsLassoSelected(false);
       }
       return;
@@ -1850,9 +2079,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       allSelectedNodesForLasso.some(n => n.id === node.id);
 
     // If node is already part of the lasso/multi selection:
-    // Move ONLY selected nodes that belong to the SAME graph!
+    // Move selected nodes in the same graph + any lasso-marked ink, notes, and text items!
     const nodesToBatchMove = allSelectedNodesForLasso.filter(n => (n.graphIndex ?? 0) === nodeGIdx);
-    if (isNodeInSelection && nodesToBatchMove.length > 1) {
+    const hasBatchExtras = isLassoSelected && hasNonNodeSelectionForLasso;
+    if (isNodeInSelection && (nodesToBatchMove.length > 1 || hasBatchExtras)) {
       const world = screenToWorld(e.clientX, e.clientY);
       dragOffsetRef.current = {
         x: node.x - world.x,
@@ -1860,11 +2090,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       };
       dragNodeStartPosRef.current = { x: node.x, y: node.y };
 
-      const posMap = new Map<string, { x: number; y: number }>();
-      nodesToBatchMove.forEach(n => {
-        posMap.set(n.id, { x: n.x, y: n.y });
-      });
-      batchDragStartPositionsRef.current = posMap;
+      captureLassoBatchSnapshots(nodesToBatchMove, isLassoSelected);
 
       setDraggingNodeId(node.id);
       return;
@@ -1875,7 +2101,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     onSelectNode(node.id);
     onSelectEdge(null);
     if (!selectedNodeIds.includes(node.id)) {
-      onBatchSelect?.([node.id], []);
+      onBatchSelect?.([node.id], [], [], [], []);
     }
 
     // Always initiate drag - user can drag and move any node freely
@@ -1886,7 +2112,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     };
     dragNodeStartPosRef.current = { x: node.x, y: node.y };
 
-    batchDragStartPositionsRef.current.clear();
+    clearBatchDragSnapshots();
     setDraggingNodeId(node.id);
   };
 
@@ -1913,7 +2139,6 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
 
     nodeClickStartPosRef.current = { x: touch.clientX, y: touch.clientY, nodeId: node.id };
     touchDragActivatedRef.current = false;
-    setIsLassoSelected(false);
 
     const nodeGIdx = node.graphIndex ?? 0;
     const isNodeInSelection =
@@ -1922,6 +2147,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       allSelectedNodesForLasso.some(n => n.id === node.id);
 
     const nodesToBatchMove = allSelectedNodesForLasso.filter(n => (n.graphIndex ?? 0) === nodeGIdx);
+    const hasBatchExtras = isLassoSelected && hasNonNodeSelectionForLasso;
     const world = screenToWorld(touch.clientX, touch.clientY);
     dragOffsetRef.current = {
       x: node.x - world.x,
@@ -1929,61 +2155,50 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     };
     dragNodeStartPosRef.current = { x: node.x, y: node.y };
 
-    if (isNodeInSelection && nodesToBatchMove.length > 1) {
-      const posMap = new Map<string, { x: number; y: number }>();
-      nodesToBatchMove.forEach(n => {
-        posMap.set(n.id, { x: n.x, y: n.y });
-      });
-      batchDragStartPositionsRef.current = posMap;
+    if (isNodeInSelection && (nodesToBatchMove.length > 1 || hasBatchExtras)) {
+      captureLassoBatchSnapshots(nodesToBatchMove, isLassoSelected);
       setDraggingNodeId(node.id);
       return;
     }
 
+    setIsLassoSelected(false);
     onSelectNode(node.id);
     onSelectEdge(null);
     if (!selectedNodeIds.includes(node.id)) {
-      onBatchSelect?.([node.id], []);
+      onBatchSelect?.([node.id], [], [], [], []);
     }
 
-    batchDragStartPositionsRef.current.clear();
+    clearBatchDragSnapshots();
     setDraggingNodeId(node.id);
   };
 
-  // Lasso Enclosure Mouse Down: Move the entire selected graph by dragging the lasso area
+  // Lasso Enclosure Mouse Down: Move all lasso-marked nodes, strokes, notes, and text items
   const handleLassoMouseDown = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (e.button !== 0) return;
-    if (allSelectedNodesForLasso.length === 0) return;
+    if (allSelectedNodesForLasso.length === 0 && !hasNonNodeSelectionForLasso) return;
 
     const world = screenToWorld(e.clientX, e.clientY);
     dragOffsetRef.current = { x: 0, y: 0 };
     dragNodeStartPosRef.current = { x: world.x, y: world.y };
 
-    const posMap = new Map<string, { x: number; y: number }>();
-    allSelectedNodesForLasso.forEach(n => {
-      posMap.set(n.id, { x: n.x, y: n.y });
-    });
-    batchDragStartPositionsRef.current = posMap;
+    captureLassoBatchSnapshots(allSelectedNodesForLasso, true);
 
     setDraggingNodeId('__lasso_batch__');
   };
 
-  // Lasso Enclosure Touch Start: Touch drag the entire selected graph
+  // Lasso Enclosure Touch Start: Touch drag all lasso-marked entities together
   const handleLassoTouchStart = (e: React.TouchEvent) => {
     e.stopPropagation();
     if (e.touches.length !== 1) return;
-    if (allSelectedNodesForLasso.length === 0) return;
+    if (allSelectedNodesForLasso.length === 0 && !hasNonNodeSelectionForLasso) return;
 
     const touch = e.touches[0];
     const world = screenToWorld(touch.clientX, touch.clientY);
     dragOffsetRef.current = { x: 0, y: 0 };
     dragNodeStartPosRef.current = { x: world.x, y: world.y };
 
-    const posMap = new Map<string, { x: number; y: number }>();
-    allSelectedNodesForLasso.forEach(n => {
-      posMap.set(n.id, { x: n.x, y: n.y });
-    });
-    batchDragStartPositionsRef.current = posMap;
+    captureLassoBatchSnapshots(allSelectedNodesForLasso, true);
 
     setDraggingNodeId('__lasso_batch__');
   };
@@ -2009,7 +2224,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     showToast('Added new node');
   };
 
-  // Shared Lasso finalization for mouse and touch
+  // Shared Lasso finalization for mouse and touch across nodes, edges, handwritten strokes, notes & text
   const finalizeLassoSelection = useCallback(() => {
     if (!isLassoingRef.current) return;
     isLassoingRef.current = false;
@@ -2017,47 +2232,171 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     activeLassoPointsRef.current = [];
     setActiveLassoPoints([]);
 
-    if (currentPts.length >= 3) {
-      const newlySelectedNodeIds: string[] = [];
-      const newlySelectedEdgeIds: string[] = [];
-
-      dataRef.current.nodes.forEach(node => {
-        const r = getNodeRadius(node);
-        if (isPointOrCircleInPolygon(node, r, currentPts)) {
-          newlySelectedNodeIds.push(node.id);
-        }
-      });
-
-      const nodeMapLocal = new Map<string, GraphNode>();
-      dataRef.current.nodes.forEach(n => nodeMapLocal.set(n.id, n));
-
-      dataRef.current.edges.forEach(edge => {
-        const u = nodeMapLocal.get(edge.source);
-        const v = nodeMapLocal.get(edge.target);
-        if (u && v) {
-          const uIn = newlySelectedNodeIds.includes(u.id);
-          const vIn = newlySelectedNodeIds.includes(v.id);
-          if ((uIn && vIn) || doesEdgeIntersectPolygon(u, v, currentPts)) {
-            newlySelectedEdgeIds.push(edge.id);
-          }
-        }
-      });
-
-      onSelectNode(newlySelectedNodeIds.length > 0 ? newlySelectedNodeIds[newlySelectedNodeIds.length - 1] : null);
-      onSelectEdge(newlySelectedEdgeIds.length > 0 ? newlySelectedEdgeIds[newlySelectedEdgeIds.length - 1] : null);
-      onBatchSelect?.(newlySelectedNodeIds, newlySelectedEdgeIds);
-      if (newlySelectedNodeIds.length > 0) {
-        setIsLassoSelected(true);
-      }
-
-      if (newlySelectedNodeIds.length > 0 || newlySelectedEdgeIds.length > 0) {
-        showToast(`Lasso selected ${newlySelectedNodeIds.length} nodes (drag to move)`);
-      }
+    if (currentPts.length < 3) {
+      onSelectNode(null);
+      onSelectEdge(null);
+      onSelectText?.(null);
+      onBatchSelect?.([], [], [], [], []);
+      setIsLassoSelected(false);
+      return;
     }
-  }, [getNodeRadius, onSelectNode, onSelectEdge, onBatchSelect, showToast]);
+
+    const newlySelectedNodeIds: string[] = [];
+    const newlySelectedEdgeIds: string[] = [];
+    const newlySelectedStrokeIds: string[] = [];
+    const newlySelectedNoteIds: string[] = [];
+    const newlySelectedTextIds: string[] = [];
+
+    dataRef.current.nodes.forEach(node => {
+      const r = getNodeRadius(node);
+      if (isPointOrCircleInPolygon(node, r, currentPts)) {
+        newlySelectedNodeIds.push(node.id);
+      }
+    });
+
+    const nodeMapLocal = new Map<string, GraphNode>();
+    dataRef.current.nodes.forEach(n => nodeMapLocal.set(n.id, n));
+
+    dataRef.current.edges.forEach(edge => {
+      const u = nodeMapLocal.get(edge.source);
+      const v = nodeMapLocal.get(edge.target);
+      if (u && v) {
+        const uIn = newlySelectedNodeIds.includes(u.id);
+        const vIn = newlySelectedNodeIds.includes(v.id);
+        if ((uIn && vIn) || doesEdgeIntersectPolygon(u, v, currentPts)) {
+          newlySelectedEdgeIds.push(edge.id);
+        }
+      }
+    });
+
+    visibleStrokesRef.current.forEach(stroke => {
+      if (doesStrokeIntersectPolygon(stroke, currentPts)) {
+        newlySelectedStrokeIds.push(stroke.id);
+      }
+    });
+
+    const scaleNow = viewTransformRef.current.scale;
+    visibleNotesRef.current.forEach(note => {
+      const fallback = getFallbackNoteRect(note);
+      const domSize = measureDomWorldSize(containerRef.current, 'canvasNoteRoot', note.id, scaleNow);
+      const rect = domSize ? { x: note.x, y: note.y, w: domSize.w, h: domSize.h } : fallback;
+      if (doesRectIntersectPolygon(rect, currentPts)) {
+        newlySelectedNoteIds.push(note.id);
+      }
+    });
+
+    visibleTextsRef.current.forEach(textItem => {
+      const fallback = getFallbackTextRect(textItem);
+      const domSize = measureDomWorldSize(containerRef.current, 'canvasTextRoot', textItem.id, scaleNow);
+      const rect = domSize ? { x: textItem.x, y: textItem.y, w: domSize.w, h: domSize.h } : fallback;
+      if (doesRectIntersectPolygon(rect, currentPts)) {
+        newlySelectedTextIds.push(textItem.id);
+      }
+    });
+
+    const totalMarked =
+      newlySelectedNodeIds.length +
+      newlySelectedEdgeIds.length +
+      newlySelectedStrokeIds.length +
+      newlySelectedNoteIds.length +
+      newlySelectedTextIds.length;
+
+    onSelectNode(newlySelectedNodeIds.length > 0 ? newlySelectedNodeIds[newlySelectedNodeIds.length - 1] : null);
+    onSelectEdge(newlySelectedEdgeIds.length > 0 ? newlySelectedEdgeIds[newlySelectedEdgeIds.length - 1] : null);
+    onBatchSelect?.(
+      newlySelectedNodeIds,
+      newlySelectedEdgeIds,
+      newlySelectedStrokeIds,
+      newlySelectedNoteIds,
+      newlySelectedTextIds
+    );
+    setIsLassoSelected(totalMarked > 0);
+
+    if (totalMarked > 0) {
+      const parts: string[] = [];
+      if (newlySelectedNodeIds.length > 0) parts.push(`${newlySelectedNodeIds.length} node${newlySelectedNodeIds.length > 1 ? 's' : ''}`);
+      if (newlySelectedStrokeIds.length > 0) parts.push(`${newlySelectedStrokeIds.length} ink stroke${newlySelectedStrokeIds.length > 1 ? 's' : ''}`);
+      if (newlySelectedNoteIds.length > 0) parts.push(`${newlySelectedNoteIds.length} note${newlySelectedNoteIds.length > 1 ? 's' : ''}`);
+      if (newlySelectedTextIds.length > 0) parts.push(`${newlySelectedTextIds.length} text${newlySelectedTextIds.length > 1 ? 's' : ''}`);
+      if (parts.length === 0 && newlySelectedEdgeIds.length > 0) {
+        parts.push(`${newlySelectedEdgeIds.length} edge${newlySelectedEdgeIds.length > 1 ? 's' : ''}`);
+      }
+      showToast(`Lasso marked ${parts.join(', ')} (drag to move or Del)`);
+    }
+  }, [getNodeRadius, onSelectNode, onSelectEdge, onSelectText, onBatchSelect, showToast]);
 
   // Global Pointer/Mouse and Touch Move & Up listeners for 100% reliable dragging and panning
   useEffect(() => {
+    const applyBatchDelta = (dx: number, dy: number): boolean => {
+      const hasNodes = batchDragStartPositionsRef.current.size > 0;
+      const hasStrokes = batchStrokeStartPointsRef.current.size > 0;
+      const hasNotes = batchNoteStartPositionsRef.current.size > 0;
+      const hasTexts = batchTextStartPositionsRef.current.size > 0;
+      if (!hasNodes && !hasStrokes && !hasNotes && !hasTexts) return false;
+
+      const nodeUpdates: { id: string; x: number; y: number }[] = [];
+      batchDragStartPositionsRef.current.forEach((initialPos, id) => {
+        nodeUpdates.push({ id, x: initialPos.x + dx, y: initialPos.y + dy });
+      });
+
+      const strokeUpdates: { id: string; points: InkPoint[] }[] = [];
+      batchStrokeStartPointsRef.current.forEach((initialPts, id) => {
+        strokeUpdates.push({
+          id,
+          points: initialPts.map(p => ({ x: p.x + dx, y: p.y + dy })),
+        });
+      });
+
+      const noteUpdates: { id: string; x: number; y: number }[] = [];
+      batchNoteStartPositionsRef.current.forEach((initialPos, id) => {
+        noteUpdates.push({ id, x: initialPos.x + dx, y: initialPos.y + dy });
+      });
+
+      const textUpdates: { id: string; x: number; y: number }[] = [];
+      batchTextStartPositionsRef.current.forEach((initialPos, id) => {
+        textUpdates.push({ id, x: initialPos.x + dx, y: initialPos.y + dy });
+      });
+
+      if (onBatchTransformEntities) {
+        onBatchTransformEntities({
+          nodes: nodeUpdates,
+          strokes: strokeUpdates,
+          notes: noteUpdates,
+          texts: textUpdates,
+        });
+      } else if (nodeUpdates.length > 0) {
+        if (onUpdateNodePositions) {
+          onUpdateNodePositions(nodeUpdates);
+        } else {
+          nodeUpdates.forEach(u => onUpdateNodePosition(u.id, u.x, u.y, false));
+        }
+      }
+      return true;
+    };
+
+    const completeBatchDrag = () => {
+      const movedNodeIds = Array.from(batchDragStartPositionsRef.current.keys());
+      const hasAnyBatch =
+        movedNodeIds.length > 0 ||
+        batchStrokeStartPointsRef.current.size > 0 ||
+        batchNoteStartPositionsRef.current.size > 0 ||
+        batchTextStartPositionsRef.current.size > 0;
+      if (hasAnyBatch) {
+        if (onFinishBatchTransform) {
+          onFinishBatchTransform(movedNodeIds);
+        } else if (movedNodeIds.length > 0) {
+          if (onFinishDragNodes) {
+            onFinishDragNodes(movedNodeIds);
+          } else {
+            movedNodeIds.forEach(id => onFinishDragNode(id));
+          }
+        }
+        clearBatchDragSnapshots();
+        return true;
+      }
+      return false;
+    };
+
     const appendLassoPoint = (world: { x: number; y: number }) => {
       const pts = activeLassoPointsRef.current;
       if (pts.length === 0) {
@@ -2129,19 +2468,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         const dx = newX - (dragNodeStartPosRef.current?.x ?? newX);
         const dy = newY - (dragNodeStartPosRef.current?.y ?? newY);
 
-        if (batchDragStartPositionsRef.current.size > 0) {
-          if (onUpdateNodePositions) {
-            const updates: { id: string; x: number; y: number }[] = [];
-            batchDragStartPositionsRef.current.forEach((initialPos, id) => {
-              updates.push({ id, x: initialPos.x + dx, y: initialPos.y + dy });
-            });
-            onUpdateNodePositions(updates);
-          } else {
-            batchDragStartPositionsRef.current.forEach((initialPos, id) => {
-              onUpdateNodePosition(id, initialPos.x + dx, initialPos.y + dy, false);
-            });
-          }
-        } else if (draggingNodeId !== '__lasso_batch__') {
+        if (!applyBatchDelta(dx, dy) && draggingNodeId !== '__lasso_batch__') {
           onUpdateNodePosition(draggingNodeId, newX, newY, false);
         }
       }
@@ -2169,7 +2496,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         const distMoved = Math.hypot(e.clientX - x, e.clientY - y);
         if (distMoved < 4 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
           onSelectNode(nodeId);
-          onBatchSelect?.([nodeId], []);
+          onBatchSelect?.([nodeId], [], [], [], []);
         }
       }
 
@@ -2177,15 +2504,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
         setIsPanning(false);
       }
       if (draggingNodeId) {
-        if (batchDragStartPositionsRef.current.size > 0) {
-          const ids = Array.from(batchDragStartPositionsRef.current.keys());
-          if (onFinishDragNodes) {
-            onFinishDragNodes(ids);
-          } else {
-            ids.forEach(id => onFinishDragNode(id));
-          }
-          batchDragStartPositionsRef.current.clear();
-        } else if (draggingNodeId !== '__lasso_batch__' && !draggingNodeId.startsWith('__graph_box_')) {
+        if (!completeBatchDrag() && draggingNodeId !== '__lasso_batch__' && !draggingNodeId.startsWith('__graph_box_')) {
           onFinishDragNode(draggingNodeId);
         }
         setDraggingNodeId(null);
@@ -2285,19 +2604,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           const dx = newX - (dragNodeStartPosRef.current?.x ?? newX);
           const dy = newY - (dragNodeStartPosRef.current?.y ?? newY);
 
-          if (batchDragStartPositionsRef.current.size > 0) {
-            if (onUpdateNodePositions) {
-              const updates: { id: string; x: number; y: number }[] = [];
-              batchDragStartPositionsRef.current.forEach((initialPos, id) => {
-                updates.push({ id, x: initialPos.x + dx, y: initialPos.y + dy });
-              });
-              onUpdateNodePositions(updates);
-            } else {
-              batchDragStartPositionsRef.current.forEach((initialPos, id) => {
-                onUpdateNodePosition(id, initialPos.x + dx, initialPos.y + dy, false);
-              });
-            }
-          } else if (draggingNodeId !== '__lasso_batch__') {
+          if (!applyBatchDelta(dx, dy) && draggingNodeId !== '__lasso_batch__') {
             onUpdateNodePosition(draggingNodeId, newX, newY, false);
           }
         }
@@ -2335,19 +2642,11 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       }
       if (draggingNodeId) {
         if (wasDragActivated || draggingNodeId === '__lasso_batch__') {
-          if (batchDragStartPositionsRef.current.size > 0) {
-            const ids = Array.from(batchDragStartPositionsRef.current.keys());
-            if (onFinishDragNodes) {
-              onFinishDragNodes(ids);
-            } else {
-              ids.forEach(id => onFinishDragNode(id));
-            }
-            batchDragStartPositionsRef.current.clear();
-          } else if (draggingNodeId !== '__lasso_batch__' && !draggingNodeId.startsWith('__graph_box_')) {
+          if (!completeBatchDrag() && draggingNodeId !== '__lasso_batch__' && !draggingNodeId.startsWith('__graph_box_')) {
             onFinishDragNode(draggingNodeId);
           }
         } else {
-          batchDragStartPositionsRef.current.clear();
+          clearBatchDragSnapshots();
         }
         setDraggingNodeId(null);
       }
@@ -2396,6 +2695,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
     onUpdateNodePositions,
     onFinishDragNode,
     onFinishDragNodes,
+    onBatchTransformEntities,
+    onFinishBatchTransform,
+    clearBatchDragSnapshots,
     onSelectNode,
     onBatchSelect,
   ]);
@@ -2473,13 +2775,110 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       .filter((n): n is GraphNode => Boolean(n));
   }, [selectedNodeIds, selectedNodeId, nodeMap]);
 
-  // Displayed lasso points for the selection enclosure:
-  // Appears ONLY when the user actively used the Lasso tool to make a selection
+  const selectedStrokeSet = useMemo(() => new Set(selectedStrokeIds), [selectedStrokeIds]);
+  const selectedNoteSet = useMemo(() => new Set(selectedNoteIds), [selectedNoteIds]);
+  const selectedTextSet = useMemo(() => new Set(selectedTextIds), [selectedTextIds]);
+
+  const allSelectedStrokesForLasso = useMemo(
+    () => visibleStrokes.filter(s => selectedStrokeSet.has(s.id)),
+    [visibleStrokes, selectedStrokeSet]
+  );
+
+  const allSelectedNotesForLasso = useMemo(
+    () => visibleNotes.filter(n => selectedNoteSet.has(n.id)),
+    [visibleNotes, selectedNoteSet]
+  );
+
+  const allSelectedTextsForLasso = useMemo(
+    () => visibleTexts.filter(t => selectedTextSet.has(t.id)),
+    [visibleTexts, selectedTextSet]
+  );
+
+  const captureLassoBatchSnapshots = useCallback((nodesToMove: GraphNode[], includeNonGraphEntities: boolean) => {
+    const posMap = new Map<string, { x: number; y: number }>();
+    nodesToMove.forEach(n => {
+      posMap.set(n.id, { x: n.x, y: n.y });
+    });
+    batchDragStartPositionsRef.current = posMap;
+
+    const strokeMap = new Map<string, InkPoint[]>();
+    const noteMap = new Map<string, { x: number; y: number }>();
+    const textMap = new Map<string, { x: number; y: number }>();
+
+    if (includeNonGraphEntities) {
+      allSelectedStrokesForLasso.forEach(st => {
+        strokeMap.set(st.id, st.points.map(p => ({ x: p.x, y: p.y })));
+      });
+      allSelectedNotesForLasso.forEach(nt => {
+        noteMap.set(nt.id, { x: nt.x, y: nt.y });
+      });
+      allSelectedTextsForLasso.forEach(tx => {
+        textMap.set(tx.id, { x: tx.x, y: tx.y });
+      });
+    }
+
+    batchStrokeStartPointsRef.current = strokeMap;
+    batchNoteStartPositionsRef.current = noteMap;
+    batchTextStartPositionsRef.current = textMap;
+  }, [allSelectedStrokesForLasso, allSelectedNotesForLasso, allSelectedTextsForLasso]);
+
+  const hasNonNodeSelectionForLasso =
+    allSelectedStrokesForLasso.length > 0 ||
+    allSelectedNotesForLasso.length > 0 ||
+    allSelectedTextsForLasso.length > 0;
+
+  // Displayed lasso points for the selection enclosure (covers nodes, edges, handwritten strokes, notes, and text)
   const displayLassoPoints = useMemo(() => {
-    if (activeTool !== 'lasso' || !isLassoSelected) return [];
-    if (allSelectedNodesForLasso.length < 2) return [];
-    return computeSelectionLassoPolygon(allSelectedNodesForLasso, getNodeRadius);
-  }, [activeTool, isLassoSelected, allSelectedNodesForLasso, getNodeRadius]);
+    if (!isLassoSelected) return [];
+    const totalCount =
+      allSelectedNodesForLasso.length +
+      allSelectedStrokesForLasso.length +
+      allSelectedNotesForLasso.length +
+      allSelectedTextsForLasso.length;
+    const selectedEdgePairs: { u: GraphNode; v: GraphNode }[] = [];
+    if (totalCount === 0 && selectedEdgeIds.length > 0) {
+      const edgeSet = new Set(selectedEdgeIds);
+      data.edges.forEach(edge => {
+        if (!edgeSet.has(edge.id)) return;
+        const u = nodeMap.get(edge.source);
+        const v = nodeMap.get(edge.target);
+        if (u && v) selectedEdgePairs.push({ u, v });
+      });
+    }
+    if (totalCount === 0 && selectedEdgePairs.length === 0) return [];
+
+    const noteRects = allSelectedNotesForLasso.map(nt => {
+      const fallback = getFallbackNoteRect(nt);
+      const domSize = measureDomWorldSize(containerRef.current, 'canvasNoteRoot', nt.id, viewTransform.scale);
+      return domSize ? { x: nt.x, y: nt.y, w: domSize.w, h: domSize.h } : fallback;
+    });
+
+    const textRects = allSelectedTextsForLasso.map(tx => {
+      const fallback = getFallbackTextRect(tx);
+      const domSize = measureDomWorldSize(containerRef.current, 'canvasTextRoot', tx.id, viewTransform.scale);
+      return domSize ? { x: tx.x, y: tx.y, w: domSize.w, h: domSize.h } : fallback;
+    });
+
+    return computeSelectionLassoPolygon({
+      nodes: allSelectedNodesForLasso,
+      edges: selectedEdgePairs,
+      strokes: allSelectedStrokesForLasso,
+      notes: noteRects,
+      texts: textRects,
+      getNodeRadius,
+    });
+  }, [
+    isLassoSelected,
+    allSelectedNodesForLasso,
+    allSelectedStrokesForLasso,
+    allSelectedNotesForLasso,
+    allSelectedTextsForLasso,
+    selectedEdgeIds,
+    data.edges,
+    nodeMap,
+    getNodeRadius,
+    viewTransform.scale,
+  ]);
 
   // Bounding box of lasso enclosure for move indicator pill
   const lassoBBox = useMemo(() => {
@@ -3656,8 +4055,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           {/* Edge Weight Badges Layer (rendered above all edge lines for unobstructed readability) */}
           <g className={`edge-badges-layer ${isWhiteboardTool ? 'pointer-events-none' : ''}`}>{renderedEdges.map(renderEdgeBadge)}</g>
 
-          {/* Selection Lasso Enclosure (Appears ONLY when actively using the Lasso tool and a lasso selection was made) */}
-          {activeTool === 'lasso' && isLassoSelected && activeLassoPoints.length < 2 && displayLassoPoints.length >= 3 && (
+          {/* Selection Lasso Enclosure (Shown whenever a lasso loop marked any entities on the canvas) */}
+          {isLassoSelected && activeLassoPoints.length < 2 && displayLassoPoints.length >= 3 && (
             <g
               className={`selection-lasso select-none transition-opacity ${draggingNodeId ? 'cursor-grabbing' : 'cursor-grab'}`}
               onMouseDown={handleLassoMouseDown}
@@ -3755,32 +4154,40 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
           <g className="ink-layer pointer-events-none">
             {visibleStrokes
               .filter(s => s.mode === 'highlighter')
-              .map(stroke => (
-                <path
-                  key={stroke.id}
-                  d={pointsToSmoothInkPath(stroke.points)}
-                  fill="none"
-                  stroke={resolveInkStrokeColor(stroke.color, theme)}
-                  strokeWidth={stroke.width}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeOpacity={pendingErasedIds.has(stroke.id) ? 0.1 : 0.34}
-                />
-              ))}
-            {visibleStrokes
-              .filter(s => s.mode !== 'highlighter')
-              .map(stroke => (
-                <path
-                  key={stroke.id}
-                  d={pointsToSmoothInkPath(stroke.points)}
-                  fill="none"
-                  stroke={resolveInkStrokeColor(stroke.color, theme)}
-                  strokeWidth={stroke.width}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeOpacity={pendingErasedIds.has(stroke.id) ? 0.14 : 1}
-                />
-              ))}
+              .concat(visibleStrokes.filter(s => s.mode !== 'highlighter'))
+              .map(stroke => {
+                const pathD = pointsToSmoothInkPath(stroke.points);
+                const isMarked = selectedStrokeSet.has(stroke.id);
+                const isHighlighter = stroke.mode === 'highlighter';
+                const strokeOpacity = pendingErasedIds.has(stroke.id)
+                  ? isHighlighter ? 0.1 : 0.14
+                  : isHighlighter ? 0.34 : 1;
+                return (
+                  <React.Fragment key={stroke.id}>
+                    {isMarked && (
+                      <path
+                        data-lasso-marked-stroke={stroke.id}
+                        d={pathD}
+                        fill="none"
+                        stroke={canvasPalette.lassoAccent}
+                        strokeWidth={stroke.width + 6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeOpacity={isHighlighter ? 0.38 : 0.42}
+                      />
+                    )}
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={resolveInkStrokeColor(stroke.color, theme)}
+                      strokeWidth={stroke.width}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeOpacity={strokeOpacity}
+                    />
+                  </React.Fragment>
+                );
+              })}
             <path
               ref={liveInkPathRef}
               data-transient="true"
@@ -3854,7 +4261,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
       {(visibleNotes.length > 0 || visibleTexts.length > 0) && (
         <div
           className={`absolute top-0 left-0 origin-top-left pointer-events-none z-20 ${
-            isWhiteboardTool ? '[&_*]:!pointer-events-none' : ''
+            isWhiteboardTool || activeTool === 'lasso' || isLassoSelected || activeLassoPoints.length > 0
+              ? '[&_*]:!pointer-events-none'
+              : ''
           }`}
           style={{
             transform: `translate(${viewTransform.x}px, ${viewTransform.y}px) scale(${viewTransform.scale})`,
@@ -3867,6 +4276,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                 note={note}
                 viewScale={viewTransform.scale}
                 theme={theme}
+                isSelected={selectedNoteSet.has(note.id)}
                 autoFocus={note.id === newlyAddedNoteId}
                 onUpdateNote={(id, updates) => onUpdateNote?.(id, updates)}
                 onCommitHistory={onCommitNoteHistory}
@@ -3881,6 +4291,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(({
                 viewScale={viewTransform.scale}
                 theme={theme}
                 isSelected={textItem.id === selectedTextId}
+                isLassoSelected={selectedTextSet.has(textItem.id)}
                 autoFocus={textItem.id === newlyAddedTextId}
                 onSelect={onSelectText}
                 onUpdateText={(id, updates) => onUpdateText?.(id, updates)}

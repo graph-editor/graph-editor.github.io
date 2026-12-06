@@ -67,7 +67,7 @@ const TOOL_META: Record<
   { label: string; hint: string; Icon: React.ComponentType<{ size?: number; className?: string }> }
 > = {
   select: { label: 'Move Mode', hint: 'Drag canvas or nodes', Icon: MousePointer },
-  lasso: { label: 'Lasso Mode', hint: 'Draw loop to multi-select', Icon: Share2 },
+  lasso: { label: 'Lasso Mode', hint: 'Circle nodes, ink, notes & text', Icon: Share2 },
   node: { label: 'Add Node', hint: 'Click canvas to drop node', Icon: CircleDot },
   edge: { label: 'Connect Mode', hint: 'Click source, then target', Icon: Share2 },
   pen: { label: 'Pen Ink', hint: 'Draw freehand on canvas', Icon: Pencil },
@@ -251,7 +251,11 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
           <span className="font-medium">{toolMeta.label}</span>
         </span>
         <span className="hidden xl:inline text-[11px]">
-          · {activeTool === 'select' && isHorizontalPanLocked ? 'Vertical pan only (Up/Down)' : toolMeta.hint}
+          · {isZoomLocked && isHorizontalPanLocked
+              ? 'Scroll/drag up-down only'
+              : activeTool === 'select' && isHorizontalPanLocked
+                ? 'Vertical pan only (Up/Down)'
+                : toolMeta.hint}
         </span>
       </div>
 

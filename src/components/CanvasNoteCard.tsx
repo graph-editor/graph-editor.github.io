@@ -10,6 +10,7 @@ interface CanvasNoteCardProps {
   note: GraphNote;
   viewScale: number;
   theme?: ThemeMode;
+  isSelected?: boolean;
   autoFocus?: boolean;
   onUpdateNote: (id: string, updates: Partial<GraphNote>) => void;
   onCommitHistory?: () => void;
@@ -21,6 +22,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
   note,
   viewScale,
   theme = 'dark',
+  isSelected = false,
   autoFocus = false,
   onUpdateNote,
   onCommitHistory,
@@ -165,6 +167,7 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
 
   return (
     <div
+      data-canvas-note-root={note.id}
       style={{
         left: `${note.x}px`,
         top: `${note.y}px`,
@@ -185,7 +188,11 @@ export const CanvasNoteCard: React.FC<CanvasNoteCardProps> = ({
           ? isLight
             ? 'shadow-[0_4px_12px_rgba(15,23,42,0.08)] border-[#1D4ED8] z-30'
             : 'shadow-[0_20px_50px_rgba(0,0,0,0.9)] border-[var(--color-accent)] z-30'
-          : 'z-10'
+          : isSelected
+            ? isLight
+              ? 'ring-2 ring-[#1D4ED8] border-[#1D4ED8] z-20'
+              : 'ring-2 ring-[var(--color-accent)] border-[var(--color-accent)] z-20'
+            : 'z-10'
       }`}
     >
       {/* Minimal Classic Header / Drag Handle */}
